@@ -1,0 +1,164 @@
+"""Tests for the glfm command and glfm show."""
+
+import gzip
+import json
+
+import pytest
+
+from glfm import cli, show
+from glfm._version import __version__
+
+LANGUAGES = {
+    "aaa": {
+        "name": "Alpha", "iso639_1": "aa", "iso639_2B": "alp",
+        "iso639_3": "aaa", "bcp47": "aa-Latn", "language_type": "L",
+        "family": "Made-up", "iso639_5": "", "fallback": "bbb",
+        "nearest_languages": [
+            {"lang": "bbb", "distance": 0.1, "distance_6": 0.1},
+            {"lang": "ccc", "distance": 0.2, "distance_6": 0.2},
+        ],
+    },
+    "bbb": {"name": "Beta Two", "iso639_3": "bbb", "fallback": "bbb"},
+    "ccc": {"name": "Same", "iso639_3": "ccc"},
+    "ddd": {"name": "Same", "iso639_3": "ddd"},
+    # The name is the code of another language.
+    "eee": {"name": "aaa", "iso639_3": "eee"},
+}
+
+
+@pytest.fixture
+def data_dir(monkeypatch, tmp_path):
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "config.toml"))
+    monkeypatch.delenv("GLFM_SHOW_NEIGHBORS", raising=False)
+    monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
+    return tmp_path
+
+
+def _write(path, languages):
+    path.write_bytes(gzip.compress(json.dumps(languages).encode()))
+
+
+@pytest.fixture
+def dataset(data_dir):
+    _write(data_dir / "unified_languages.json.gz", LANGUAGES)
+    return data_dir
+
+
+def test_without_a_command_only_the_help_is_shown(monkeypatch, capsys):
+    def no_import(_name):
+        raise AssertionError("a command was run")
+
+    monkeypatch.setattr(cli.importlib, "import_module", no_import)
+    assert cli.main([]) == 0
+    text = capsys.readouterr().out
+    for command in cli.COMMANDS:
+        assert command in text
+
+
+@pytest.mark.parametrize("arguments", [["--with-pos"], ["unknown"]])
+def test_unknown_command_is_an_error(arguments, capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(arguments)
+    assert error.value.code == 2
+    assert "pipeline" in capsys.readouterr().err
+
+
+def test_version(capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["--version"])
+    assert error.value.code == 0
+    assert capsys.readouterr().out.strip() == f"glfm {__version__}"
+
+
+@pytest.mark.parametrize("command", cli.COMMANDS)
+def test_every_command_has_its_own_help(command, capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main([command, "--help"])
+    assert error.value.code == 0
+    assert f"usage: glfm {command} " in capsys.readouterr().out
+
+
+def test_commands_get_their_arguments(monkeypatch, tmp_path, capsys):
+    from glfm import download
+
+    calls = []
+    monkeypatch.setattr(
+        download, "download_data",
+        lambda force, tier: calls.append((force, tier)) or tmp_path,
+    )
+    assert cli.main(["download", "--tier", "research", "--force"]) == 0
+    assert calls == [(True, "research")]
+
+    assert cli.main(["pipeline", "--list"]) == 0
+    assert "generate" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("aaa", ["aaa"]), (" AAA ", ["aaa"]), ("aa", ["aaa"]),
+        ("alp", ["aaa"]), ("ALPHA", ["aaa"]), ("beta two", ["bbb"]),
+        ("same", ["ccc", "ddd"]), ("Alph", []), ("", []),
+    ],
+)
+def test_find_languages(query, expected):
+    assert show.find_languages(LANGUAGES, query) == expected
+
+
+def test_show_prints_a_summary(dataset, capsys):
+    assert cli.main(["show", "aa"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "Alpha (aaa)"
+    text = "\n".join(lines)
+    assert "aa, alp, aaa" in text
+    assert "living" in text
+    assert "0.1000  Beta Two (bbb)" in text
+    # Unknown facts are left out.
+    assert "Glottocode" not in text
+
+
+def test_show_leaves_out_a_fallback_to_the_language_itself(dataset, capsys):
+    assert cli.main(["show", "Beta", "Two"]) == 0
+    assert "Fallback" not in capsys.readouterr().out
+
+
+def test_number_of_neighbors(dataset, monkeypatch, capsys):
+    monkeypatch.setenv("GLFM_SHOW_NEIGHBORS", "1")
+    cli.main(["show", "aaa"])
+    assert "(ccc)" not in capsys.readouterr().out
+    cli.main(["show", "aaa", "--neighbors", "2"])
+    assert "(ccc)" in capsys.readouterr().out
+
+
+def test_show_json(dataset, capsys):
+    assert cli.main(["show", "aaa", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == LANGUAGES["aaa"]
+    cli.main(["show", "aaa", "--json", "-n", "1"])
+    assert len(json.loads(capsys.readouterr().out)["nearest_languages"]) == 1
+
+
+@pytest.mark.parametrize(
+    ("query", "message"), [("same", "Same (ddd)"), ("zzz", "not found: zzz")]
+)
+def test_show_fails_without_exactly_one_language(dataset, capsys, query, message):
+    assert cli.main(["show", query]) == 1
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert message in output.err
+
+
+def test_show_uses_the_dataset_that_exists(data_dir, capsys):
+    _write(data_dir / "languages_top20.json.gz", {"bbb": LANGUAGES["bbb"]})
+    assert cli.main(["show", "bbb"]) == 0
+    assert cli.main(["show", "bbb", "--tier", "research"]) == 1
+
+
+def test_missing_dataset_tells_what_to_do(data_dir, caplog):
+    assert cli.main(["show", "aaa"]) == 1
+    assert "glfm download" in caplog.text
+
+
+def test_broken_dataset_is_reported(data_dir, caplog):
+    (data_dir / "languages_top20.json.gz").write_bytes(b"not gzip")
+    assert cli.main(["show", "aaa"]) == 1
+    assert "Could not read" in caplog.text

@@ -1,7 +1,43 @@
 # Command line
 
-The `glfm` command does the same as `python3 -m glfm.run_full_pipeline`. The
-other commands are in [Datasets](datasets.md) and [Tools](tools.md).
+| Command | Description |
+| :---- | :---- |
+| `glfm show LANGUAGE` | Show the data of a language |
+| `glfm download` | Download a prebuilt dataset |
+| `glfm pipeline` | Build the datasets from the sources |
+
+`glfm` alone shows the help, and `glfm COMMAND --help` the options of a command.
+`python3 -m glfm` does the same as `glfm`.
+
+## Show a language
+```bash
+glfm show fi                    # ISO 639-1, 639-2 or 639-3 code
+glfm show Northern Sami         # the whole English name
+glfm show fin --neighbors 10
+glfm show fin --json            # all data
+```
+- The dataset must be [downloaded](datasets.md) or built first. The research
+  dataset is used if it exists, and otherwise the consumer dataset. Choose one
+  with `--tier`.
+- Codes are looked up before names. If several languages have the same name, they
+  are listed, and you can choose one by its code.
+- Unknown facts are left out of the summary.
+- `show.neighbors` in the [settings](configuration.md) is the number of nearest
+  languages in the summary. With `--json`, all of them are printed unless you use
+  `--neighbors`.
+- The exit code is 1 if no language is found.
+
+## Download a dataset
+```bash
+glfm download                   # consumer
+glfm download --tier research
+```
+See [Datasets](datasets.md). The `glfm-download` command does the same.
+
+## Build the datasets
+
+`glfm pipeline` does the same as `python3 -m glfm.run_full_pipeline`, which the
+examples below use, and takes the same options.
 
 ## Full pipeline
 ```bash

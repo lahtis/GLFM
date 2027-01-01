@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from glfm.cli import COMMANDS
 from glfm.config import ENV_MAP
 from glfm.run_full_pipeline import POS_STEP, STEPS
 
@@ -65,3 +66,10 @@ def test_every_pipeline_step_is_documented():
     text = (DOCS / "pipeline.md").read_text(encoding="utf-8")
     for key, _title, module, _kind in [*STEPS, POS_STEP]:
         assert f"| {key} | `{module}` |" in text
+
+
+def test_every_command_is_documented():
+    for page in (ROOT / "README.md", DOCS / "cli.md"):
+        text = page.read_text(encoding="utf-8")
+        for command in COMMANDS:
+            assert f"| `glfm {command}" in text

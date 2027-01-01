@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 7
+config_version = 8
 
 [sources.iso_639_3]
 
@@ -90,6 +90,7 @@ setting each:
 | `GLFM_NEAREST_DECIMALS` | `nearest.decimals` |
 | `GLFM_NEAREST_CHECKPOINT_INTERVAL` | `nearest.checkpoint_interval` |
 | `GLFM_NEAREST_MATRIX_CHUNK_SIZE` | `nearest.matrix_chunk_size` |
+| `GLFM_SHOW_NEIGHBORS` | `show.neighbors` |
 | `GLFM_USER_AGENT` | `http.user_agent` |
 | `GLFM_HTTP_TIMEOUT` | `http.timeout` |
 | `GLFM_CACHE_DIR` | `paths.cache_dir` |

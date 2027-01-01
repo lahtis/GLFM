@@ -5,8 +5,8 @@ options with `--help`.
 
 ## Query a language
 
-`research.py` is in the root of the repository and is not in the PyPI package. It
-prints the data of one language from a downloaded or built dataset. The language is
+Use [`glfm show`](cli.md#show-a-language). The older `research.py` is in the root of
+the repository and is not in the PyPI package. It prints the data of one language from a downloaded or built dataset. The language is
 given as an ISO 639-3 code.
 ```bash
 python3 research.py fin                                 # research dataset

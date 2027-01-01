@@ -16,7 +16,8 @@ python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.
   config causes a hash mismatch, clear `sha256` under `[download.consumer]`
   or `[download.research]`. See the [changelog](../../CHANGELOG.md#notes).
 
-The `glfm-download` command does the same as `python3 -m glfm.download`.
+The `glfm download` and `glfm-download` commands do the same as
+`python3 -m glfm.download`.
 
 - An existing file is not downloaded again. Use `--force` to replace it.
 - The mirrors under `[download.<tier>.mirrors]` are tried when the first
@@ -69,8 +70,7 @@ for nb in fin["nearest_languages"]:
 The research dataset contains all languages of ISO 639-3, also extinct,
 historical and constructed ones.
 
-To look at one language from a clone of the repository, use
-[`research.py`](tools.md#query-a-language).
+To look at one language, use [`glfm show`](cli.md#show-a-language).
 
 ```python
 import gzip

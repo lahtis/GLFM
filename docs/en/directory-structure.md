@@ -15,6 +15,8 @@ GLFM/
 │   └── glfm/
 │       ├── __init__.py
 │       ├── _version.py
+│       ├── cli.py                 # The glfm command
+│       ├── show.py                # glfm show
 │       ├── paths.py               # Cache and data paths
 │       ├── config.py              # Configuration
 │       ├── errors.py              # Error classes

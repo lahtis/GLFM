@@ -257,8 +257,9 @@ def ensure_wiktextract_data() -> bool:
     return True
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="GLFM full pipeline",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=build_epilog(),
@@ -307,7 +308,7 @@ def main() -> int:
             "include pos_stats)"
         ),
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.checkpoint_interval is not None and args.checkpoint_interval < 1:
         parser.error("--checkpoint-interval must be at least 1")
     if args.matrix_chunk_size is not None and args.matrix_chunk_size < 1:

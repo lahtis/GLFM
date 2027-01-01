@@ -50,7 +50,7 @@ data = [
 ]
 
 [project.scripts]
-glfm = "glfm.run_full_pipeline:main"
+glfm = "glfm.cli:main"
 glfm-download = "glfm.download:main"
 
 [project.urls]

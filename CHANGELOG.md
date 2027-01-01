@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking: `glfm` has subcommands.** The pipeline is now `glfm pipeline`, with
+  the same options. `glfm` alone shows the help and no longer starts the pipeline.
+  `glfm-download` and `python3 -m glfm.run_full_pipeline` work as before.
 - **SLSA provenance is opt-in:** the workflow runs only by hand or when the
   repository variable `SLSA_PROVENANCE` is `true`. It builds and signs the Python
   package; before, it read a file that is not in the repository. See
@@ -58,6 +61,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **`glfm show`:** shows the data of a language, which is given as an ISO 639 code
+  or an English name. `glfm download` and `python3 -m glfm` are new too.
+- **`show.neighbors`** and `GLFM_SHOW_NEIGHBORS`: the number of nearest languages
+  that `glfm show` prints. `config_version` is now 8.
 - **Documentation:** `docs/en/language-tags.md` and `docs/en/tools.md`, all
   environment variables, the step types and the checks of the validators.
 - **Roadmap:** `docs/en/roadmap.md` lists the plans, the known bugs and

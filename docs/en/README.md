@@ -33,7 +33,7 @@ localization, and NLP workflows.
 | Document | Contents |
 | :---- | :---- |
 | [Pipeline overview](pipeline.md) | Steps and modules |
-| [Command line](cli.md) | Options of the full pipeline |
+| [Command line](cli.md) | The `glfm` command and the options of the pipeline |
 | [Tools](tools.md) | Query tool and helper programs |
 | [Validation and reports](validation.md) | Checks and reports |
 | [Configuration](configuration.md) | `config.toml` and environment variables |

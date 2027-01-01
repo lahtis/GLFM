@@ -211,11 +211,12 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
     return data_dir
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     from glfm.config import load_config
 
     sizes = load_config()["download"]
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Download GLFM data to the data directory "
             "(default: ~/.cache/glfm/data/)."
@@ -232,7 +233,7 @@ def main() -> int:
         "--force", action="store_true",
         help="Force re-download",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

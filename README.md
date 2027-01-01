@@ -44,7 +44,7 @@ localization, and NLP workflows.
 | [POS statistics](docs/en/pos-statistics.md) | Optional statistics from Wiktextract |
 | [Data sources](docs/en/data-sources.md) | Sources and acknowledgments |
 | [Pipeline overview](docs/en/pipeline.md) | Steps and modules |
-| [Command line](docs/en/cli.md) | Options of the full pipeline |
+| [Command line](docs/en/cli.md) | The `glfm` command and the options of the pipeline |
 | [Tools](docs/en/tools.md) | Query tool and helper programs |
 | [Validation and reports](docs/en/validation.md) | Checks and reports |
 | [Configuration](docs/en/configuration.md) | `config.toml` and environment variables |
@@ -87,6 +87,8 @@ GLFM/
 │   └── glfm/
 │       ├── __init__.py
 │       ├── _version.py
+│       ├── cli.py                 # The glfm command
+│       ├── show.py                # glfm show
 │       ├── paths.py               # Cache and data paths
 │       ├── config.py              # Configuration
 │       ├── errors.py              # Error classes
@@ -255,6 +257,20 @@ generate ISO → build glottolog → build unified → compute nearest → build
 
 ## CLI
 
+| Command | Description |
+| :---- | :---- |
+| `glfm show LANGUAGE` | Show the data of a language |
+| `glfm download` | Download a prebuilt dataset |
+| `glfm pipeline` | Build the datasets from the sources |
+
+```bash
+glfm download
+glfm show fi
+```
+
+`glfm pipeline` does the same as `python3 -m glfm.run_full_pipeline`, which the
+examples below use, and takes the same options.
+
 ### Full pipeline
 ```bash
 python3 -m glfm.run_full_pipeline
@@ -307,7 +323,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 7
+config_version = 8
 
 [sources.iso_639_3]
 

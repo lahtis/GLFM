@@ -17,6 +17,7 @@ def unified(monkeypatch):
         "load_iso_639": {
             "aaa": iso("aaa", "aa"), "bbb": iso("bbb"), "ccc": iso("ccc"),
             "ddd": iso("ddd"), "eee": iso("eee"),
+            "fff": iso("fff"), "ggg": iso("ggg"),
         },
         "load_iso_639_5": {},
         "load_wiktionary_languages": {},
@@ -40,6 +41,13 @@ def unified(monkeypatch):
         builder, "load_cldr_language_scripts",
         lambda _config: {
             "aa": ["Cyrl", "Latn", "Arab"], "bbb": ["Latn"], "ccc": ["Cyrl"],
+        },
+    )
+    monkeypatch.setattr(
+        builder, "load_cldr_macrolanguages",
+        # The script of eee is already known, and CLDR does not know zz.
+        lambda _config: {
+            "bbb": "aa", "eee": "aa", "fff": "aa", "ggg": "zz",
         },
     )
     return builder.build_unified({})
@@ -66,6 +74,15 @@ def test_missing_script_is_filled_in(unified):
     assert unified["eee"]["written"] is True
     # The region is not known, so it is not in the tag.
     assert unified["eee"]["bcp47"] == "eee-Cyrl"
+
+
+def test_missing_script_is_that_of_the_macrolanguage(unified):
+    assert unified["fff"]["default_script"] == "Latn"
+    assert unified["fff"]["written_scripts"] == ["Latn"]
+    # The region of the macrolanguage is not used.
+    assert unified["fff"]["default_region"] == "001"
+    assert unified["fff"]["bcp47"] == "fff-Latn"
+    assert unified["ggg"]["written"] is False
 
 
 def test_known_script_is_not_replaced(unified):

@@ -10,10 +10,11 @@ language. The first source that gives a value is used.
 3. CLDR likely subtags
 4. `wiktionary_languages.json`
 5. `main_script` of [`writing_status.json`](#written-and-unwritten-languages), if the status is `written`
+6. CLDR likely subtags of the [macrolanguage](#languages-that-cldr-has-as-a-macrolanguage)
 
-The last source only fills in scripts that the others do not have. CLDR often knows only a
+The last two sources only fill in scripts that the others do not have. CLDR often knows only a
 macrolanguage, such as Albanian (`sqi`), and not its languages, such as Tosk Albanian (`als`).
-If the file is missing, a warning tells that the scripts are not filled in.
+If `writing_status.json` is missing, a warning tells that the scripts are not filled in.
 
 A script is an ISO 15924 code, such as `Latn`. Special codes, such as `Zxxx`, are
 not used. If no source gives a script, `default_script` is empty and `written` is
@@ -81,6 +82,18 @@ to the datasets. Each key is an ISO 639-3 code:
   example `{"short": "M=romanlow"}` for months in Roman numerals.
 - An unknown fact is empty. A language has no date formats if CLDR gives it only the
   formats that all languages inherit.
+
+## Languages that CLDR has as a macrolanguage
+
+CLDR has the data of some languages with the code of their macrolanguage: the data of Standard
+Estonian (`ekk`) is under `et`, which is Estonian (`est`). The list of these languages is in
+the aliases of CLDR, and the formats step uses it for the date and time formats, plural rules,
+marks and alphabets.
+
+- The locale fields, such as `date_locale`, tell where the data is from: it is `et` for `ekk`.
+- The data is used only if the language has the same `default_script` as the macrolanguage.
+- `native_name`, `default_region` and `pos_stats` are not taken from the macrolanguage, because
+  they can be wrong for a single language. The name can be that of a group of languages.
 
 ## Formats of the regions
 

@@ -27,6 +27,9 @@ def test_build_unified_assigns_iso639_5_code(monkeypatch) -> None:
     monkeypatch.setattr(
         builder, "load_cldr_language_scripts", lambda _config: {}
     )
+    monkeypatch.setattr(
+        builder, "load_cldr_macrolanguages", lambda _config: {}
+    )
     monkeypatch.setattr(builder, "load_wiktionary_languages", lambda: {})
     monkeypatch.setattr(builder, "load_written_languages", lambda: {})
     monkeypatch.setattr(

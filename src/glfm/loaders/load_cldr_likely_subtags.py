@@ -7,7 +7,7 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Fetch and read CLDR likelySubtags and languageData.
+# Fetch and read CLDR likelySubtags, languageData and aliases.
 # URL and version are read from config (glfm.config / config.toml / env).
 #
 
@@ -59,7 +59,21 @@ def _safe_http_to_operational(
 URL_SETTINGS = {
     "likelySubtags": "url",
     "languageData": "language_data_url",
+    "aliases": "aliases_url",
 }
+# Where the data is in the files, if it is not under the name of the file
+DATA_KEYS = {"aliases": ("metadata", "alias", "languageAlias")}
+
+
+def _find_data(raw: dict, name: str) -> dict:
+    """Return the data of a CLDR file, or an empty dict if it has none."""
+    try:
+        data = raw["supplemental"]
+        for key in DATA_KEYS.get(name, (name,)):
+            data = data[key]
+    except (KeyError, TypeError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def _get_cldr_config(config: dict, name: str) -> dict:
@@ -95,10 +109,10 @@ def _cldr_record_file(name: str) -> Path:
 def _check_cldr_data(data: bytes, name: str = "likelySubtags") -> None:
     """Raise OperationalError if the data does not have the named part."""
     try:
-        part = json.loads(data)["supplemental"][name]
-    except (ValueError, KeyError, TypeError):
-        part = None
-    if not isinstance(part, dict) or not part:
+        part = _find_data(json.loads(data), name)
+    except ValueError:
+        part = {}
+    if not part:
         raise OperationalError(
             f"The downloaded file has no {name} data.",
             source="cldr",
@@ -188,7 +202,7 @@ def _load_cldr(config: dict, name: str) -> dict:
             source="cldr",
         ) from e
 
-    data: dict = raw.get("supplemental", {}).get(name, {})
+    data = _find_data(raw, name)
     if not data:
         raise DataError(
             f"CLDR file {local_file} does not contain {name} data",
@@ -224,6 +238,18 @@ def load_cldr_language_scripts(config: dict) -> dict[str, list[str]]:
                     item.get("_scripts", [])
                 )
     return scripts
+
+
+def load_cldr_macrolanguages(config: dict) -> dict[str, str]:
+    """Read the macrolanguage codes that CLDR uses for single languages.
+
+    Returns a dict of the form: {"ekk": "et", "cmn": "zh", ...}
+    """
+    return {
+        code: item["_replacement"]
+        for code, item in _load_cldr(config, "aliases").items()
+        if item.get("_reason") == "macrolanguage" and item.get("_replacement")
+    }
 
 
 def main() -> int:

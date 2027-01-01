@@ -35,6 +35,8 @@ from pathlib import Path, PurePosixPath
 from glfm.config import load_config
 from glfm.download_records import read_record, write_record
 from glfm.errors import DataError, OperationalError
+from glfm.loaders.load_cldr_likely_subtags import load_cldr_macrolanguages
+from glfm.logic.resolve_cldr_key import resolve_cldr_key
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.responses import read_complete_response
@@ -445,12 +447,40 @@ def _script_of(locale: str, likely: dict[str, str]) -> str:
     return ""
 
 
+def _cldr_code(entry: dict, code: str) -> str:
+    """Return the code that CLDR uses for a language."""
+    return entry.get("cldr_code") or resolve_cldr_key(code, entry)
+
+
+def add_cldr_codes(
+    languages: dict, macrolanguages: dict[str, str], likely: dict[str, str],
+) -> dict:
+    """Return the languages with the field cldr_code where CLDR uses another code.
+
+    CLDR can have the data of a language with the code of its macrolanguage.
+    The code is used only if CLDR does not know the language with its own code
+    and the macrolanguage is written in the same script.
+    """
+    result = {}
+    for code, entry in languages.items():
+        own = resolve_cldr_key(code, entry)
+        other = macrolanguages.get(own, "")
+        script = entry.get("default_script")
+        if (
+            other and script and own not in likely
+            and _script_of(other, likely) == script
+        ):
+            entry = {**entry, "cldr_code": other}
+        result[code] = entry
+    return result
+
+
 def find_locale(entry: dict, locales: dict, likely: dict) -> str:
     """Return the locale of a language in locales, or an empty string.
 
     A locale that is written in another script than the language is not used.
     """
-    language = entry.get("iso639_1") or entry.get("id", "")
+    language = _cldr_code(entry, entry.get("id", ""))
     script = entry.get("default_script", "")
     region = entry.get("default_region", "")
     for subtags in (
@@ -509,7 +539,7 @@ def build_region_formats(languages: dict, parts: dict) -> dict:
             "time_numbers": time["numbers"],
         }
     return {
-        code: locales.get(entry.get("iso639_1") or code, {})
+        code: locales.get(_cldr_code(entry, code), {})
         for code, entry in languages.items()
     }
 
@@ -526,7 +556,7 @@ def build_plural_rules(languages: dict, parts: dict) -> dict:
         }
     result = {}
     for code, entry in languages.items():
-        language = entry.get("iso639_1") or code
+        language = _cldr_code(entry, code)
         rules = locales.get(language, {})
         locale = find_locale(entry, rules, parts["likely"])
         if not locale and language in rules:
@@ -549,7 +579,7 @@ def _build_by_locale(
         locales.setdefault(language, {})[locale] = parts[name][locale]
     result = {}
     for code, entry in languages.items():
-        own = locales.get(entry.get("iso639_1") or code, {})
+        own = locales.get(_cldr_code(entry, code), {})
         known = {
             locale: data for locale, data in own.items() if any(data.values())
         }
@@ -592,9 +622,15 @@ def main() -> int:
     data_dir = get_data_dir()
     try:
         languages = load_dataset(find_dataset())
-        parts = load_cldr_parts(load_config(), force=args.force)
-        result = build_language_formats(languages, parts)
+        config = load_config()
+        parts = load_cldr_parts(config, force=args.force)
+        # The name of a macrolanguage can be the name of a group of languages,
+        # so it is not used for a single language.
         names = build_language_names(languages, parts)
+        languages = add_cldr_codes(
+            languages, load_cldr_macrolanguages(config), parts["likely"]
+        )
+        result = build_language_formats(languages, parts)
         regions = build_region_formats(languages, parts)
         plurals = build_plural_rules(languages, parts)
         punctuation = build_punctuation(languages, parts)

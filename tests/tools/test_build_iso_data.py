@@ -22,7 +22,7 @@ TABLE = (
 def test_fallback_address_is_a_setting(monkeypatch, tmp_path, fallback):
     config = tmp_path / "config.toml"
     config.write_text(
-        "config_version = 16\n[sources.iso_639_3]\n"
+        "config_version = 17\n[sources.iso_639_3]\n"
         'url = "https://example.com/first"\n'
         f'fallback_url = "{fallback}"\n'
     )

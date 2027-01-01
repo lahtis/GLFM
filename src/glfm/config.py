@@ -46,7 +46,8 @@ log = logging.getLogger(__name__)
 #   14 — added download_conf
 #   15 — added sources.langtags and sources.linguameta
 #   16 — added pos_stats
-CONFIG_VERSION = 16
+#   17 — added sources.cldr.aliases_url
+CONFIG_VERSION = 17
 
 # Addresses and sums of the published datasets. The file is in the package.
 DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
@@ -135,6 +136,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
                 "https://raw.githubusercontent.com/unicode-org/"
                 "cldr-json/48.0.0/cldr-json/cldr-core/supplemental/"
                 "languageData.json"
+            ),
+            "aliases_url": (
+                "https://raw.githubusercontent.com/unicode-org/"
+                "cldr-json/48.0.0/cldr-json/cldr-core/supplemental/"
+                "aliases.json"
             ),
         },
         "cldr_package": {
@@ -260,6 +266,7 @@ ENV_MAP = {
     "GLFM_CLDR_LANGUAGE_DATA_URL": (
         "sources", "cldr", "language_data_url"
     ),
+    "GLFM_CLDR_ALIASES_URL": ("sources", "cldr", "aliases_url"),
     "GLFM_CLDR_PACKAGE_URL": ("sources", "cldr_package", "url"),
     "GLFM_CLDR_PACKAGE_SHA256": ("sources", "cldr_package", "sha256"),
     "GLFM_LANGTAGS_URL": ("sources", "langtags", "url"),

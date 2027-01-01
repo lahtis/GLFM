@@ -112,3 +112,35 @@ def test_file_of_the_wrong_kind_is_not_accepted(answers):
     answers.append(_cldr("old"))
     with pytest.raises(OperationalError, match="languageData"):
         loader.load_cldr_language_scripts(config)
+
+
+def _aliases(**aliases):
+    return json.dumps({"supplemental": {"metadata": {"alias": {
+        "languageAlias": {
+            code: {"_reason": reason, "_replacement": other}
+            for code, (reason, other) in aliases.items()
+        },
+    }}}}).encode()
+
+
+def test_codes_of_the_macrolanguages(answers):
+    config = _config()
+    config["sources"]["cldr"]["aliases_url"] = "https://example.com/a"
+    answers.append(_aliases(
+        aab=("macrolanguage", "aa"), aaa=("overlong", "aa"),
+        old=("deprecated", "new"),
+    ))
+    assert loader.load_cldr_macrolanguages(config) == {"aab": "aa"}
+    # The second time does not use the network.
+    assert loader.load_cldr_macrolanguages(config) == {"aab": "aa"}
+
+
+@pytest.mark.parametrize("broken", [
+    b"[]", _aliases(), b'{"supplemental": {"metadata": []}}', _cldr("aa"),
+])
+def test_file_without_aliases_is_not_accepted(answers, broken):
+    config = _config()
+    config["sources"]["cldr"]["aliases_url"] = "https://example.com/a"
+    answers.append(broken)
+    with pytest.raises(OperationalError, match="aliases"):
+        loader.load_cldr_macrolanguages(config)

@@ -83,6 +83,9 @@ LETTERS = {
 LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
 
 
+MACROLANGUAGES = {"aam": "aa", "aan": "aa", "aao": "aa", "ccc": "aa"}
+
+
 def _plural_file(kind, locales):
     return {"supplemental": {f"plurals-type-{kind}": {
         locale: {f"pluralRule-count-{form}": rule for form, rule in rules.items()}
@@ -178,6 +181,9 @@ def answers(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(builder, "safe_urlopen", fake_urlopen)
     monkeypatch.setattr(builder, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(
+        builder, "load_cldr_macrolanguages", lambda _config: MACROLANGUAGES
+    )
     monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
     monkeypatch.setattr(sys, "argv", ["build_language_formats"])
     return queue
@@ -540,3 +546,45 @@ def test_show_has_the_marks(answers, tmp_path, capsys):
     assert shown["punctuation_locale"] == "aa"
     assert shown["quotation_marks"]["inner_start"] == "1"
     assert shown["punctuation_marks"] == ", ."
+
+
+def test_data_of_the_macrolanguage_is_used(answers, tmp_path, capsys):
+    languages = {
+        "aaa": _entry("aaa", "aa", "Latn", "XA"),
+        "aam": _entry("aam", "", "Latn"),
+        # Another script, or not a known one
+        "aan": _entry("aan", "", "Arab"), "aao": _entry("aao"),
+        # CLDR knows this one with its own code.
+        "ccc": _entry("ccc", "cc", "Latn"),
+    }
+    (tmp_path / "unified_languages.json.gz").write_bytes(
+        gzip.compress(json.dumps(languages).encode())
+    )
+    answers.append(PACKAGE)
+    assert builder.main() == 0
+    files = {
+        name: json.loads((tmp_path / name).read_text()) for name in (
+            show.FORMATS_FILENAME, show.REGIONS_FILENAME,
+            show.PLURALS_FILENAME, show.PUNCTUATION_FILENAME,
+            show.ALPHABETS_FILENAME,
+        )
+    }
+    for name, data in files.items():
+        assert data["aam"] == data["aaa"], name
+        assert data["ccc"] != data["aaa"], name
+    for code in ("aan", "aao"):
+        assert files[show.FORMATS_FILENAME][code]["date_formats"] == {}
+        assert files[show.REGIONS_FILENAME][code] == {}
+        assert files[show.PLURALS_FILENAME][code]["plural_rules"] == {}
+        assert files[show.PUNCTUATION_FILENAME][code]["punctuation"] == {}
+        assert files[show.ALPHABETS_FILENAME][code]["alphabets"] == {}
+    # The name can be that of a group of languages, so it is not used.
+    names = json.loads((tmp_path / show.NAMES_FILENAME).read_text())
+    assert names["aaa"]["native_name"] == "Alfa"
+    assert names["aam"] == {"native_name": "", "name_locale": ""}
+    # The source of the data is shown.
+    capsys.readouterr()
+    cli.main(["show", "aam", "--json"])
+    shown = json.loads(capsys.readouterr().out)
+    assert shown["date_locale"] == shown["plural_locale"] == "aa"
+    assert "cldr_code" not in shown

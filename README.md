@@ -144,6 +144,7 @@ directory, not in the repo:
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages
+├── cldr/aliases.json.gz           # CLDR: codes of the macrolanguages
 ├── cldr/*.source.json             # Versions and addresses of the CLDR files
 ├── cldr/package_parts.*           # Needed parts of the CLDR package, and its address
 ├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
@@ -363,7 +364,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 16
+config_version = 17
 
 [sources.iso_639_3]
 

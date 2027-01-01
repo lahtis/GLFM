@@ -21,6 +21,7 @@ from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_cldr_likely_subtags import (
     load_cldr_language_scripts,
     load_cldr_likely_subtags,
+    load_cldr_macrolanguages,
 )
 from glfm.loaders.load_glottolog import load_glottolog
 from glfm.loaders.load_iso_639 import load_iso_639, load_iso_639_5
@@ -58,6 +59,7 @@ def build_unified(config: dict) -> dict[str, Any]:
     iso639_5_groups = load_iso_639_5()
     cldr = load_cldr_likely_subtags(config)
     cldr_scripts = load_cldr_language_scripts(config)
+    macrolanguages = load_cldr_macrolanguages(config)
     wikt = load_wiktionary_languages()
     written = load_written_languages()
     uralic_set = load_uralic_languages()
@@ -106,10 +108,17 @@ def build_unified(config: dict) -> dict[str, Any]:
             lang_id, w, cldr, w_written, iso_info, overrides
         )
         # Only a missing script is filled in, so the others do not change.
-        in_use = [] if script else scripts_in_use.get(lang_id, [])
-        if in_use:
-            script = in_use[0]
-            filled += 1
+        in_use: list[str] = []
+        if not script:
+            in_use = scripts_in_use.get(lang_id, [])
+            if not in_use:
+                # CLDR can have the language with the code of its macrolanguage.
+                other = macrolanguages.get(resolve_cldr_key(lang_id, iso_info))
+                found = other and decide_default_script(other, {}, cldr, {}, {})
+                in_use = [found] if found else []
+            if in_use:
+                script = in_use[0]
+                filled += 1
         region = decide_default_region(lang_id, w, cldr, iso_info)
 
         # --- Written status is determined SOLELY by verified script ---

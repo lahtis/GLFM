@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Data of macrolanguages:** languages that CLDR has only with the code of their macrolanguage,
+  such as Standard Estonian (`ekk`), get the date and time formats, plural rules, marks and
+  alphabets of it, if they are written in the same script. The build step takes a script that is
+  still missing from there too. Known data does not change. The new setting is
+  `sources.cldr.aliases_url`, and `config_version` is now 17.
 - **Help:** `glfm help`, `glfm help COMMAND`, `glfm --help COMMAND` and `glfm pipeline help`
   show the help. The help of the pipeline tells the type of each step and what the examples do.
 - **Missing scripts:** the build step fills in the script of the languages that are written

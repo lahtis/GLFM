@@ -81,7 +81,6 @@ GLFM/
 ├── VENDORED.md 
 ├── docs/
 │   └── en/                        # Documentation
-├── research.py                    # Query tool for the datasets
 ├── tests/
 ├── src/
 │   └── glfm/
@@ -106,7 +105,8 @@ GLFM/
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
 │           ├── build_pos_stats.py        # POS statistics (optional)
-│           └── download_wiktextract.py   # Wiktextract download (~3 GB)
+│           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
+│           └── research.py               # Query tool for the datasets
 ```
 
 The downloaded data and everything that the pipeline produces are in the data

@@ -53,9 +53,9 @@ def test_unknown_level_is_info(configure, monkeypatch, capsys):
 
 
 def test_every_program_uses_the_setting():
-    programs = [*(ROOT / "src").rglob("*.py"), ROOT / "research.py"]
+    programs = (ROOT / "src").rglob("*.py")
     direct = [
         path.name for path in programs
-        if path.exists() and "logging.basicConfig(" in path.read_text("utf-8")
+        if "logging.basicConfig(" in path.read_text("utf-8")
     ]
     assert direct == ["logs.py"]

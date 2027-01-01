@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking: `research.py` is in the package.** Run it with
+  `python3 -m glfm.tools.research` instead of `python3 research.py`. Its options and
+  output do not change.
 - **Breaking: `glfm` has subcommands.** The pipeline is now `glfm pipeline`, with
   the same options. `glfm` alone shows the help and no longer starts the pipeline.
   `glfm-download` and `python3 -m glfm.run_full_pipeline` work as before.

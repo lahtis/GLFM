@@ -6,13 +6,13 @@ options with `--help`.
 ## Query a language
 
 Use [`glfm show`](cli.md#show-a-language) or
-[`glfm --research`](cli.md#show-all-data-of-a-language-in-the-research-dataset). The older `research.py` is in the root of
-the repository and is not in the PyPI package. It prints the data of one language from a downloaded or built dataset. The language is
-given as an ISO 639-3 code.
+[`glfm --research`](cli.md#show-all-data-of-a-language-in-the-research-dataset).
+The older `glfm.tools.research` prints the data of one language from a downloaded
+or built dataset. The language is given as an ISO 639-3 code.
 ```bash
-python3 research.py fin                                 # research dataset
-python3 research.py fin --tier consumer --neighbors 5
-python3 research.py fin --json                          # on one line
+python3 -m glfm.tools.research fin                      # research dataset
+python3 -m glfm.tools.research fin --tier consumer --neighbors 5
+python3 -m glfm.tools.research fin --json               # on one line
 ```
 
 ## Helper programs

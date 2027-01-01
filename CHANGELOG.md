@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the coordinates of Glottolog. It does not need lang2vec. `glfm show` shows the relatives,
   and the `files` step checks them. `nearest_languages` does not change. The new settings
   are in `[related]`, and `config_version` is now 18.
+  The list is the fallback chain of the language. The field `fallback` does not change.
 - **More validation:** the new steps `datasets` and `files` of the pipeline check the datasets,
   the nearest languages, the packed files, the writing status, formats, names, plural rules,
   marks and alphabets. The report has the results of every validator, also of the POS

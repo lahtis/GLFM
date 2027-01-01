@@ -109,7 +109,7 @@ The `distance_type` field in each language entry tells which one was used.
 **Recommendation by use case:**
 
 - **Localization:** Use `fam` or `geo` for cultural/regional proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
-- **RSS:** Use `fallback` when it is another language than the language itself. `nearest_languages` is supplementary.
+- **Fallbacks, also for RSS:** Use `related_languages`, the [fallback chain](language-tags.md#fallback). `nearest_languages` can have unrelated languages.
 - **NLP:** Use `syntax_knn` or `learned` for transfer learning and multilingual models.
 
 ## `distance_bases`
@@ -159,6 +159,7 @@ lang2vec or other packages, and it does not change `nearest_languages`. Build on
 ```bash
 glfm pipeline --only related
 ```
+The list is also the [fallback chain](language-tags.md#fallback) of the language.
 `glfm show` shows the relatives after the nearest languages. The file has every language.
 This example is made up:
 ```json

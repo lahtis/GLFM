@@ -5,7 +5,7 @@
 - **Audit Reports:** Markdown and HTML reports include code-list membership, ISO 639-5 coverage, Glottolog source selection, metadata checks, and lineage coverage.
 - **Nearest Language Neighbors:** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
 - **Accurate BCP-47 Tags:** Language, script, and region combined automatically.  
-- **Fallback Chains:** Automatically assigns fallback languages where applicable.  
+- **Fallback Chains:** The nearest relatives of each language, the nearest first, from the family tree and the map.  
 - **Uralic (including Finno-Ugric) Support:** Detailed mapping for Finnish, Karelian, Estonian, and related languages.
 - **Validation Pipeline:** Full automated checks for ISO consistency, BCP-47 compliance, fallback correctness, POS stats, and Glottolog data.  
 - **Checkpoint/Resume Support:** Long-running nearest-language computations can be resumed automatically from a checkpoint.  

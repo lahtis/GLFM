@@ -35,7 +35,7 @@ GLFM/
 │       ├── logic/                 # Logic (script, region, fallback, BCP-47)
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
-│           ├── build_language_formats.py # Text directions, date formats, scripts
+│           ├── build_language_formats.py # Text directions, date formats, own names, scripts
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -51,6 +51,7 @@ directory, not in the repo:
 ├── glottolog.json                 # Glottolog metadata
 ├── glottolog_source.json          # Where the Glottolog metadata came from
 ├── language_formats.json          # Text directions and date formats
+├── language_names.json             # Names of the languages in the languages themselves
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages

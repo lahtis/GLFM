@@ -30,6 +30,12 @@ LOCALES = {
     "bbb": ROOT,
     "cc": {**_dates("cc"), "short": {"_value": "d/M", "_numbers": "M=romanlow"}},
 }
+NAMES = {
+    "aa": {"aa": "Alfa", "cc": "no"},
+    "aa-Arab": {"aa": "\u0627\u0644\u0641"},
+    "bbb": {"bbb": "bbb"},
+    "ee": {"cc": "no"},
+}
 LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
 
 
@@ -49,6 +55,10 @@ def _package(locales=LOCALES, leave_out=()):
         },
         "cldr-dates-full/main/aa/other.json": {},
     }
+    for locale, names in NAMES.items():
+        files[f"cldr-localenames-full/main/{locale}/languages.json"] = {
+            "main": {locale: {"localeDisplayNames": {"languages": names}}}
+        }
     for locale, formats in locales.items():
         files[f"cldr-dates-full/main/{locale}/ca-gregorian.json"] = {
             "main": {locale: {"dates": {"calendars": {"gregorian": {
@@ -114,7 +124,29 @@ def answers(monkeypatch, tmp_path):
 )
 def test_locale_of_a_language(entry, locale):
     parts = builder.read_package(PACKAGE, 10**6)
-    assert builder.find_locale(entry, parts) == locale
+    found = builder.find_locale(entry, parts["locales"], parts["likely"])
+    assert found == locale
+
+
+@pytest.mark.parametrize(
+    ("entry", "name", "locale"),
+    [
+        (_entry("aaa", "aa", "Latn", "XB"), "Alfa", "aa"),
+        # The name is in the default script of the language.
+        (_entry("aaa", "aa", "Arab"), "\u0627\u0644\u0641", "aa-Arab"),
+        (_entry("aaa", "aa", "Cyrl"), "", ""),
+        # The code is not a name.
+        (_entry("bbb", "", "Latn"), "", ""),
+        # The locale does not name its own language.
+        (_entry("eee", "ee"), "", ""),
+        (_entry("zzz"), "", ""),
+    ],
+)
+def test_own_name_of_a_language(entry, name, locale):
+    parts = builder.read_package(PACKAGE, 10**6)
+    assert builder.build_language_names({"x": entry}, parts) == {
+        "x": {"native_name": name, "name_locale": locale}
+    }
 
 
 def test_formats_of_the_languages():
@@ -184,23 +216,31 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     text = capsys.readouterr().out
     assert "right to left" in text
     assert "aa-Arab short | aa-Arab long" in text
+    assert "Own name:   \u0627\u0644\u0641" in text
     cli.main(["show", "aaa", "--json"])
     shown = json.loads(capsys.readouterr().out)
     assert shown["text_direction"] == "rtl"
     assert shown["date_formats"] == _dates("aa-Arab")
+    assert shown["native_name"] == "\u0627\u0644\u0641"
     assert shown["name"] == "aaa"
     cli.main(["show", "zzz"])
     text = capsys.readouterr().out
-    assert "Direction" not in text and "Date" not in text
+    for label in ("Direction", "Date", "Own name"):
+        assert label not in text
 
     # The package is not downloaded again.
     assert builder.main() == 0
 
 
 @pytest.mark.parametrize("content", [b"{", b"[]", b"\xff", b'{"aaa": 1}'])
-def test_show_works_with_a_broken_file(answers, tmp_path, capsys, content):
+@pytest.mark.parametrize(
+    "filename", [show.FORMATS_FILENAME, show.NAMES_FILENAME]
+)
+def test_show_works_with_a_broken_file(
+    answers, tmp_path, capsys, content, filename
+):
     _write_dataset(tmp_path)
-    (tmp_path / show.FORMATS_FILENAME).write_bytes(content)
+    (tmp_path / filename).write_bytes(content)
     assert cli.main(["show", "aaa"]) == 0
     assert "aaa" in capsys.readouterr().out
 
@@ -224,6 +264,10 @@ def test_new_address_is_downloaded(answers, monkeypatch):
         PACKAGE[:-30],
         _package(leave_out=["cldr-core/scriptMetadata.json"]),
         _package(leave_out=["cldr-core/supplemental/likelySubtags.json"]),
+        _package(leave_out=[
+            f"cldr-localenames-full/main/{locale}/languages.json"
+            for locale in NAMES
+        ]),
         _package({"aa": _dates("aa")}),
         _package({"und": ROOT}),
     ],

@@ -4,7 +4,7 @@
 - **ISO 639-5:** [Library of Congress code list](https://id.loc.gov/vocabulary/iso639-5.html) and [official language coding agency](https://www.loc.gov/standards/iso639-5/).
 - **URIEL / lang2vec:** Typological vector representations.  
 - **ISO 639:** Language code standards (ISO 639-1, 639-2, 639-3, 639-5).  
-- **CLDR / Wiktionary:** Locale display names, scripts, text directions, date formats.
+- **CLDR / Wiktionary:** Locale display names, own names of the languages, scripts, text directions, date formats.
 - **Wiktextract:** Raw Wiktionary extracts for POS statistics (optional).
 
 ---

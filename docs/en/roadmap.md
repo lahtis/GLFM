@@ -23,8 +23,6 @@ The `formats` step already downloads a package that has all the files below. New
 goes to files of its own, next to `language_formats.json`. An unknown fact is left
 empty. The items are in the order in which to add them.
 
-- **Names of the languages in the languages themselves:** the names are only in English.
-  The source is `languages.json` of each locale.
 - **Plural rules:** which form of a word goes with a number, from `plurals.json`. The
   programs that use the rules also need a function that chooses the form.
 - **Time formats, and dates of other regions:** `language_formats.json` has the date

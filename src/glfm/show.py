@@ -27,8 +27,10 @@ log = logging.getLogger(__name__)
 # The dataset with the most languages is used first.
 TIER_ORDER = ("research", "consumer")
 
-# Text directions and date formats, from glfm.tools.build_language_formats
+# Text directions and date formats, and the names of the languages in the
+# languages themselves, from glfm.tools.build_language_formats
 FORMATS_FILENAME = "language_formats.json"
+NAMES_FILENAME = "language_names.json"
 
 DIRECTION_NAMES = {"ltr": "left to right", "rtl": "right to left"}
 
@@ -82,19 +84,21 @@ def load_dataset(path: Path) -> dict:
 
 
 def load_formats(code: str) -> dict:
-    """Return the text direction and date formats of a language.
+    """Return the text direction, date formats and own name of a language.
 
-    The file is optional. Without it, the result is empty.
+    The files are optional. Without them, the result is empty.
     """
-    path = get_data_dir() / FORMATS_FILENAME
-    if not path.exists():
-        return {}
-    try:
-        formats = json.loads(path.read_text(encoding="utf-8"))
-        return dict(formats.get(code, {}))
-    except (OSError, ValueError, TypeError, AttributeError) as e:
-        log.warning("Could not read %s: %s", path, e)
-        return {}
+    result: dict = {}
+    for filename in (FORMATS_FILENAME, NAMES_FILENAME):
+        path = get_data_dir() / filename
+        if not path.exists():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            result.update(data.get(code, {}))
+        except (OSError, ValueError, TypeError, AttributeError) as e:
+            log.warning("Could not read %s: %s", path, e)
+    return result
 
 
 def find_languages(languages: dict, query: str) -> list[str]:
@@ -183,6 +187,7 @@ def format_language(
     direction = formats.get("text_direction", "")
     dates = formats.get("date_formats") or {}
     rows = [
+        ("Own name", formats.get("native_name")),
         ("Tag", entry.get("bcp47")),
         ("ISO 639", ", ".join(value for value in codes if value)),
         ("Type", LANGUAGE_TYPES.get(language_type, language_type)),

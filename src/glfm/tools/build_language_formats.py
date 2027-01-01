@@ -6,10 +6,11 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-"""Build language_formats.json and scripts.json from CLDR.
+"""Build language_formats.json, language_names.json and scripts.json from CLDR.
 
 language_formats.json has the text directions and date formats of the languages,
-and scripts.json the properties of the scripts.
+language_names.json their names in the languages themselves, and scripts.json the
+properties of the scripts.
 
 The direction is the direction of the default script of the language. The date
 formats are those of the CLDR locale of the language. The CLDR package is
@@ -34,7 +35,12 @@ from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.responses import read_complete_response
-from glfm.show import FORMATS_FILENAME, find_dataset, load_dataset
+from glfm.show import (
+    FORMATS_FILENAME,
+    NAMES_FILENAME,
+    find_dataset,
+    load_dataset,
+)
 from glfm.utils.safe_http import safe_urlopen
 from glfm.utils.safe_http_common import SafeHTTPError
 
@@ -43,13 +49,15 @@ log = logging.getLogger(__name__)
 SOURCE = "cldr_package"
 
 # Increase this when the contents of the saved parts change.
-PARTS_VERSION = 2
+PARTS_VERSION = 3
 
 # Files of the CLDR package
 SCRIPTS_FILE = ("cldr-core", "scriptMetadata.json")
 LIKELY_FILE = ("cldr-core", "supplemental", "likelySubtags.json")
 DATES_DIRECTORY = ("cldr-dates-full", "main")
 DATES_FILE = "ca-gregorian.json"
+NAMES_DIRECTORY = ("cldr-localenames-full", "main")
+NAMES_FILE = "languages.json"
 
 # The locale whose data the other locales inherit
 ROOT_LOCALE = "und"
@@ -90,9 +98,18 @@ def _date_formats(data: dict, locale: str) -> dict:
     return {"patterns": patterns, "numbers": numbers}
 
 
+def _own_name(data: dict, locale: str) -> str:
+    """Return the name of the language of the locale in the locale itself."""
+    names = data["main"][locale]["localeDisplayNames"].get("languages", {})
+    language = locale.split("-")[0]
+    name = names.get(language, "")
+    # CLDR can give the code in place of an unknown name.
+    return "" if name == language else name
+
+
 def read_package(package: bytes, max_bytes: int) -> dict:
     """Return the needed parts of the CLDR package, which is a zip file."""
-    scripts, likely, locales = {}, {}, {}
+    scripts, likely, locales, names = {}, {}, {}, {}
     try:
         with zipfile.ZipFile(io.BytesIO(package)) as archive:
             files = []
@@ -102,6 +119,8 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                     parts in (SCRIPTS_FILE, LIKELY_FILE)
                     or (parts[:2] == DATES_DIRECTORY
                         and parts[3:] == (DATES_FILE,))
+                    or (parts[:2] == NAMES_DIRECTORY
+                        and parts[3:] == (NAMES_FILE,))
                 ):
                     files.append((parts, info))
             if sum(info.file_size for _parts, info in files) > max_bytes:
@@ -115,8 +134,10 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                     }
                 elif parts == LIKELY_FILE:
                     likely = data["supplemental"]["likelySubtags"]
-                else:
+                elif parts[:2] == DATES_DIRECTORY:
                     locales[parts[2]] = _date_formats(data, parts[2])
+                elif name := _own_name(data, parts[2]):
+                    names[parts[2]] = name
     except (
         zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError,
         RuntimeError, ValueError, KeyError, TypeError, AttributeError,
@@ -125,14 +146,17 @@ def read_package(package: bytes, max_bytes: int) -> dict:
 
     # Without the root locale, the inherited formats would not be noticed.
     root = locales.pop(ROOT_LOCALE, None)
-    if not (scripts and likely and locales and root):
+    if not (scripts and likely and locales and names and root):
         raise _invalid("The CLDR package does not have the needed files.")
     # A locale that has only the formats of the root has no data of its own.
     locales = {
         locale: formats for locale, formats in locales.items()
         if formats["patterns"] and formats != root
     }
-    return {"scripts": scripts, "likely": likely, "locales": locales}
+    return {
+        "scripts": scripts, "likely": likely, "locales": locales,
+        "names": names,
+    }
 
 
 def _write_atomically(path: Path, data: bytes) -> None:
@@ -227,8 +251,8 @@ def _script_of(locale: str, likely: dict) -> str:
     return ""
 
 
-def find_locale(entry: dict, parts: dict) -> str:
-    """Return the CLDR locale of a language, or an empty string.
+def find_locale(entry: dict, locales: dict, likely: dict) -> str:
+    """Return the locale of a language in locales, or an empty string.
 
     A locale that is written in another script than the language is not used.
     """
@@ -240,8 +264,8 @@ def find_locale(entry: dict, parts: dict) -> str:
         (language,),
     ):
         locale = "-".join(subtag for subtag in subtags if subtag)
-        if locale in parts["locales"] and (
-            not script or _script_of(locale, parts["likely"]) == script
+        if locale in locales and (
+            not script or _script_of(locale, likely) == script
         ):
             return locale
     return ""
@@ -251,7 +275,7 @@ def build_language_formats(languages: dict, parts: dict) -> dict:
     """Return the direction and the date formats of every language."""
     result = {}
     for code, entry in languages.items():
-        locale = find_locale(entry, parts)
+        locale = find_locale(entry, parts["locales"], parts["likely"])
         formats = parts["locales"].get(locale, {})
         result[code] = {
             "text_direction": parts["scripts"].get(
@@ -264,9 +288,24 @@ def build_language_formats(languages: dict, parts: dict) -> dict:
     return result
 
 
+def build_language_names(languages: dict, parts: dict) -> dict:
+    """Return the name of every language in the language itself."""
+    result = {}
+    for code, entry in languages.items():
+        locale = find_locale(entry, parts["names"], parts["likely"])
+        result[code] = {
+            "native_name": parts["names"].get(locale, ""),
+            "name_locale": locale,
+        }
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Build language_formats.json and scripts.json from CLDR.",
+        description=(
+            "Build language_formats.json, language_names.json and "
+            "scripts.json from CLDR."
+        ),
     )
     parser.add_argument(
         "--force", action="store_true",
@@ -276,13 +315,16 @@ def main() -> int:
     configure_logging(format="%(levelname)s %(message)s")
 
     output = get_data_dir() / FORMATS_FILENAME
+    names_output = get_data_dir() / NAMES_FILENAME
     scripts_output = get_data_dir() / SCRIPTS_FILENAME
     try:
         languages = load_dataset(find_dataset())
         parts = load_cldr_parts(load_config(), force=args.force)
         result = build_language_formats(languages, parts)
+        names = build_language_names(languages, parts)
         for path, data in (
-            (output, result), (scripts_output, parts["scripts"]),
+            (output, result), (names_output, names),
+            (scripts_output, parts["scripts"]),
         ):
             _write_atomically(
                 path,
@@ -297,10 +339,13 @@ def main() -> int:
     directions = sum(bool(item["text_direction"]) for item in result.values())
     dates = sum(bool(item["date_formats"]) for item in result.values())
     print(f"Done: {output}")
+    print(f"Done: {names_output}")
     print(f"Done: {scripts_output}")
     print(f"Languages: {len(result)}")
     print(f"With a text direction: {directions}")
     print(f"With date formats: {dates}")
+    own_names = sum(bool(item["native_name"]) for item in names.values())
+    print(f"With an own name: {own_names}")
     print(f"Scripts: {len(parts['scripts'])}")
     return 0
 

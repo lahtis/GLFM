@@ -60,6 +60,7 @@ them from memory.
 | `name` | English name |
 | `default_script`, `default_region` | ISO 15924 script and the region |
 | `written_scripts` | All scripts of the language, the default first |
+| `native_name` | Name in the language itself. Only if `language_names.json` exists |
 | `text_direction` | `ltr` or `rtl`. Only if `language_formats.json` exists |
 | `date_formats` | Date patterns of CLDR. Only if `language_formats.json` exists |
 | `family`, `glottocode` | Glottolog family and code |

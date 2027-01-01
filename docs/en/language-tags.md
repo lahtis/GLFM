@@ -76,8 +76,27 @@ to the datasets. Each key is an ISO 639-3 code:
 - An unknown fact is empty. A language has no date formats if CLDR gives it only the
   formats that all languages inherit.
 
-`glfm show` shows these facts if the file exists. To make this file and `scripts.json`
-without the rest of the pipeline, for example for a downloaded dataset:
+## Own names of the languages
+
+The formats step also writes `language_names.json`, which has the name of each language
+in the language itself. The names in the datasets are in English.
+```json
+{
+  "fin": {
+    "native_name": "suomi",
+    "name_locale": "fi"
+  }
+}
+```
+
+- `native_name` is written as in the middle of a sentence. Many languages do not use a
+  capital letter there, so a list or a menu may need one.
+- The name is in the default script of the language. `name_locale` is the CLDR locale
+  that it is from, and it is chosen in the same way as `date_locale`.
+- Both are empty if CLDR does not have the name.
+
+`glfm show` shows the direction, the date formats and the own name if the files exist. To
+make the files without the rest of the pipeline, for example for a downloaded dataset:
 ```bash
 python3 -m glfm.tools.build_language_formats
 ```

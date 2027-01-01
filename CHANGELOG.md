@@ -108,7 +108,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Roadmap:** `docs/en/roadmap.md` lists the data that could be added from CLDR, such as
-  a table of scripts, all scripts and own names of the languages, and plural rules.
+  plural rules, time formats and alphabets.
+- **Own names of the languages:** the `formats` step also writes `language_names.json`,
+  which has the names from CLDR, such as `suomi` and `日本語`. `glfm show` shows them,
+  and with `--json` they are in `native_name`.
 - **Table of scripts:** the `formats` step also writes `scripts.json`, which has the
   direction of each script, and tells whether it has capital letters, needs an input
   method and lets lines break between letters.

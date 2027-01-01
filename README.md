@@ -120,7 +120,7 @@ GLFM/
 │           ├── build_language_formats.py # Files of formats, names, plurals, marks, letters and scripts
 │           ├── build_writing_status.py # Written and unwritten languages
 │           ├── build_related_languages.py # Nearest relatives
-│           ├── build_language_package.py # Package of the files of the languages
+│           ├── build_language_package.py # The data of the languages in one file
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -144,8 +144,8 @@ directory, not in the repo:
 ├── alphabets.json                 # Letters of the languages
 ├── writing_status.json            # Written and unwritten languages
 ├── related_languages.json         # Nearest relatives of the languages
-├── language_files.zip             # The files of the languages above and scripts.json
 ├── scripts.json                   # Properties of the scripts
+├── language_data.json.gz          # The nine files above, from language_formats.json on, in one file
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages
 ├── cldr/aliases.json.gz           # CLDR: codes of the macrolanguages
@@ -269,7 +269,7 @@ assigned a code to 5,311 of 7,928 languages.
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → build consumer → pack files → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → build consumer → pack language data → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -282,7 +282,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
-| package | `glfm.tools.build_language_package` | Pack the files of the languages that are not in the datasets to `language_files.zip` (optional) |
+| package | `glfm.tools.build_language_package` | Pack the data of the languages that is not in the datasets to one file, `language_data.json.gz` (optional) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |

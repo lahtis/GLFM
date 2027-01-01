@@ -1,10 +1,10 @@
 """Tests for glfm.tools.build_language_package. The data is made up."""
 
+import gzip
 import hashlib
 import json
 import os
 import sys
-import zipfile
 
 import pytest
 
@@ -22,13 +22,19 @@ def data_dir(monkeypatch, tmp_path):
     return tmp_path
 
 
-def test_package_has_every_file_as_it_is(data_dir, capsys):
+def _read(path):
+    return json.loads(gzip.decompress(path.read_bytes()))
+
+
+def test_one_file_has_the_data_of_every_file(data_dir, capsys):
     assert builder.main() == 0
-    path = data_dir / "language_files.zip"
-    with zipfile.ZipFile(path) as archive:
-        assert archive.namelist() == NAMES
-        for name in NAMES:
-            assert archive.read(name) == (data_dir / name).read_bytes()
+    path = data_dir / "language_data.json.gz"
+    parts = _read(path)
+    assert parts["alphabets"] == {"aaa": "alphabets.json"}
+    assert parts == {
+        name.removesuffix(".json"): json.loads((data_dir / name).read_text())
+        for name in NAMES
+    }
     assert hashlib.sha256(path.read_bytes()).hexdigest() in capsys.readouterr().out
     assert builder.find_package_errors(data_dir) == []
 
@@ -56,7 +62,7 @@ def test_old_package_is_kept_if_a_file_cannot_be_used(data_dir, caplog, text):
         path.unlink()
     else:
         path.write_text(text)
-    package = data_dir / "language_files.zip"
+    package = data_dir / "language_data.json.gz"
     package.write_bytes(b"old")
     assert builder.main() == 1
     assert package.read_bytes() == b"old"
@@ -73,9 +79,8 @@ def test_errors_of_the_package(data_dir):
     assert len(errors) == 1
     assert NAMES[0] in errors[0]
 
-    path = data_dir / "language_files.zip"
-    with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr(NAMES[0], "{}")
-    assert "wrong files" in builder.find_package_errors(data_dir)[0]
+    path = data_dir / "language_data.json.gz"
+    path.write_bytes(gzip.compress(b'{"alphabets": {}}'))
+    assert "wrong parts" in builder.find_package_errors(data_dir)[0]
     path.write_bytes(b"broken")
     assert "Could not read" in builder.find_package_errors(data_dir)[0]

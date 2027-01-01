@@ -6,20 +6,20 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-"""Build language_files.zip, which has all files of the languages in one file.
+"""Build language_data.json.gz, which has the data of the languages in one file.
 
-These are the files that are not in the datasets, such as the alphabets and the
-related languages. The package is made only if every file exists, so that nobody
-gets a package from which something is missing. The same files always make the
-same package, so its SHA-256 sum changes only if the data changes.
+The data is that of the files that are not in the datasets, such as the alphabets
+and the related languages. Each of them is a part of the new file, with the name
+of the file as its key. The file is made only if every part exists, so that nobody
+gets a file from which something is missing. The same data always makes the same
+file, so its SHA-256 sum changes only if the data changes.
 """
 
 import argparse
+import gzip
 import hashlib
-import io
+import json
 import logging
-import zipfile
-import zlib
 from pathlib import Path
 
 from glfm.error_lists import read_json_object
@@ -43,9 +43,9 @@ from glfm.tools.build_language_formats import (
 
 log = logging.getLogger(__name__)
 
-PACKAGE_FILENAME = "language_files.zip"
+PACKAGE_FILENAME = "language_data.json.gz"
 
-# The files of the package, and the modules that make them
+# The files whose data is in the package, and the modules that make them
 PACKAGE_FILES = {
     WRITING_FILENAME: "glfm.tools.build_writing_status",
     FORMATS_FILENAME: "glfm.tools.build_language_formats",
@@ -58,21 +58,14 @@ PACKAGE_FILES = {
     RELATED_FILENAME: "glfm.tools.build_related_languages",
 }
 
-# The time of every file in the package, the earliest that a zip file can have
-FILE_TIME = (1980, 1, 1, 0, 0, 0)
 
-
-def _read_file(path: Path) -> bytes:
-    try:
-        return path.read_bytes()
-    except OSError as e:
-        raise OperationalError(
-            f"Could not read {path}: {e}", source="filesystem", kind="transport",
-        ) from e
+def _part_name(filename: str) -> str:
+    """Return the key of the data of a file, e.g. alphabets."""
+    return filename.removesuffix(".json")
 
 
 def build_language_package(data_dir: Path) -> bytes:
-    """Return the package of the files in the data directory."""
+    """Return the packed data of the files in the data directory."""
     missing = [name for name in PACKAGE_FILES if not (data_dir / name).exists()]
     if missing:
         modules = dict.fromkeys(PACKAGE_FILES[name] for name in missing)
@@ -82,47 +75,38 @@ def build_language_package(data_dir: Path) -> bytes:
             source="filesystem",
             kind="transport",
         )
-    package = io.BytesIO()
-    with zipfile.ZipFile(package, "w") as archive:
-        for name in PACKAGE_FILES:
-            path = data_dir / name
-            if not read_json_object(path):
-                raise DataError(f"{path} is empty", source=name)
-            info = zipfile.ZipInfo(name, FILE_TIME)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            # The same on every operating system: a file that all can read
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, _read_file(path), compresslevel=9)
-    return package.getvalue()
+    parts = {}
+    for name in PACKAGE_FILES:
+        parts[_part_name(name)] = read_json_object(data_dir / name)
+        if not parts[_part_name(name)]:
+            raise DataError(f"{data_dir / name} is empty", source=name)
+    text = json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
+    # Without the time, the same data makes the same file.
+    return gzip.compress(text.encode("utf-8"), mtime=0)
 
 
 def find_package_errors(data_dir: Path) -> list[str]:
     """Tell if the package does not have the same data as the files."""
-    path = data_dir / PACKAGE_FILENAME
     try:
-        with zipfile.ZipFile(path) as archive:
-            if sorted(archive.namelist()) != sorted(PACKAGE_FILES):
-                return [f"{PACKAGE_FILENAME}: wrong files"]
-            return [
-                f"{PACKAGE_FILENAME}: {name} is not the same as the file. "
-                f"Build the package again: python3 -m {__name__}"
-                for name in PACKAGE_FILES
-                if (data_dir / name).exists()
-                and archive.read(name) != _read_file(data_dir / name)
-            ]
-    except (
-        OSError, EOFError, RuntimeError, NotImplementedError,
-        zipfile.BadZipFile, zlib.error, OperationalError,
-    ) as exc:
-        return [f"Could not read {path}: {exc}"]
+        parts = read_json_object(data_dir / PACKAGE_FILENAME)
+        if parts.keys() != {_part_name(name) for name in PACKAGE_FILES}:
+            return [f"{PACKAGE_FILENAME}: wrong parts"]
+        return [
+            f"{PACKAGE_FILENAME}: {_part_name(name)} is not the same as in "
+            f"{name}. Build it again: python3 -m {__name__}"
+            for name in PACKAGE_FILES
+            if (data_dir / name).exists()
+            and parts[_part_name(name)] != read_json_object(data_dir / name)
+        ]
+    except (OperationalError, DataError) as exc:
+        return [str(exc)]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
-            f"Build {PACKAGE_FILENAME}, which has all files of the languages "
-            f"that are not in the datasets."
+            f"Build {PACKAGE_FILENAME}, which has the data of the languages "
+            f"that is not in the datasets in one file."
         ),
     )
     parser.parse_args()
@@ -134,11 +118,11 @@ def main() -> int:
         package = build_language_package(data_dir)
         _write_atomically(path, package)
     except (OperationalError, DataError) as exc:
-        log.error("The package was not built: %s", exc)
+        log.error("The packed file was not built: %s", exc)
         return 1
 
     print(f"Done: {path}")
-    print(f"Files: {len(PACKAGE_FILES)}")
+    print(f"Parts: {len(PACKAGE_FILES)}")
     print(f"Size: {len(package) / 1000:,.1f} kB")
     print(f"SHA-256: {hashlib.sha256(package).hexdigest()}")
     return 0

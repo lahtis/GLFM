@@ -49,7 +49,7 @@ STEPS = [
      "glfm.tools.compute_nearest_languages", "producer"),
     ("consumer",  "Build consumer dataset",
      "glfm.tools.build_consumer_dataset", "producer"),
-    ("package",   "Pack the files of the languages",
+    ("package",   "Pack the data of the languages to one file",
      "glfm.tools.build_language_package", "optional"),
     ("bcp47",     "Validate BCP-47 tags",
      "glfm.tools.validate_bcp47", "validator"),

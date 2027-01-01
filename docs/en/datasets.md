@@ -105,31 +105,45 @@ for nb in fin["nearest_languages"]:
     print(f"{nb['lang']}: {nb['distance']:.4f}")
 ```
 
-## Files of the languages
+## Other data of the languages
 
 The alphabets, formats, [fallback chains](language-tags.md#fallback) and some other data are
-not in the datasets but in files of their own. The `package` step of the pipeline packs them
-to one file, `language_files.zip` in the data directory:
+not in the datasets but in files of their own. The `package` step of the pipeline puts the
+data of all of them to one packed JSON file, `language_data.json.gz` in the data directory.
+Each of them is a part of it:
 
-| File | Contents |
+| Part | Contents |
 | :---- | :---- |
-| `writing_status.json` | [Written and unwritten languages](language-tags.md#written-and-unwritten-languages) |
-| `language_formats.json` | [Text directions and date formats](language-tags.md#text-direction-and-date-formats) |
-| `region_formats.json` | [Formats of the regions](language-tags.md#formats-of-the-regions) |
-| `language_names.json` | [Own names of the languages](language-tags.md#own-names-of-the-languages) |
-| `plural_rules.json` | [Plural rules](language-tags.md#plural-rules) |
-| `punctuation.json` | [Quotation and punctuation marks](language-tags.md#quotation-and-punctuation-marks) |
-| `alphabets.json` | [Alphabets](language-tags.md#alphabets) |
-| `scripts.json` | Properties of the scripts |
-| `related_languages.json` | [Related languages](nearest-languages.md#related-languages) |
+| `writing_status` | [Written and unwritten languages](language-tags.md#written-and-unwritten-languages) |
+| `language_formats` | [Text directions and date formats](language-tags.md#text-direction-and-date-formats) |
+| `region_formats` | [Formats of the regions](language-tags.md#formats-of-the-regions) |
+| `language_names` | [Own names of the languages](language-tags.md#own-names-of-the-languages) |
+| `plural_rules` | [Plural rules](language-tags.md#plural-rules) |
+| `punctuation` | [Quotation and punctuation marks](language-tags.md#quotation-and-punctuation-marks) |
+| `alphabets` | [Alphabets](language-tags.md#alphabets) |
+| `scripts` | Properties of the scripts |
+| `related_languages` | [Related languages](nearest-languages.md#related-languages) |
 
-The package has the files as they are. It is made only if all of them exist, and otherwise
-the old package is kept. If you build one of the files again, build the package too:
+```python
+import gzip
+import json
+from pathlib import Path
+
+cache = Path.home() / ".cache" / "glfm" / "data"
+with gzip.open(cache / "language_data.json.gz", "rt", encoding="utf-8") as f:
+    data = json.load(f)
+
+print(data["language_names"]["fin"]["native_name"])
+```
+
+The keys inside the parts are ISO 639-3 codes, and in `scripts` they are ISO 15924 codes. The
+file is made only if the data of every part exists, and otherwise the old file is kept. If you
+build one of the parts again, build this file too:
 ```bash
 glfm pipeline --only package files report
 ```
-The step prints the size and the SHA-256 sum of the package. The sum changes only if the data
-or the program that packs the files changes. `glfm download` does not fetch the package.
+The step prints the size and the SHA-256 sum of the file. The sum changes only if the data
+or the program that packs it changes. `glfm download` does not fetch the file.
 
 ---
 

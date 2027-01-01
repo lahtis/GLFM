@@ -2,7 +2,7 @@
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → build consumer → pack files → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → build consumer → pack language data → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -15,7 +15,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
-| package | `glfm.tools.build_language_package` | Pack the files of the languages that are not in the datasets to `language_files.zip` (optional) |
+| package | `glfm.tools.build_language_package` | Pack the data of the languages that is not in the datasets to one file, `language_data.json.gz` (optional) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |

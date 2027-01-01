@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Debian package:** the tests need `python3-numpy`, which was missing from the build
+  dependencies, so Launchpad could not build the package.
 - **`glfm download --install`:** a dataset that was built on this computer and is the same as the
   published one is up to date. It used to cause a warning to use `--force`, and newer data
   did not replace it.

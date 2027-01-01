@@ -1,9 +1,11 @@
 """The Debian packaging. Nothing is built, signed or uploaded."""
 
+import ast
 import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -75,3 +77,20 @@ def test_script_works_without_the_settings(publish):
 def test_script_tells_what_is_missing(publish):
     assert "--series" in publish().stderr
     assert "There is no tag" in publish("--series", "aaa").stderr
+
+
+def test_debian_build_has_the_packages_that_the_tests_import():
+    """Launchpad installs only the packages in Build-Depends."""
+    imported = set()
+    for path in (ROOT / "tests").glob("**/*.py"):
+        for node in ast.parse(path.read_text(encoding="utf-8")).body:
+            if isinstance(node, ast.Import):
+                imported |= {name.name.split(".")[0] for name in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                imported.add(node.module.split(".")[0])
+    needed = imported - sys.stdlib_module_names - {"glfm", "tests"}
+    control = (ROOT / "debian" / "control").read_text(encoding="utf-8")
+    build_depends = control.split("Build-Depends:")[1].split("\nStandards")[0]
+    packages = set(re.findall(r"python3-([\w-]+)", build_depends))
+    assert "numpy" in needed
+    assert needed <= packages

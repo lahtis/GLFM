@@ -23,8 +23,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
   checked only for its length and format. Add the sums of each release.
 - **A new data version is not downloaded:** `glfm download` skips the download if any
   version of the file exists. Only `--force` replaces it.
-- **The log of the pipeline is almost empty:** the output and the errors of the steps
-  go to the terminal, but not to the file in `logs/`.
 - **Wrong step names are ignored:** `--skip` with a mistyped name still runs the step,
   `--only` skips the mistyped ones, and `--only` without names runs all steps.
 - **CLDR is not updated:** a new `sources.cldr.version` or `url` has no effect if the

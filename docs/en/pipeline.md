@@ -30,6 +30,7 @@ generate ISO → build glottolog → build unified → compute nearest → build
 
 Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
+It has the same text as the terminal, with the output and the errors of every step.
 
 ## Broken sources
 

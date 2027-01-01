@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Log of the pipeline:** the file in `logs/` has the output and the errors of the
+  steps, and not only their names and results.
 - **Wikidata:** it is queried only with `build_glottolog_json --wikidata`. It used to be
   queried also when Glottolog did not answer, which could get the user banned and
   replaced the lineages with empty ones. Now the step fails, the old

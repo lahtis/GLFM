@@ -1,6 +1,8 @@
-"""Tests for glfm.run_full_pipeline. No step is run."""
+"""Tests for glfm.run_full_pipeline. Only made-up steps are run."""
 
 import sys
+
+import pytest
 
 from glfm import run_full_pipeline as pipeline
 
@@ -60,3 +62,50 @@ def test_wiktextract_dump_has_the_name_in_the_settings(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "argv", ["build_pos_stats"])
     assert build_pos_stats.main() == 0
     assert used == [dump]
+
+
+@pytest.fixture
+def made_up_step(tmp_path, monkeypatch):
+    """Return a function that runs the given code as a step with a log."""
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    # setup_logging replaces these, and monkeypatch restores them.
+    monkeypatch.setattr(sys, "stdout", sys.stdout)
+    monkeypatch.setattr(sys, "stderr", sys.stderr)
+
+    def run(code, timeout=30):
+        (tmp_path / "made_up_step.py").write_text(code, encoding="utf-8")
+        log_path = pipeline.setup_logging(tmp_path / "logs")
+        ok = pipeline.run_step("Made-up step", "made_up_step", timeout)
+        return ok, log_path.read_text(encoding="utf-8")
+
+    return run
+
+
+def test_log_has_the_output_and_the_errors_of_a_step(made_up_step, capsys):
+    ok, text = made_up_step(
+        "import sys\n"
+        "print('first V\u00f5ro')\n"
+        "print('second', file=sys.stderr)\n"
+        "raise ValueError('the reason')\n"
+    )
+    assert not ok
+    # The order is the same as in the step.
+    parts = ["first V\u00f5ro", "second", "ValueError: the reason", "[FAILED]"]
+    places = [text.index(part) for part in parts]
+    assert places == sorted(places)
+    # The terminal shows the same.
+    assert "ValueError: the reason" in capsys.readouterr().out
+
+
+def test_log_has_the_output_of_a_step_that_was_killed(made_up_step):
+    ok, text = made_up_step(
+        "import time\nprint('started')\ntime.sleep(60)\n", timeout=2
+    )
+    assert not ok
+    assert text.index("started") < text.index("[TIMEOUT]")
+
+
+def test_long_output_does_not_stop_the_step(made_up_step):
+    ok, text = made_up_step("for i in range(50_000): print('line', i)\n")
+    assert ok
+    assert "line 49999\n" in text

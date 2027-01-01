@@ -11,8 +11,10 @@
 
 import argparse
 import logging
+import os
 import subprocess
 import sys
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -82,6 +84,9 @@ TIMEOUTS = {
 }
 DEFAULT_TIMEOUT = 300
 
+# Seconds to wait for the last output of a step that was killed.
+OUTPUT_TIMEOUT = 5
+
 
 def available_steps(with_pos: bool) -> list[tuple[str, str, str, str]]:
     """Return the steps in the order in which they run.
@@ -109,7 +114,12 @@ def setup_logging(log_dir: Path) -> Path:
 
         def write(self, msg):
             for s in self.streams:
-                s.write(msg)
+                try:
+                    s.write(msg)
+                except UnicodeEncodeError:
+                    # The terminal does not know all characters.
+                    encoding = s.encoding or "ascii"
+                    s.write(msg.encode(encoding, "replace").decode(encoding))
                 s.flush()
 
         def flush(self):
@@ -119,6 +129,16 @@ def setup_logging(log_dir: Path) -> Path:
     sys.stdout = Tee(sys.stdout, log_file)
     sys.stderr = Tee(sys.stderr, log_file)
     return log_path
+
+
+def _copy_output(process: subprocess.Popen) -> None:
+    """Write the output of a step to sys.stdout, which also writes the log.
+
+    If writing fails, the pipe is closed, so that the step does not wait.
+    """
+    with process.stdout as lines:
+        for line in lines:
+            sys.stdout.write(line)
 
 
 def run_step(
@@ -137,18 +157,36 @@ def run_step(
 
     cmd = [sys.executable, "-m", module] + (extra_args or [])
 
+    # The step writes to a pipe and not to the terminal, so Python is told to
+    # write every line at once and to use UTF-8.
+    env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
     try:
-        process = subprocess.Popen(cmd)
+        process = subprocess.Popen(
+            cmd,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            encoding="utf-8",
+            errors="replace",
+        )
     except OSError as e:
         print(f"[ERROR] {e}")
         return False
 
+    output = threading.Thread(
+        target=_copy_output, args=(process,), daemon=True
+    )
+    output.start()
+
     try:
         process.wait(timeout=timeout)
+        output.join()
     except subprocess.TimeoutExpired:
-        print(f"\n[TIMEOUT] {title} exceeded {timeout}s - killing.")
         process.kill()
         process.wait()
+        # A program that the step started can keep the pipe open.
+        output.join(timeout=OUTPUT_TIMEOUT)
+        print(f"\n[TIMEOUT] {title} exceeded {timeout}s - killed.")
         return False
     except KeyboardInterrupt:
         print("\n\n[CANCELLED] Pipeline interrupted by user.")

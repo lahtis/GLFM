@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -61,7 +60,7 @@ def build_iso_data(tab: Path) -> tuple[dict, dict, dict]:
     iso3: dict = {}
 
     try:
-        with open(tab, "r", encoding="utf-8") as f:
+        with open(tab, encoding="utf-8") as f:
             reader = csv.DictReader(f, delimiter="\t")
             for row in reader:
                 code3 = (row.get("Id") or "").strip()

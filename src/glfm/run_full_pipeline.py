@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -15,11 +14,11 @@ import os
 import subprocess
 import sys
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import IO, TextIO, cast
 
-from glfm.errors import ConfigError, DataError, GlfmError, OperationalError
+from glfm.errors import ConfigError
 from glfm.paths import get_data_dir, get_wiktextract_path
 
 log = logging.getLogger(__name__)
@@ -108,7 +107,7 @@ def available_steps(with_pos: bool) -> list[tuple[str, str, str, str]]:
 def setup_logging(log_dir: Path) -> Path:
     """Set up a Tee logger that writes to both stdout and a log file."""
     log_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     log_path = log_dir / f"pipeline_{stamp}.log"
     log_file = open(log_path, "w", encoding="utf-8")
 
@@ -214,7 +213,7 @@ def build_epilog() -> str:
     lines: list[str] = []
 
     lines.append("Available steps for --only / --skip:")
-    for key, title, module, kind in STEPS:
+    for key, title, _module, _kind in STEPS:
         lines.append(f"  {key:12s} {title}")
     lines.append(f"  {POS_STEP[0]:12s} {POS_STEP[1]}")
     lines.append("")
@@ -364,7 +363,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     all_steps = available_steps(args.with_pos)
 
     if args.list:
-        for key, title, module, kind in all_steps:
+        for key, title, _module, kind in all_steps:
             marker = {
                 "producer": "[required]",
                 "validator": "[validator]",

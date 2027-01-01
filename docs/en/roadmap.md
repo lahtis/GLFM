@@ -43,7 +43,7 @@ None at the moment.
 
 ## Cleanup
 
-- **`ruff`:** the code has not been checked with the rules in `pyproject.toml`.
+None at the moment.
 
 ## Accepted limitations
 

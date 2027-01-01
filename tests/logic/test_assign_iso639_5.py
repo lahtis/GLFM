@@ -2,7 +2,6 @@
 
 from glfm.logic.assign_iso639_5 import assign_iso639_5
 
-
 ISO639_5_GROUPS = {
     "ine": {"name": "Indo-European languages"},
     "urj": {"name": "Uralic languages"},

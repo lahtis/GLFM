@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -17,7 +16,6 @@ import gzip
 import json
 import logging
 import sys
-from pathlib import Path
 
 from glfm.errors import OperationalError
 from glfm.logs import configure_logging

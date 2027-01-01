@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -11,14 +10,14 @@
 
 import json
 import logging
-from typing import Any, Dict
+from typing import Any
 
 from glfm.paths import get_bundled_data_dir
 
 log = logging.getLogger(__name__)
 
 
-def load_override_scripts() -> Dict[str, Any]:
+def load_override_scripts() -> dict[str, Any]:
     """Load manual script overrides (data/override_scripts.json).
 
     The file is optional - if missing, an empty dict is returned.

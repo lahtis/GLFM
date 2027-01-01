@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Code style:** `ruff check` reports no errors with the rules in `pyproject.toml`. The
+  behavior does not change.
 - **Type hints:** `mypy src/glfm` reports no errors. The behavior does not change.
 - **User-Agent:** `glfm download` sends the `http.user_agent` setting. It used to send the
   default of Python. All programs have the same default, `GLFM/` and the version, and

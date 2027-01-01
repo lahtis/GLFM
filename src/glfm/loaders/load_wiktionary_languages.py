@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -11,14 +10,14 @@
 
 import json
 import logging
-from typing import Any, Dict
+from typing import Any
 
 from glfm.paths import get_data_dir
 
 log = logging.getLogger(__name__)
 
 
-def load_wiktionary_languages() -> Dict[str, Any]:
+def load_wiktionary_languages() -> dict[str, Any]:
     """Load Wiktionary language metadata.
 
     Reads data/wiktionary_languages.json.

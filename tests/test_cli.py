@@ -11,8 +11,8 @@ from glfm._version import __version__
 LANGUAGES = {
     "aaa": {
         "name": "Alpha", "iso639_1": "aa", "iso639_2B": "alp",
-        "iso639_3": "aaa", "bcp47": "aa-Latn-XA", "glottocode": "alph1234", "language_type": "L",
-        "family": "Made-up", "iso639_5": "", "fallback": "bbb",
+        "iso639_3": "aaa", "bcp47": "aa-Latn-XA", "glottocode": "alph1234",
+        "language_type": "L", "family": "Made-up", "iso639_5": "", "fallback": "bbb",
         "nearest_languages": [
             {"lang": "bbb", "distance": 0.1, "distance_6": 0.1},
             {"lang": "ccc", "distance": 0.2, "distance_6": 0.2},

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -10,7 +9,7 @@
 #
 
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List
+from typing import Any
 
 
 @dataclass
@@ -57,17 +56,17 @@ class Language:
 
     # Written-languages metadata
     written: bool = False
-    written_scripts: List[str] = field(default_factory=list)
+    written_scripts: list[str] = field(default_factory=list)
     glottocode: str = ""
     family: str = ""
 
     # Glottolog data
-    glottolog: Dict[str, Any] = field(default_factory=dict)
+    glottolog: dict[str, Any] = field(default_factory=dict)
 
     # POS statistics
-    pos_stats: Dict[str, int] = field(default_factory=dict)
+    pos_stats: dict[str, int] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Return the dataclass as a JSON-compatible dict.
 
         Alias for dataclasses.asdict(self).

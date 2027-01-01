@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -29,7 +28,6 @@ import logging
 import math
 import os
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from glfm.backups import make_backup
 from glfm.errors import DataError, OperationalError
@@ -91,7 +89,7 @@ _DEFAULT_DISTANCE_BASES = [
 ]
 
 
-def _distance_bases_for(distance_type: str) -> List[str]:
+def _distance_bases_for(distance_type: str) -> list[str]:
     """Return the data sources for a given distance type."""
     return _DISTANCE_BASES_MAP.get(
         distance_type, _DEFAULT_DISTANCE_BASES
@@ -230,14 +228,14 @@ def is_written_language(item: dict) -> bool:
     return isinstance(scripts, list) and len(scripts) > 0
 
 
-def get_lang_code(lang_id: str, item: dict) -> Optional[str]:
+def get_lang_code(lang_id: str, item: dict) -> str | None:
     code = item.get("iso639_3") or item.get("code") or lang_id
     code_str = str(code).lower().strip() if code else ""
     return code_str if len(code_str) == 3 and code_str.isalpha() else None
 
 
-def collect_written_codes(data: dict) -> Dict[str, str]:
-    langs: Dict[str, str] = {}
+def collect_written_codes(data: dict) -> dict[str, str]:
+    langs: dict[str, str] = {}
     for lang_id, item in data.items():
         if not is_written_language(item):
             continue
@@ -248,7 +246,7 @@ def collect_written_codes(data: dict) -> Dict[str, str]:
 
 
 def load_feature_matrix(
-    codes: List[str],
+    codes: list[str],
     distance_type: str,
 ) -> tuple:
     """Load and normalize lang2vec feature vectors.
@@ -293,7 +291,6 @@ def load_feature_matrix(
         c for c in codes
         if c in features_dict and features_dict[c] is not None
     ]
-    valid_set = set(valid_list)
     log.info(
         "Feature vectors available for %d/%d languages.",
         len(valid_list), n,
@@ -329,7 +326,7 @@ def load_feature_matrix(
     return matrix_valid, valid_indices
 
 
-def distance_rows(features, rows: List[int]):
+def distance_rows(features, rows: list[int]):
     """Return the distances from the given rows to every language.
 
     The distance is the mean squared difference of the features that are
@@ -394,7 +391,7 @@ class CheckpointManager:
             return None
         return data
 
-    def save(self, completed: List[str], results: Dict[str, list]) -> None:
+    def save(self, completed: list[str], results: dict[str, list]) -> None:
         _atomic_write_json(self.path, {
             **self.run,
             "distance_source": DISTANCE_SOURCE,
@@ -420,7 +417,7 @@ def build_nearest_map(
     checkpoint_interval: int,
     matrix_chunk_size: int,
     checkpoint_path: Path,
-) -> Dict[str, list]:
+) -> dict[str, list]:
     langs = collect_written_codes(data)
     lang_ids = list(langs.keys())
     codes = [langs[lid] for lid in lang_ids]
@@ -448,8 +445,8 @@ def build_nearest_map(
     })
     state = checkpoint.load()
 
-    completed_list: List[str] = []
-    results: Dict[str, list] = {}
+    completed_list: list[str] = []
+    results: dict[str, list] = {}
     completed_set: set = set()
 
     if state is not None:

@@ -6,9 +6,11 @@ from pathlib import Path
 import pytest
 
 from glfm.errors import DataError, OperationalError
-from glfm.tools.build_glottolog_json import load_from_languoids_json
-from glfm.tools.build_glottolog_json import load_from_tree
-from glfm.tools.build_glottolog_json import load_from_newick
+from glfm.tools.build_glottolog_json import (
+    load_from_languoids_json,
+    load_from_newick,
+    load_from_tree,
+)
 
 
 class TestLoadFromLanguoidsJson:

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -18,7 +17,7 @@ import logging
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from glfm.errors import DataError, OperationalError
@@ -152,7 +151,7 @@ def generate_report() -> None:
     # data directory.
     uralic_file = get_bundled_data_dir() / "uralic_languages.json"
 
-    timestamp = datetime.now(timezone.utc).strftime(
+    timestamp = datetime.now(UTC).strftime(
         "%Y-%m-%d %H:%M:%S UTC"
     )
 
@@ -226,7 +225,7 @@ def generate_report() -> None:
     unified_data = {}
     if unified.exists():
         try:
-            with open(unified, "r", encoding="utf-8") as f:
+            with open(unified, encoding="utf-8") as f:
                 unified_data = json.load(f)
                 if isinstance(unified_data, dict):
                     lang_count = len(unified_data)

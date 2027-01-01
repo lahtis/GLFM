@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -150,7 +149,7 @@ def build_iso_639_3(
 
     iso3: dict = {}
     try:
-        with open(tmp, "r", encoding="utf-8") as f:
+        with open(tmp, encoding="utf-8") as f:
             reader = csv.DictReader(f, delimiter="\t")
             for row in reader:
                 code3 = (row.get("Id") or "").strip()
@@ -201,7 +200,7 @@ def build_iso_639_2(
 
     iso2: dict = {}
     try:
-        with open(tmp, "r", encoding="utf-8") as f:
+        with open(tmp, encoding="utf-8") as f:
             for line in f:
                 parts = line.strip().split("|")
                 if len(parts) < 4:
@@ -249,7 +248,7 @@ def build_iso_639_1(
 
     iso1: dict = {}
     try:
-        with open(tmp, "r", encoding="utf-8") as f:
+        with open(tmp, encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row in reader:
                 code1 = (

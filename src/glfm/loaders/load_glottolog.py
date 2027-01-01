@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -11,8 +10,7 @@
 
 import json
 import logging
-from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from glfm.errors import DataError, OperationalError
 from glfm.paths import get_data_dir
@@ -28,7 +26,7 @@ def _coord(v) -> float | None:
         return None
 
 
-def load_glottolog() -> Dict[str, Dict[str, Any]]:
+def load_glottolog() -> dict[str, dict[str, Any]]:
     """Load Glottolog metadata as a structured dict.
 
     Keyed by ISO 639-3 code (e.g. "fin"), not glottocode.
@@ -72,7 +70,7 @@ def load_glottolog() -> Dict[str, Dict[str, Any]]:
         )
         return {}
 
-    glotto: Dict[str, Dict[str, Any]] = {}
+    glotto: dict[str, dict[str, Any]] = {}
     for code, info in raw.items():
         if not isinstance(info, dict):
             continue

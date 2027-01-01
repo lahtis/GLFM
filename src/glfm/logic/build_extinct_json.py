@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -57,7 +56,7 @@ def generate_extinct_json(iso_tab: Path, output_json: Path) -> None:
     if iso_tab.exists():
         log.info("Reading ISO table: %s", iso_tab)
         try:
-            with open(iso_tab, "r", encoding="utf-8") as f:
+            with open(iso_tab, encoding="utf-8") as f:
                 f.readline()  # skip header
                 for line in f:
                     parts = line.rstrip("\n").split("\t")
@@ -81,7 +80,7 @@ def generate_extinct_json(iso_tab: Path, output_json: Path) -> None:
     # 2. Preserve previous manual additions
     if output_json.exists():
         try:
-            with open(output_json, "r", encoding="utf-8") as f:
+            with open(output_json, encoding="utf-8") as f:
                 old_data = json.load(f)
             old_codes = old_data.get("codes", [])
             if isinstance(old_codes, list):

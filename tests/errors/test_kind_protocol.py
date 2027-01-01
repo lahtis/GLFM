@@ -22,7 +22,6 @@ import pytest
 
 from glfm.errors import DataError, OperationalError
 
-
 # Known kind namespace. These are the SafeHTTPError.kind values that
 # GLFM forwards to OperationalError.
 KNOWN_KINDS = {

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -18,7 +17,7 @@ import json
 import logging
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
@@ -29,7 +28,7 @@ log = logging.getLogger(__name__)
 def _read_lines(path: Path):
     """Yield non-empty lines from a file."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             for line in f:
                 line = line.rstrip("\n")
                 if line.strip():
@@ -44,15 +43,15 @@ def _read_lines(path: Path):
 
 def parse_iso639_3(
     path: Path,
-) -> tuple[Dict, Dict, Dict]:
+) -> tuple[dict, dict, dict]:
     """Parse iso-639-3.tab.
 
     Columns: Id, Part2B, Part2T, Part1, Scope, Language_Type, Ref_Name
     Returns (iso1, iso2, iso3) dicts.
     """
-    iso3: Dict[str, Any] = {}
-    iso1: Dict[str, str] = {}
-    iso2: Dict[str, Dict[str, str]] = {}
+    iso3: dict[str, Any] = {}
+    iso1: dict[str, str] = {}
+    iso2: dict[str, dict[str, str]] = {}
 
     first = True
     for line in _read_lines(path):
@@ -97,13 +96,13 @@ def parse_iso639_3(
     return iso1, iso2, iso3
 
 
-def parse_iso639_3_names(path: Path) -> Dict[str, list]:
+def parse_iso639_3_names(path: Path) -> dict[str, list]:
     """Parse iso-639-3_Name_Index.tab.
 
     Columns: Id, Print_Name, Inverted_Name
     Returns {iso3: [name1, name2, ...]}.
     """
-    names: Dict[str, set] = {}
+    names: dict[str, set] = {}
 
     first = True
     for line in _read_lines(path):
@@ -132,13 +131,13 @@ def parse_iso639_3_names(path: Path) -> Dict[str, list]:
     return result
 
 
-def parse_iso639_3_macrolanguages(path: Path) -> Dict[str, list]:
+def parse_iso639_3_macrolanguages(path: Path) -> dict[str, list]:
     """Parse iso-639-3_macrolanguages.tab.
 
     Columns: M_Id, I_Id, I_Status
     Returns {macro: [individual, ...]}.
     """
-    macros: Dict[str, list] = {}
+    macros: dict[str, list] = {}
 
     first = True
     for line in _read_lines(path):
@@ -164,10 +163,10 @@ def _normalized_header(value: str) -> str:
     return "".join(ch.lower() for ch in value.lstrip("\ufeff") if ch.isalnum())
 
 
-def parse_iso639_5_tsv(path: Path) -> Dict[str, Dict[str, str]]:
+def parse_iso639_5_tsv(path: Path) -> dict[str, dict[str, str]]:
     """Parse the Library of Congress ISO 639-5 tab-delimited code list."""
     try:
-        with open(path, "r", encoding="utf-8-sig", newline="") as f:
+        with open(path, encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f, delimiter="\t")
             headers = {
                 _normalized_header(name): name
@@ -197,7 +196,7 @@ def parse_iso639_5_tsv(path: Path) -> Dict[str, Dict[str, str]]:
                     source="iso_639_5",
                 )
 
-            iso5: Dict[str, Dict[str, str]] = {}
+            iso5: dict[str, dict[str, str]] = {}
             for row in reader:
                 code = (row.get(code_key) or "").strip().lower() if code_key else ""
                 if not code and uri_key:
@@ -235,7 +234,7 @@ def parse_all_iso_files(
     name_index_path: Path,
     macrolanguages_path: Path,
     iso639_5_path: Path,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Parse all ISO sources and return a combined dict."""
     for p in (iso639_3_path, name_index_path, macrolanguages_path):
         if not Path(p).exists():
@@ -249,7 +248,7 @@ def parse_all_iso_files(
     names = parse_iso639_3_names(Path(name_index_path))
     macros = parse_iso639_3_macrolanguages(Path(macrolanguages_path))
 
-    iso5: Dict[str, Dict[str, str]] = {}
+    iso5: dict[str, dict[str, str]] = {}
     if Path(iso639_5_path).exists():
         iso5 = parse_iso639_5_tsv(Path(iso639_5_path))
     else:

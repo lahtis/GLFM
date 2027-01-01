@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -14,7 +13,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from glfm.backups import make_backup
 from glfm.config import load_config
@@ -39,8 +38,8 @@ from glfm.logic.decide_default_region import decide_default_region
 from glfm.logic.decide_default_script import decide_default_script
 from glfm.logic.decide_fallback import decide_fallback
 from glfm.logic.is_uralic import is_uralic
-from glfm.logic.set_uralic_langs import set_uralic_langs
 from glfm.logic.resolve_cldr_key import resolve_cldr_key
+from glfm.logic.set_uralic_langs import set_uralic_langs
 from glfm.logs import configure_logging
 from glfm.models.language import Language
 from glfm.paths import get_data_dir
@@ -52,7 +51,7 @@ log = logging.getLogger(__name__)
 # Build unified structure
 # ---------------------------------------------------------
 
-def build_unified(config: dict) -> Dict[str, Any]:
+def build_unified(config: dict) -> dict[str, Any]:
     # --- Load data sources ---
     iso = load_iso_639()
     iso639_5_groups = load_iso_639_5()
@@ -73,7 +72,7 @@ def build_unified(config: dict) -> Dict[str, Any]:
 
     set_uralic_langs(uralic_set)
 
-    unified: Dict[str, Any] = {}
+    unified: dict[str, Any] = {}
 
     # --- Iterate over all ISO languages ---
     for lang_id, iso_info in iso.items():
@@ -205,7 +204,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
         ) from e
 
 
-def _save(unified: Dict[str, Any]) -> None:
+def _save(unified: dict[str, Any]) -> None:
     """Save both pretty JSON (debug) and gzip JSON (production).
 
     The old files are copied to backups/ first, because the new ones do not

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -119,7 +118,7 @@ def build_consumer_dataset(
 
     log.info("Reading: %s", input_path)
     try:
-        with open(input_path, "r", encoding="utf-8") as f:
+        with open(input_path, encoding="utf-8") as f:
             full_data = json.load(f)
     except json.JSONDecodeError as e:
         raise DataError(

@@ -4,8 +4,9 @@ import pytest
 
 from glfm.config import CONFIG_VERSION, DEFAULT_CONFIG, load_config
 
+
 def test_load_config_returns_deepcopy():
-    from glfm.config import load_config, DEFAULT_CONFIG
+    from glfm.config import load_config
     c1 = load_config()
     c2 = load_config()
     assert c1 is not c2
@@ -36,7 +37,7 @@ def test_env_timeout_parsed(monkeypatch):
     assert c["http"]["timeout"] == 30
 
 def test_config_version_is_current():
-    from glfm.config import load_config, CONFIG_VERSION
+    from glfm.config import CONFIG_VERSION, load_config
     c = load_config()
     assert c["config_version"] == CONFIG_VERSION
 

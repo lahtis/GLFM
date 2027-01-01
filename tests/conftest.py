@@ -1,7 +1,8 @@
 # tests/conftest.py
 import json
-import pytest
 from pathlib import Path
+
+import pytest
 
 
 @pytest.fixture

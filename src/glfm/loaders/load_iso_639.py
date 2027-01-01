@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -12,8 +11,7 @@
 import csv
 import importlib.util
 import logging
-from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from glfm.errors import DataError, OperationalError
 from glfm.paths import get_data_dir
@@ -61,7 +59,7 @@ def _as_list(v) -> list:
     return []
 
 
-def load_sil_types() -> Dict[str, str]:
+def load_sil_types() -> dict[str, str]:
     """Read the SIL Language_Type column from iso_639_3.tab.
 
     Returns {iso639_3: language_type}, e.g. {"fin": "L", "lat": "H"}.
@@ -75,9 +73,9 @@ def load_sil_types() -> Dict[str, str]:
         )
         return {}
 
-    types: Dict[str, str] = {}
+    types: dict[str, str] = {}
     try:
-        with open(sil_file, "r", encoding="utf-8") as f:
+        with open(sil_file, encoding="utf-8") as f:
             reader = csv.DictReader(f, delimiter="\t")
             for row in reader:
                 code = row.get("Id", "").strip()
@@ -100,7 +98,7 @@ def load_sil_types() -> Dict[str, str]:
     return types
 
 
-def load_iso_639() -> Dict[str, Any]:
+def load_iso_639() -> dict[str, Any]:
     """Return only ISO 639-3 languages with SIL Language_Type.
 
     Data is loaded from get_data_dir() (repo root / data or
@@ -150,7 +148,7 @@ def load_iso_639() -> Dict[str, Any]:
         )
 
     sil_types = load_sil_types()
-    unified: Dict[str, Any] = {}
+    unified: dict[str, Any] = {}
 
     # --- ISO 639-3: base languages ---
     for code3, info3 in iso_639_3.items():
@@ -207,7 +205,7 @@ def load_iso_639() -> Dict[str, Any]:
     return unified
 
 
-def load_iso_639_5() -> Dict[str, Any]:
+def load_iso_639_5() -> dict[str, Any]:
     """Load ISO 639-5 family and group records keyed by code."""
     mod5 = _load_data_module("iso_639_5")
     if mod5 is None:
@@ -215,7 +213,7 @@ def load_iso_639_5() -> Dict[str, Any]:
 
     iso_639_5 = getattr(mod5, "iso_639_5", {})
 
-    families: Dict[str, Any] = {}
+    families: dict[str, Any] = {}
     for family_code, info5 in iso_639_5.items():
         if isinstance(info5, str):
             name = info5

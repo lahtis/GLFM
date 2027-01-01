@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -30,7 +29,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -58,7 +57,7 @@ MAX_GLOTTOLOG_CSV_BYTES = 20 * 1024 * 1024
 def load_from_languoids_json(path: Path) -> dict:
     """Read a local languoids.json file."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             raw = json.load(f)
     except json.JSONDecodeError as e:
         raise DataError(
@@ -110,7 +109,7 @@ def load_from_tree(tree_path: Path) -> dict:
         glottocode = None
         iso3 = None
         try:
-            with open(md_path, "r", encoding="utf-8") as f:
+            with open(md_path, encoding="utf-8") as f:
                 for line in f:
                     line = line.strip()
                     if line.startswith("id ="):
@@ -193,7 +192,9 @@ def _read_glottolog_csv(archive: bytes) -> dict[str, dict]:
     except DataError:
         raise
     except (zipfile.BadZipFile, UnicodeDecodeError, OSError) as exc:
-        raise DataError(f"Invalid Glottolog CSV ZIP: {exc}", source="glottolog") from exc
+        raise DataError(
+            f"Invalid Glottolog CSV ZIP: {exc}", source="glottolog"
+        ) from exc
 
     result = {}
     for row in csv.DictReader(io.StringIO(text)):
@@ -326,9 +327,14 @@ def load_from_newick(text: str, metadata: dict[str, dict] | None = None) -> dict
                 continue
             visit(parse_tree(line), [])
     except (ValueError, RecursionError) as exc:
-        raise DataError(f"Invalid Glottolog Newick tree: {exc}", source="glottolog") from exc
+        raise DataError(
+            f"Invalid Glottolog Newick tree: {exc}", source="glottolog"
+        ) from exc
     if not result:
-        raise DataError("Glottolog tree contains no ISO-coded languages", source="glottolog")
+        raise DataError(
+            "Glottolog tree contains no ISO-coded languages",
+            source="glottolog",
+        )
     return result
 
 
@@ -547,7 +553,7 @@ def build_glottolog(
     def result(data: dict, source: str) -> dict | tuple[dict, dict]:
         provenance = {
             "source": source,
-            "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+            "generated_at_utc": datetime.now(UTC).isoformat(),
             "record_count": len(data),
             "lineage_count": sum(
                 bool(info.get("lineage"))

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -12,7 +11,7 @@
 import json
 import logging
 from pathlib import Path
-from typing import Any, Set
+from typing import Any
 
 from glfm.paths import get_bundled_data_dir
 
@@ -31,7 +30,7 @@ def _load_json(path: Path) -> Any:
         return None
 
 
-def load_uralic_languages() -> Set[str]:
+def load_uralic_languages() -> set[str]:
     """Load the set of Uralic languages (data/uralic_languages.json).
 
     Accepts two formats:

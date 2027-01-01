@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -173,7 +172,7 @@ def main() -> int:
 
     log.info("Reading: %s", args.input)
     try:
-        with open(args.input, "r", encoding="utf-8") as f:
+        with open(args.input, encoding="utf-8") as f:
             unified = json.load(f)
     except json.JSONDecodeError as e:
         log.error("Invalid JSON in %s: %s", args.input, e)

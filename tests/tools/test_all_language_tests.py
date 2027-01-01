@@ -11,10 +11,8 @@
 # Pure function: no file writes, no network. Fast.
 #
 
-import pytest
 
 from glfm.tools.all_language_tests import validate
-
 
 # --- Helpers --------------------------------------------------------------
 

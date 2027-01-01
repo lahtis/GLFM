@@ -92,6 +92,14 @@ ignore = [
     "S310",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# pytest uses assert.
+"tests/**" = ["S101"]
+# Copied from another project. See VENDORED.md.
+"src/glfm/utils/safe_*.py" = ["I001"]
+# The templates of the reports have long lines.
+"src/glfm/tools/generate_report.py" = ["E501"]
+
 # --- Mypy ---
 [tool.mypy]
 python_version = "3.11"

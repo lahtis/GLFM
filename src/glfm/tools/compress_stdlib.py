@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -17,10 +16,9 @@ import argparse
 import gzip
 import json
 import logging
-import os
 import pickle
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
@@ -60,7 +58,7 @@ def compress_variants(input_json: Path, output_dir: Path) -> dict:
 
     log.info("Reading: %s", input_json)
     try:
-        with open(input_json, "r", encoding="utf-8") as f:
+        with open(input_json, encoding="utf-8") as f:
             data = json.load(f)
     except json.JSONDecodeError as e:
         raise DataError(

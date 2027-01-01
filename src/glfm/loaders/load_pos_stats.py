@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
@@ -11,15 +10,14 @@
 
 import json
 import logging
-from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from glfm.paths import get_data_dir
 
 log = logging.getLogger(__name__)
 
 
-def _load_iso1_to_iso3() -> Dict[str, str]:
+def _load_iso1_to_iso3() -> dict[str, str]:
     """Load ISO 639-1 -> ISO 639-3 mapping from data/iso_639_1.py.
 
     The file contains a single flat dict:
@@ -32,8 +30,9 @@ def _load_iso1_to_iso3() -> Dict[str, str]:
 
     try:
         code = iso1_path.read_text(encoding="utf-8")
-        namespace: Dict[str, Any] = {}
-        exec(compile(code, str(iso1_path), "exec"), namespace)
+        namespace: dict[str, Any] = {}
+        # generate_iso_files has written the file.
+        exec(compile(code, str(iso1_path), "exec"), namespace)  # noqa: S102
     except (OSError, SyntaxError) as e:
         log.warning("Could not load iso_639_1.py: %s", e)
         return {}
@@ -43,7 +42,7 @@ def _load_iso1_to_iso3() -> Dict[str, str]:
         log.warning("iso_639_1 is not a dict — skipping remap")
         return {}
 
-    mapping: Dict[str, str] = {}
+    mapping: dict[str, str] = {}
     for iso1, iso3 in iso1_data.items():
         if (
             isinstance(iso1, str)
@@ -56,13 +55,13 @@ def _load_iso1_to_iso3() -> Dict[str, str]:
 
 
 def _remap_pos_stats(
-    stats: Dict[str, Dict[str, int]],
-    iso1_to_iso3: Dict[str, str],
-) -> Dict[str, Dict[str, int]]:
+    stats: dict[str, dict[str, int]],
+    iso1_to_iso3: dict[str, str],
+) -> dict[str, dict[str, int]]:
     if not iso1_to_iso3:
         return stats
 
-    remapped: Dict[str, Dict[str, int]] = {}
+    remapped: dict[str, dict[str, int]] = {}
     for key, value in stats.items():
         target = iso1_to_iso3.get(key, key)
         if target in remapped:
@@ -75,7 +74,7 @@ def _remap_pos_stats(
     return remapped
 
 
-def load_pos_stats() -> Dict[str, Dict[str, int]]:
+def load_pos_stats() -> dict[str, dict[str, int]]:
     data_path = get_data_dir() / "pos_stats.json"
 
     if not data_path.exists():

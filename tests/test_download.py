@@ -9,9 +9,9 @@ from email.message import Message
 
 import pytest
 
-from glfm.utils.safe_http_common import SafeHTTPError
 from glfm.config import CONFIG_VERSION, DEFAULT_CONFIG
 from glfm.errors import OperationalError
+from glfm.utils.safe_http_common import SafeHTTPError
 
 
 def test_download_rejects_unknown_tier():

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **New CLDR versions:** the build step downloads the CLDR file again when
+  `sources.cldr.version` or `url` has changed. It used to keep the old file. A file
+  from an older version of GLFM is downloaded again once. A file without
+  likelySubtags data does not replace the old one.
 - **New data versions:** `glfm download` downloads the dataset again when its address in
   the settings has changed. It used to keep the old version until `--force`. A dataset
   that the pipeline has built is no longer replaced without `--force`. Files from

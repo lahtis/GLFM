@@ -20,6 +20,7 @@ import urllib.request
 from pathlib import Path
 
 from glfm.config import load_config
+from glfm.download_records import read_record, write_record
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
@@ -79,21 +80,48 @@ def _cldr_local_file() -> Path:
     return get_data_dir() / "cldr" / "likelySubtags.json.gz"
 
 
+def _cldr_record_file() -> Path:
+    """Return the path of the record that tells the source of the file."""
+    return get_data_dir() / "cldr" / "likelySubtags.source.json"
+
+
+def _check_cldr_data(data: bytes) -> None:
+    """Raise OperationalError if the data has no likelySubtags."""
+    try:
+        subtags = json.loads(data)["supplemental"]["likelySubtags"]
+    except (ValueError, KeyError, TypeError):
+        subtags = None
+    if not isinstance(subtags, dict) or not subtags:
+        raise OperationalError(
+            "The downloaded file has no likelySubtags data.",
+            source="cldr",
+            kind="invalid_response",
+        )
+
+
 def fetch_cldr_likely_subtags(
     config: dict,
     force: bool = False,
 ) -> Path:
     """Fetch CLDR likelySubtags.json and save it gzipped.
 
-    URL and version are read from config. Used separately when the
-    data needs updating.
+    URL and version are read from config. The file is downloaded if it is
+    missing or if the URL or the version has changed. If the download fails,
+    the old file is kept.
 
     Returns the path to the saved file.
     """
     cldr = _get_cldr_config(config)
     local_file = _cldr_local_file()
 
-    if local_file.exists() and not force:
+    record_file = _cldr_record_file()
+    record = {"version": cldr["version"], "url": cldr["url"]}
+
+    if (
+        local_file.exists()
+        and read_record(record_file) == record
+        and not force
+    ):
         log.info("CLDR data already exists: %s", local_file)
         return local_file
 
@@ -111,6 +139,7 @@ def fetch_cldr_likely_subtags(
             data = read_complete_response(resp, MAX_DOWNLOAD_BYTES)
     except SafeHTTPError as exc:
         raise _safe_http_to_operational(exc, source="cldr") from exc
+    _check_cldr_data(data)
 
     try:
         local_file.parent.mkdir(parents=True, exist_ok=True)
@@ -118,13 +147,14 @@ def fetch_cldr_likely_subtags(
         with gzip.open(tmp, "wb") as f:
             f.write(data)
             f.flush()
+        tmp.replace(local_file)
+        write_record(record_file, record)
     except OSError as e:
         raise OperationalError(
             f"Could not write {local_file}: {e}",
             source="filesystem",
             kind="transport",
         ) from e
-    tmp.replace(local_file)
 
     log.info(
         "Saved: %s (%.1f kB)",
@@ -139,16 +169,10 @@ def load_cldr_likely_subtags(config: dict) -> dict:
     Returns a dict of the form: {"fi": "fi-Latn-FI", ...}
     (CLDR 48+ uses hyphens, not underscores.)
 
-    Does NOT hit the network if the file exists. If the file is
-    missing, tries to fetch it once (fetch_cldr_likely_subtags).
+    Does NOT hit the network if the file exists and is from the URL and
+    the version in the config (see fetch_cldr_likely_subtags).
     """
-    local_file = _cldr_local_file()
-
-    if not local_file.exists():
-        log.warning(
-            "CLDR data missing, trying to fetch: %s", local_file
-        )
-        fetch_cldr_likely_subtags(config)
+    local_file = fetch_cldr_likely_subtags(config)
 
     try:
         with gzip.open(local_file, "rt", encoding="utf-8") as f:

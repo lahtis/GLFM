@@ -50,6 +50,7 @@ directory, not in the repo:
 ├── glottolog.json                 # Glottolog metadata
 ├── glottolog_source.json          # Where the Glottolog metadata came from
 ├── cldr/likelySubtags.json.gz     # CLDR
+├── cldr/likelySubtags.source.json # Version and address of the CLDR file
 ├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
 ├── pos_stats.json                 # POS statistics (optional)
 ├── backups/                       # Copies of the old database

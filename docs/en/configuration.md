@@ -102,9 +102,10 @@ setting each:
   affect the results and summaries that the programs print.
 - `GLFM_NEAREST_DECIMALS` is a list, for example `4,6`.
 - The names of the Wiktextract variables are spelled `WIKTEXTTRACT`.
-- `sources.cldr.version` is only written to the log. To change the version of
-  CLDR, change `sources.cldr.url` too, and download the file again:
-  `python3 -m glfm.loaders.load_cldr_likely_subtags --force`.
+- To change the version of CLDR, change both `sources.cldr.version` and
+  `sources.cldr.url`, because the version is not added to the address. The next
+  build step downloads the file again when either of them has changed. If the download
+  fails, the step stops and the old file is kept.
 - `sources.iso_639_1` and `sources.iso_639_2` are used only by
   `glfm.tools.build_iso_data`. The pipeline takes these codes from
   `sources.iso_639_3`.

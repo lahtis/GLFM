@@ -141,11 +141,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Plural rules:** the `formats` step also writes `plural_rules.json`, which has the
+  cardinal and ordinal rules from CLDR, and `glfm.plurals.choose_form` chooses the form
+  of a number. `glfm show` shows the forms, and with `--json` also the rules. The CLDR
+  package is downloaded again once.
 - **`glfm pipeline --continue`:** goes on with an interrupted run from the step that was
   not finished, with the same steps and options. The finished steps are not run again.
   A run with the same command used to start from the beginning.
 - **Roadmap:** `docs/en/roadmap.md` lists the data that could be added from CLDR, such as
-  plural rules and alphabets.
+  alphabets.
 - **Time formats, and formats of the regions:** the `formats` step also writes
   `region_formats.json`, which has the date and time formats of every CLDR locale of a
   language, such as `en-GB` and `se-FI`. `glfm show` shows the time format. The CLDR

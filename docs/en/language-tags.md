@@ -133,13 +133,62 @@ in the language itself. The names in the datasets are in English.
   that it is from, and it is chosen in the same way as `date_locale`.
 - Both are empty if CLDR does not have the name.
 
-`glfm show` shows the direction, the date and time formats and the own name if the files
-exist. The times are of the locale in `date_locale`. With `--json`, `format_locales` lists
+`glfm show` shows the direction, the date and time formats, the own name and the plural
+forms if the files exist. The times are of the locale in `date_locale`. With `--json`, `format_locales` lists
 the locales that are in `region_formats.json`. To
 make the files without the rest of the pipeline, for example for a downloaded dataset:
 ```bash
 python3 -m glfm.tools.build_language_formats
 ```
+
+## Plural rules
+
+The formats step also writes `plural_rules.json`, which tells which form of a word goes
+with a number:
+```json
+{
+  "pol": {
+    "plural_locale": "pl",
+    "plural_rules": {
+      "pl": {
+        "cardinal": {
+          "one": "i = 1 and v = 0",
+          "few": "v = 0 and i % 10 = 2..4 and i % 100 != 12..14",
+          "many": "...",
+          "other": ""
+        },
+        "ordinal": {
+          "other": ""
+        }
+      }
+    }
+  }
+}
+```
+The example is abbreviated.
+
+- `cardinal` is for amounts (1 day, 2 days) and `ordinal` for the order (1st day, 2nd
+  day). The rules are in the
+  [syntax of CLDR](https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules),
+  without its examples. `other` has no rule: it is used when no other form fits.
+- `plural_rules` has every CLDR locale of the language, such as `pt` and `pt-PT`.
+  `plural_locale` is the one for the default script and region.
+- If CLDR has no rules, `plural_locale` is empty and `plural_rules` is an empty object.
+  `ordinal` can be empty even if `cardinal` is not.
+
+`glfm.plurals` chooses the form:
+```python
+import json
+from glfm.paths import get_data_dir
+from glfm.plurals import choose_form
+
+path = get_data_dir() / "plural_rules.json"
+polish = json.loads(path.read_text(encoding="utf-8"))["pol"]
+rules = polish["plural_rules"][polish["plural_locale"]]
+choose_form(rules["cardinal"], 3)       # "few"
+choose_form(rules["cardinal"], "1.5")   # "other"
+```
+Give a number with decimals as text, because `1` and `1.0` can have different forms.
 
 ## Table of scripts
 

@@ -6,12 +6,12 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-"""Build the files of language and region formats, names and scripts from CLDR.
+"""Build the files of formats, names, plural rules and scripts from CLDR.
 
 language_formats.json has the text directions and date formats of the languages,
 region_formats.json the date and time formats of every locale of the languages,
-language_names.json their names in the languages themselves, and scripts.json the
-properties of the scripts.
+language_names.json their names in the languages themselves, plural_rules.json
+their plural rules, and scripts.json the properties of the scripts.
 
 The direction is the direction of the default script of the language. The date
 formats are those of the CLDR locale of the language. The CLDR package is
@@ -39,6 +39,7 @@ from glfm.responses import read_complete_response
 from glfm.show import (
     FORMATS_FILENAME,
     NAMES_FILENAME,
+    PLURALS_FILENAME,
     REGIONS_FILENAME,
     find_dataset,
     load_dataset,
@@ -51,13 +52,18 @@ log = logging.getLogger(__name__)
 SOURCE = "cldr_package"
 
 # Increase this when the contents of the saved parts change.
-PARTS_VERSION = 4
+PARTS_VERSION = 5
 
 # Files of the CLDR package
 SCRIPTS_FILE = ("cldr-core", "scriptMetadata.json")
 LIKELY_FILE = ("cldr-core", "supplemental", "likelySubtags.json")
 PARENTS_FILE = ("cldr-core", "supplemental", "parentLocales.json")
 COVERAGE_FILE = ("cldr-core", "coverageLevels.json")
+# The files of the plural rules, and the keys of the rules in them
+PLURAL_FILES: dict[tuple[str, ...], str] = {
+    ("cldr-core", "supplemental", "plurals.json"): "cardinal",
+    ("cldr-core", "supplemental", "ordinals.json"): "ordinal",
+}
 DATES_DIRECTORY = ("cldr-dates-full", "main")
 DATES_FILE = "ca-gregorian.json"
 NAMES_DIRECTORY = ("cldr-localenames-full", "main")
@@ -114,6 +120,20 @@ def _own_name(data: dict, locale: str) -> str:
     return "" if name == language else name
 
 
+def _plural_rules(data: dict, kind: str) -> dict:
+    """Return the rules of each locale without their examples.
+
+    The kind is cardinal (1 day) or ordinal (1st day).
+    """
+    return {
+        locale: {
+            key.removeprefix("pluralRule-count-"): rule.split("@")[0].strip()
+            for key, rule in rules.items()
+        }
+        for locale, rules in data["supplemental"][f"plurals-type-{kind}"].items()
+    }
+
+
 def _is_covered(locale: str, parents: dict, covered: set[str]) -> bool:
     """Tell whether CLDR has basic data for the locale or for its parents."""
     while locale and locale != ROOT_LOCALE:
@@ -127,6 +147,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
     """Return the needed parts of the CLDR package, which is a zip file."""
     scripts, likely, locales, names = {}, {}, {}, {}
     times, parents, covered = {}, {}, set()
+    plurals: dict[str, dict] = {}
     try:
         with zipfile.ZipFile(io.BytesIO(package)) as archive:
             files = []
@@ -134,7 +155,8 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                 parts = PurePosixPath(info.filename).parts
                 if (
                     parts in (
-                        SCRIPTS_FILE, LIKELY_FILE, PARENTS_FILE, COVERAGE_FILE
+                        SCRIPTS_FILE, LIKELY_FILE, PARENTS_FILE, COVERAGE_FILE,
+                        *PLURAL_FILES,
                     )
                     or (parts[:2] == DATES_DIRECTORY
                         and parts[3:] == (DATES_FILE,))
@@ -159,6 +181,8 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                     ]
                 elif parts == COVERAGE_FILE:
                     covered = set(data["effectiveCoverageLevels"])
+                elif kind := PLURAL_FILES.get(parts):
+                    plurals[kind] = _plural_rules(data, kind)
                 elif parts[:2] == DATES_DIRECTORY:
                     locale = parts[2]
                     locales[locale] = _formats(data, locale, "dateFormats")
@@ -177,6 +201,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
     if not (
         scripts and likely and locales and names and root
         and parents and covered
+        and plurals.get("cardinal") and plurals.get("ordinal")
     ):
         raise _invalid("The CLDR package does not have the needed files.")
     # A locale that has only the formats of the root has no data of its own.
@@ -194,7 +219,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
     }
     return {
         "scripts": scripts, "likely": likely, "locales": locales,
-        "names": names, "times": times,
+        "names": names, "times": times, "plurals": plurals,
     }
 
 
@@ -359,11 +384,34 @@ def build_region_formats(languages: dict, parts: dict) -> dict:
     }
 
 
+def build_plural_rules(languages: dict, parts: dict) -> dict:
+    """Return the plural rules of every locale of each language."""
+    cardinal = parts["plurals"]["cardinal"]
+    ordinal = parts["plurals"]["ordinal"]
+    locales: dict[str, dict] = {}
+    for locale in sorted(cardinal.keys() | ordinal.keys()):
+        locales.setdefault(locale.split("-")[0], {})[locale] = {
+            "cardinal": cardinal.get(locale, {}),
+            "ordinal": ordinal.get(locale, {}),
+        }
+    result = {}
+    for code, entry in languages.items():
+        language = entry.get("iso639_1") or code
+        rules = locales.get(language, {})
+        locale = find_locale(entry, rules, parts["likely"])
+        if not locale and language in rules:
+            # The rules of a language are for all scripts that have no others.
+            locale = language
+        result[code] = {"plural_locale": locale, "plural_rules": rules}
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Build language_formats.json, region_formats.json, "
-            "language_names.json and scripts.json from CLDR."
+            "language_names.json, plural_rules.json and scripts.json "
+            "from CLDR."
         ),
     )
     parser.add_argument(
@@ -380,10 +428,12 @@ def main() -> int:
         result = build_language_formats(languages, parts)
         names = build_language_names(languages, parts)
         regions = build_region_formats(languages, parts)
+        plurals = build_plural_rules(languages, parts)
         files = {
             FORMATS_FILENAME: result,
             REGIONS_FILENAME: regions,
             NAMES_FILENAME: names,
+            PLURALS_FILENAME: plurals,
             SCRIPTS_FILENAME: parts["scripts"],
         }
         for filename, data in files.items():
@@ -411,6 +461,8 @@ def main() -> int:
           f"{sum(bool(item['time_formats']) for item in locales)}")
     own_names = sum(bool(item["native_name"]) for item in names.values())
     print(f"With an own name: {own_names}")
+    with_rules = sum(bool(item["plural_locale"]) for item in plurals.values())
+    print(f"With plural rules: {with_rules}")
     print(f"Scripts: {len(parts['scripts'])}")
     return 0
 

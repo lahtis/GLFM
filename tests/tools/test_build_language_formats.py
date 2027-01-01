@@ -42,7 +42,20 @@ TIMES = {
     "aa-XB": {**ROOT_TIMES, "short": "H.mm"},
     "aa-Arab": {**ROOT_TIMES, "short": {"_value": "h", "_numbers": "arab"}},
 }
+PLURALS = {
+    "aa": {"one": "n = 1 @integer 1 @decimal 1.0", "other": " @integer 0, 2"},
+    "aa-Arab": {"two": "n = 2 @integer 2", "other": ""},
+    "ee": {"other": " @integer 0~15"},
+}
+ORDINALS = {"aa": {"few": "n % 10 = 3 @integer 3", "other": ""}}
 LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
+
+
+def _plural_file(kind, locales):
+    return {"supplemental": {f"plurals-type-{kind}": {
+        locale: {f"pluralRule-count-{form}": rule for form, rule in rules.items()}
+        for locale, rules in locales.items()
+    }}}
 
 
 def _package(locales=LOCALES, leave_out=()):
@@ -67,6 +80,8 @@ def _package(locales=LOCALES, leave_out=()):
         "cldr-core/coverageLevels.json": {
             "effectiveCoverageLevels": {"cc": "basic"},
         },
+        "cldr-core/supplemental/plurals.json": _plural_file("cardinal", PLURALS),
+        "cldr-core/supplemental/ordinals.json": _plural_file("ordinal", ORDINALS),
         "cldr-dates-full/main/aa/other.json": {},
     }
     for locale, names in NAMES.items():
@@ -240,6 +255,31 @@ def test_formats_of_the_regions():
     assert result["bbb"] == {}
 
 
+def test_plural_rules():
+    parts = builder.read_package(PACKAGE, 10**6)
+    result = builder.build_plural_rules(
+        {
+            "aaa": _entry("aaa", "aa", "Latn"),
+            "aab": _entry("aab", "aa", "Arab"),
+            "eee": _entry("eee", "ee", "Cyrl"),
+            "zzz": _entry("zzz"),
+        },
+        parts,
+    )
+    rules = {
+        "aa": {
+            "cardinal": {"one": "n = 1", "other": ""},
+            "ordinal": {"few": "n % 10 = 3", "other": ""},
+        },
+        # CLDR has no ordinal rules for this one.
+        "aa-Arab": {"cardinal": {"two": "n = 2", "other": ""}, "ordinal": {}},
+    }
+    assert result["aaa"] == {"plural_locale": "aa", "plural_rules": rules}
+    assert result["aab"] == {"plural_locale": "aa-Arab", "plural_rules": rules}
+    assert result["eee"]["plural_locale"] == "ee"
+    assert result["zzz"] == {"plural_locale": "", "plural_rules": {}}
+
+
 def _write_dataset(directory):
     languages = {"aaa": _entry("aaa", "aa", "Arab"), "zzz": _entry("zzz")}
     (directory / "languages_top20.json.gz").write_bytes(
@@ -262,6 +302,7 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     assert "right to left" in text
     assert "aa-Arab short | aa-Arab long" in text
     assert "Time:       h\n" in text
+    assert "Plurals:    two, other\n" in text
     assert "Own name:   \u0627\u0644\u0641" in text
     cli.main(["show", "aaa", "--json"])
     shown = json.loads(capsys.readouterr().out)
@@ -271,10 +312,12 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     assert shown["time_formats"]["short"] == "h"
     assert shown["time_numbers"] == {"short": "arab"}
     assert shown["format_locales"] == ["aa", "aa-Arab", "aa-XB"]
+    assert shown["plural_locale"] == "aa-Arab"
+    assert set(shown["plural_rules"]) == {"aa", "aa-Arab"}
     assert shown["name"] == "aaa"
     cli.main(["show", "zzz"])
     text = capsys.readouterr().out
-    for label in ("Direction", "Date", "Time", "Own name"):
+    for label in ("Direction", "Date", "Time", "Plurals", "Own name"):
         assert label not in text
 
     # The package is not downloaded again.
@@ -284,7 +327,10 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
 @pytest.mark.parametrize("content", [b"{", b"[]", b"\xff", b'{"aaa": 1}'])
 @pytest.mark.parametrize(
     "filename",
-    [show.FORMATS_FILENAME, show.NAMES_FILENAME, show.REGIONS_FILENAME],
+    [
+        show.FORMATS_FILENAME, show.NAMES_FILENAME, show.REGIONS_FILENAME,
+        show.PLURALS_FILENAME,
+    ],
 )
 def test_show_works_with_a_broken_file(
     answers, tmp_path, capsys, content, filename
@@ -316,6 +362,8 @@ def test_new_address_is_downloaded(answers, monkeypatch):
         _package(leave_out=["cldr-core/supplemental/likelySubtags.json"]),
         _package(leave_out=["cldr-core/supplemental/parentLocales.json"]),
         _package(leave_out=["cldr-core/coverageLevels.json"]),
+        _package(leave_out=["cldr-core/supplemental/plurals.json"]),
+        _package(leave_out=["cldr-core/supplemental/ordinals.json"]),
         _package(leave_out=[
             f"cldr-localenames-full/main/{locale}/languages.json"
             for locale in NAMES

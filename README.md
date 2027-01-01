@@ -95,6 +95,7 @@ GLFM/
 │       ├── logs.py                # Logging of the programs
 │       ├── backups.py             # Copies of the old database
 │       ├── iso_files.py           # ISO 639 files of the pipeline
+│       ├── plurals.py             # Plural form of a number
 │       ├── download_records.py    # Where the files were downloaded from
 │       ├── error_lists.py         # Lists of errors that the validators write
 │       ├── responses.py           # Checks of downloaded files
@@ -110,7 +111,7 @@ GLFM/
 │       ├── logic/                 # Logic (script, region, fallback, BCP-47)
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
-│           ├── build_language_formats.py # Text directions, formats, own names, scripts
+│           ├── build_language_formats.py # Text directions, formats, own names, plural rules, scripts
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -129,6 +130,7 @@ directory, not in the repo:
 ├── language_formats.json          # Text directions and date formats
 ├── region_formats.json            # Date and time formats of the regions
 ├── language_names.json             # Names of the languages in the languages themselves
+├── plural_rules.json              # Plural rules of the languages
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages
@@ -260,7 +262,7 @@ generate ISO → build glottolog → build unified → build formats → compute
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
-| formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names and the table of scripts (optional) |
+| formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules and the table of scripts (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -644,7 +646,7 @@ A 6-decimal version of `distance`. Use it for precise sorting
 - **ISO 639-5:** [Library of Congress code list](https://id.loc.gov/vocabulary/iso639-5.html) and [official language coding agency](https://www.loc.gov/standards/iso639-5/).
 - **URIEL / lang2vec:** Typological vector representations.  
 - **ISO 639:** Language code standards (ISO 639-1, 639-2, 639-3, 639-5).  
-- **CLDR / Wiktionary:** Locale display names, own names of the languages, scripts, text directions, date and time formats.
+- **CLDR / Wiktionary:** Locale display names, own names of the languages, scripts, text directions, date and time formats, plural rules.
 - **Wiktextract:** Raw Wiktionary extracts for POS statistics (optional).
 
 ---

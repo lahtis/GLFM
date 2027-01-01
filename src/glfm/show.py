@@ -27,10 +27,11 @@ log = logging.getLogger(__name__)
 # The dataset with the most languages is used first.
 TIER_ORDER = ("research", "consumer")
 
-# Text directions and date formats, and the names of the languages in the
-# languages themselves, from glfm.tools.build_language_formats
+# Text directions and date formats, the names of the languages in the
+# languages themselves, and plural rules, from glfm.tools.build_language_formats
 FORMATS_FILENAME = "language_formats.json"
 NAMES_FILENAME = "language_names.json"
+PLURALS_FILENAME = "plural_rules.json"
 # Date and time formats of every locale of the languages
 REGIONS_FILENAME = "region_formats.json"
 
@@ -100,12 +101,12 @@ def _load_entry(filename: str, code: str) -> dict | None:
 
 
 def load_formats(code: str) -> dict:
-    """Return the text direction, formats and own name of a language.
+    """Return the direction, formats, own name and plural rules of a language.
 
     The files are optional. Without them, the result is empty.
     """
     result: dict = {}
-    for filename in (FORMATS_FILENAME, NAMES_FILENAME):
+    for filename in (FORMATS_FILENAME, NAMES_FILENAME, PLURALS_FILENAME):
         result.update(_load_entry(filename, code) or {})
     regions = _load_entry(REGIONS_FILENAME, code)
     if regions is not None:
@@ -204,6 +205,9 @@ def format_language(
     direction = formats.get("text_direction", "")
     dates = formats.get("date_formats") or {}
     times = formats.get("time_formats") or {}
+    plurals = (formats.get("plural_rules") or {}).get(
+        formats.get("plural_locale"), {}
+    )
     rows = [
         ("Own name", formats.get("native_name")),
         ("Tag", entry.get("bcp47")),
@@ -219,6 +223,7 @@ def format_language(
             )
         )),
         ("Time", times.get("short")),
+        ("Plurals", ", ".join(plurals.get("cardinal", {}))),
         ("Family", family),
         ("Glottocode", entry.get("glottocode")),
         (

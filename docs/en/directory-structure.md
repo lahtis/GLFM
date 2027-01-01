@@ -22,6 +22,7 @@ GLFM/
 │       ├── logs.py                # Logging of the programs
 │       ├── backups.py             # Copies of the old database
 │       ├── iso_files.py           # ISO 639 files of the pipeline
+│       ├── plurals.py             # Plural form of a number
 │       ├── download_records.py    # Where the files were downloaded from
 │       ├── error_lists.py         # Lists of errors that the validators write
 │       ├── responses.py           # Checks of downloaded files
@@ -37,7 +38,7 @@ GLFM/
 │       ├── logic/                 # Logic (script, region, fallback, BCP-47)
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
-│           ├── build_language_formats.py # Text directions, formats, own names, scripts
+│           ├── build_language_formats.py # Text directions, formats, own names, plural rules, scripts
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -56,6 +57,7 @@ directory, not in the repo:
 ├── language_formats.json          # Text directions and date formats
 ├── region_formats.json            # Date and time formats of the regions
 ├── language_names.json             # Names of the languages in the languages themselves
+├── plural_rules.json              # Plural rules of the languages
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages

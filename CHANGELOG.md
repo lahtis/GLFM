@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0] — 2027-01-01
+
 ### Added
 
 - **Newest data without a new version:** `glfm download` fetches `download.conf` from the

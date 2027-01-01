@@ -1,3 +1,10 @@
+glfm (2.1.0) noble; urgency=medium
+
+  * Fetch the addresses of the newest data from the repository.
+  * Check the packages of the pipeline before the first step.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Fri, 01 Jan 2027 14:48:52 +0200
+
 glfm (2.0.0) noble; urgency=medium
 
   * First Debian package.

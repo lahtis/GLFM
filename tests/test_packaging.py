@@ -20,9 +20,30 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+def _changelog_of_the_release() -> str:
+    """Return debian/changelog with the version as it is in the repository.
+
+    Launchpad runs the tests in the package of a PPA, where the version has an
+    ending, such as 1.2.3ppa1~noble1.
+    """
+    text = (ROOT / "debian" / "changelog").read_text("utf-8")
+    return re.sub(r"\A(glfm \([\d.]+)ppa\d+~[a-z]+\d+\)", r"\1)", text)
+
+
 def test_debian_package_has_the_version_of_the_program():
-    first = (ROOT / "debian" / "changelog").read_text("utf-8").split("\n")[0]
+    first = _changelog_of_the_release().split("\n")[0]
     assert re.match(r"glfm \((.+?)\) ", first)[1] == __version__
+
+
+def test_version_is_checked_also_in_a_ppa_package(monkeypatch, tmp_path):
+    (tmp_path / "debian").mkdir()
+    changelog = tmp_path / "debian" / "changelog"
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    changelog.write_text(f"glfm ({__version__}ppa1~noble1) noble; urgency=low\n")
+    test_debian_package_has_the_version_of_the_program()
+    changelog.write_text("glfm (0.0.1ppa1~noble1) noble; urgency=low\n")
+    with pytest.raises(AssertionError):
+        test_debian_package_has_the_version_of_the_program()
 
 
 @pytest.fixture
@@ -32,10 +53,13 @@ def publish(tmp_path):
     if missing:
         pytest.skip(f"not installed: {', '.join(missing)}")
     repo = tmp_path / "repo"
-    for name in ("scripts/publish-ppa.sh", "debian/changelog", "debian/control",
+    for name in ("scripts/publish-ppa.sh", "debian/control",
                  "src/glfm/_version.py"):
         (repo / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, repo / name)
+    (repo / "debian" / "changelog").write_text(
+        _changelog_of_the_release(), encoding="utf-8"
+    )
     env = {
         **os.environ, "HOME": str(tmp_path), "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",

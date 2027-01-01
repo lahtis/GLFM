@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Documentation:** the page of the datasets tells where the files are and how to open the
   directory.
 
+### Fixed
+
+- **PPA packages:** the test of the version accepts the version of a PPA package, such as
+  `3.0.3ppa1~noble1`. It stopped every build on Launchpad.
+
 ## [3.0.3] — 2027-01-01
 
 ### Changed

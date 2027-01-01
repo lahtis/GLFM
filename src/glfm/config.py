@@ -40,7 +40,8 @@ log = logging.getLogger(__name__)
 #   10 — added sources.cldr_package
 #   11 — added sources.cldr.language_data_url
 #   12 — added backups.keep
-CONFIG_VERSION = 12
+#   13 — added sources.iso_639_3.fallback_url
+CONFIG_VERSION = 13
 
 # Default configuration — overridden by config.toml and env vars
 DEFAULT_CONFIG = {
@@ -50,6 +51,11 @@ DEFAULT_CONFIG = {
             "url": (
                 "https://iso639-3.sil.org/sites/iso639-3/files/"
                 "downloads/iso-639-3.tab"
+            ),
+            # For glfm.tools.build_iso_data, if url does not answer
+            "fallback_url": (
+                "https://raw.githubusercontent.com/haliaeetus/iso-639/"
+                "master/data/iso-639-3.tab"
             ),
         },
         "iso_639_2": {
@@ -201,6 +207,9 @@ DEFAULT_CONFIG = {
 # Environment variables -> config keys
 ENV_MAP = {
     "GLFM_ISO_639_3_URL": ("sources", "iso_639_3", "url"),
+    "GLFM_ISO_639_3_FALLBACK_URL": (
+        "sources", "iso_639_3", "fallback_url"
+    ),
     "GLFM_ISO_639_2_URL": ("sources", "iso_639_2", "url"),
     "GLFM_ISO_639_1_URL": ("sources", "iso_639_1", "url"),
     "GLFM_ISO_639_3_NAMES_URL": ("sources", "iso_639_3_names", "url"),

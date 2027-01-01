@@ -36,12 +36,6 @@ log = logging.getLogger(__name__)
 # Upper bound per download (safety net against runaway responses).
 MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
 
-# Fallback for ISO 639-3 (SIL occasionally blocks requests).
-ISO_639_3_FALLBACK = (
-    "https://raw.githubusercontent.com/haliaeetus/iso-639/"
-    "master/data/iso-639-3.tab"
-)
-
 
 def _safe_http_to_operational(
     exc: SafeHTTPError,
@@ -89,21 +83,20 @@ def download(
     user_agent: str,
     timeout: int = 60,
     source: str = "",
+    fallback_url: str = "",
 ) -> None:
-    """Download a file, with an ISO 639-3 fallback mirror."""
+    """Download a file, from the fallback address if the first one fails."""
     log.info("Downloading: %s", url)
 
     try:
         data = _fetch_bytes(url, user_agent, timeout, source)
     except OperationalError as e:
         log.warning("Primary download failed: %s", e)
-        if "iso-639-3.tab" not in url:
+        if not fallback_url:
             raise
 
-        log.info("Trying fallback mirror: %s", ISO_639_3_FALLBACK)
-        data = _fetch_bytes(
-            ISO_639_3_FALLBACK, user_agent, timeout, source
-        )
+        log.info("Trying fallback mirror: %s", fallback_url)
+        data = _fetch_bytes(fallback_url, user_agent, timeout, source)
         log.info("Downloaded from fallback: %s", path)
 
     try:
@@ -146,12 +139,13 @@ def build_iso_639_3(
     url: str,
     user_agent: str,
     timeout: int,
+    fallback_url: str = "",
 ) -> None:
     """Build iso_639_3.json from SIL's .tab file."""
     tmp = data_root / "iso-639-3.tab"
     download(
         url, tmp, user_agent, timeout,
-        source="iso_639_3",
+        source="iso_639_3", fallback_url=fallback_url,
     )
 
     iso3: dict = {}
@@ -344,6 +338,7 @@ def main() -> int:
                 _read_source_url(config, "iso_639_3"),
                 user_agent,
                 timeout,
+                config["sources"]["iso_639_3"]["fallback_url"],
             )
         if not args.skip_iso2:
             build_iso_639_2(

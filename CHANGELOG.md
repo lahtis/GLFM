@@ -97,9 +97,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Fallback address of `glfm.tools.build_iso_data`:** it is in the setting
+  `sources.iso_639_3.fallback_url` or `GLFM_ISO_639_3_FALLBACK_URL`, and no longer in the
+  code. An empty value turns it off. `config_version` is now 13.
 - **Old backups are removed:** the newest 10 backups of the database are kept. The setting
   `backups.keep` or `GLFM_BACKUPS_KEEP` changes the number, and `0` keeps all. All of them
-  used to remain. `config_version` is now 12.
+  used to remain.
 - **Breaking: `written_scripts` has all scripts of the language.** The default script
   is the first, and the others are from CLDR. Before, the list had only the default
   script. Use `default_script`, or the first item, to get one script. `glfm show`

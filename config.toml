@@ -4,10 +4,12 @@
 # config_version tracks the structure of DEFAULT_CONFIG in config.py.
 # Bump it when the structure changes (not on every package release).
 
-config_version = 12
+config_version = 13
 
 [sources.iso_639_3]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
+# Used only by glfm.tools.build_iso_data, if url does not answer. Can be empty.
+fallback_url = "https://raw.githubusercontent.com/haliaeetus/iso-639/master/data/iso-639-3.tab"
 
 [sources.iso_639_2]
 url = "https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt"

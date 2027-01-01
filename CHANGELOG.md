@@ -64,6 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Documentation:** `docs/en/ai.md` tells how an AI assistant can use `glfm`, and has
+  instructions to copy to other projects.
 - **`--json` for programs and AI:** with `glfm show` and `glfm --research`, the
   answer is always a JSON object. If one language is not found, it has the field
   `error` and the languages that match.

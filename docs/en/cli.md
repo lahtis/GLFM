@@ -81,6 +81,8 @@ With `--json`, the answer is always one JSON object in the standard output:
 | `ambiguous` | Several languages have the name. `matches` has them |
 | `dataset` | The dataset is missing or broken. There is only `message`, which tells what to do |
 
+See [Use with AI assistants](ai.md) for instructions to copy to other projects.
+
 Choose a language from `matches` and give its `code`. `total_matches` is larger than
 the length of `matches` if `show.matches` limits the list. Warnings go to the
 standard error. Wrong options give the exit code 2 and a text, not JSON.

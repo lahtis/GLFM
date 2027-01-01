@@ -1,0 +1,81 @@
+# Use with AI assistants
+
+An AI assistant that can run commands can look up language data with `glfm`, instead
+of answering from memory. The lookup reads the downloaded dataset and does not use
+the network.
+
+## Set it up
+
+1. Install `glfm` so that the assistant finds it. In a clone of the repository,
+   [pipx](https://pipx.pypa.io/) makes the command available in every project:
+   ```bash
+   pipx install --editable .
+   ```
+   If you install it in a virtual environment, start the assistant in the same
+   environment. If `glfm show` is an unknown command, the installed version is too
+   old.
+2. Download the data once. The consumer dataset is enough for most uses:
+   ```bash
+   glfm download
+   ```
+3. Check that it works in the folder of another project:
+   ```bash
+   glfm show fi --json --neighbors 5
+   ```
+4. Copy the instructions below to the other project.
+
+## Instructions to copy
+
+Add this to the file that the assistant reads in the project, such as `AGENTS.md` or
+`CLAUDE.md`:
+
+```markdown
+## Language data
+
+Use the `glfm` command for facts about languages: ISO 639 codes, BCP 47 tags,
+default scripts and regions, language families and nearest languages. Do not answer
+them from memory.
+
+- Look up one language: `glfm show "LANGUAGE" --json --neighbors 5`
+- LANGUAGE is an ISO 639 code (`fi`, `fin`), a tag (`fi-Latn-FI`), a Glottocode
+  (`finn1318`) or an English name (`Finnish`). Always put it in quotes.
+- The answer is one JSON object. If it has no `error` field, it is the data of the
+  language.
+- `"error": "not_found"` or `"ambiguous"`: choose the right language from `matches`
+  and look it up again by its `code`. If none of them is clearly right, ask the user.
+- `"error": "dataset"`, or the command is missing: tell the user. Do not download or
+  install anything without asking.
+- An empty value means that the fact is unknown. Say so, and do not guess it.
+- `nearest_languages` compares the grammar of the languages. A small distance does
+  not mean that they are related or that their speakers understand each other.
+- `default_script` and `default_region` are the most likely ones, not the only ones.
+```
+
+## Fields that are often needed
+
+| Field | Contents |
+| :---- | :---- |
+| `iso639_1`, `iso639_2B`, `iso639_2T`, `iso639_3` | ISO 639 codes |
+| `bcp47` | Language tag with the default script and region |
+| `name` | English name |
+| `default_script`, `default_region` | ISO 15924 script and the region |
+| `family`, `glottocode` | Glottolog family and code |
+| `language_type` | `L` living, `E` extinct, `H` historical, `A` ancient, `C` constructed, `S` special |
+| `nearest_languages` | Nearest languages, the nearest first |
+
+All fields are in [Data structure](data-structure.md), and the errors and exit codes in
+[Output for programs and AI](cli.md#output-for-programs-and-ai).
+
+## Good to know
+
+- Use `--neighbors` to keep the answer short. Without it, `--json` gives all nearest
+  languages of the dataset.
+- `glfm show` uses the research dataset if it exists, and otherwise the consumer
+  dataset. `glfm --research` uses only the research dataset.
+- The nearest languages are compared with the distance type in `distance_type`. See
+  [Nearest languages](nearest-languages.md).
+- An assistant that cannot run commands cannot use `glfm`.
+
+---
+
+[Back to the table of contents](README.md)

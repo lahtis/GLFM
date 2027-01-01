@@ -45,6 +45,7 @@ localization, and NLP workflows.
 | [Data sources](docs/en/data-sources.md) | Sources and acknowledgments |
 | [Pipeline overview](docs/en/pipeline.md) | Steps and modules |
 | [Command line](docs/en/cli.md) | The `glfm` command and the options of the pipeline |
+| [Use with AI assistants](docs/en/ai.md) | Let an AI assistant look up language data |
 | [Tools](docs/en/tools.md) | Query tool and helper programs |
 | [Validation and reports](docs/en/validation.md) | Checks and reports |
 | [Configuration](docs/en/configuration.md) | `config.toml` and environment variables |

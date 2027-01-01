@@ -76,11 +76,38 @@ to the datasets. Each key is an ISO 639-3 code:
 - An unknown fact is empty. A language has no date formats if CLDR gives it only the
   formats that all languages inherit.
 
-`glfm show` shows these facts if the file exists. To make the file without the rest of
-the pipeline, for example for a downloaded dataset:
+`glfm show` shows these facts if the file exists. To make this file and `scripts.json`
+without the rest of the pipeline, for example for a downloaded dataset:
 ```bash
 python3 -m glfm.tools.build_language_formats
 ```
+
+## Table of scripts
+
+The direction of a text depends on its script and not on its language: Azerbaijani is
+written from left to right in Latin and from right to left in Arabic. The formats step
+therefore also writes `scripts.json`, whose keys are ISO 15924 codes. Use it with
+`default_script` and the other items of `written_scripts`:
+```json
+{
+  "Arab": {
+    "direction": "rtl",
+    "has_case": false,
+    "needs_ime": false,
+    "breaks_between_letters": false
+  }
+}
+```
+
+| Field | Contents |
+| :---- | :---- |
+| `direction` | `ltr` or `rtl`, or empty if CLDR does not know it |
+| `has_case` | Whether the script has capital and small letters |
+| `needs_ime` | Whether writing needs an input method, as in Chinese and Japanese |
+| `breaks_between_letters` | Whether a line can break between any letters, as in Thai. If it is false, the words may still have no spaces between them, as in Tibetan |
+
+The last three are `null` if CLDR does not know the answer. A script that is not in CLDR
+is not in the file.
 
 ## Optional source files
 

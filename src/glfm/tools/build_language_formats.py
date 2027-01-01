@@ -6,7 +6,10 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-"""Build language_formats.json: text directions and date formats from CLDR.
+"""Build language_formats.json and scripts.json from CLDR.
+
+language_formats.json has the text directions and date formats of the languages,
+and scripts.json the properties of the scripts.
 
 The direction is the direction of the default script of the language. The date
 formats are those of the CLDR locale of the language. The CLDR package is
@@ -40,7 +43,7 @@ log = logging.getLogger(__name__)
 SOURCE = "cldr_package"
 
 # Increase this when the contents of the saved parts change.
-PARTS_VERSION = 1
+PARTS_VERSION = 2
 
 # Files of the CLDR package
 SCRIPTS_FILE = ("cldr-core", "scriptMetadata.json")
@@ -53,10 +56,23 @@ ROOT_LOCALE = "und"
 
 DATE_LENGTHS = ("full", "long", "medium", "short")
 DIRECTIONS = {"YES": "rtl", "NO": "ltr"}
+ANSWERS = {"YES": True, "NO": False}
+
+SCRIPTS_FILENAME = "scripts.json"
 
 
 def _invalid(message: str) -> OperationalError:
     return OperationalError(message, source=SOURCE, kind="invalid_response")
+
+
+def _script_properties(item: dict) -> dict:
+    """Return the properties of a script. An unknown one is empty or None."""
+    return {
+        "direction": DIRECTIONS.get(item.get("rtl"), ""),
+        "has_case": ANSWERS.get(item.get("hasCase")),
+        "needs_ime": ANSWERS.get(item.get("ime")),
+        "breaks_between_letters": ANSWERS.get(item.get("lbLetters")),
+    }
 
 
 def _date_formats(data: dict, locale: str) -> dict:
@@ -94,9 +110,8 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                 data = json.loads(archive.read(info))
                 if parts == SCRIPTS_FILE:
                     scripts = {
-                        script: DIRECTIONS[item["rtl"]]
+                        script: _script_properties(item)
                         for script, item in data["scriptMetadata"].items()
-                        if item.get("rtl") in DIRECTIONS
                     }
                 elif parts == LIKELY_FILE:
                     likely = data["supplemental"]["likelySubtags"]
@@ -240,8 +255,8 @@ def build_language_formats(languages: dict, parts: dict) -> dict:
         formats = parts["locales"].get(locale, {})
         result[code] = {
             "text_direction": parts["scripts"].get(
-                entry.get("default_script", ""), ""
-            ),
+                entry.get("default_script", ""), {}
+            ).get("direction", ""),
             "date_locale": locale,
             "date_formats": formats.get("patterns", {}),
             "date_numbers": formats.get("numbers", {}),
@@ -251,7 +266,7 @@ def build_language_formats(languages: dict, parts: dict) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Build language_formats.json from CLDR.",
+        description="Build language_formats.json and scripts.json from CLDR.",
     )
     parser.add_argument(
         "--force", action="store_true",
@@ -261,14 +276,18 @@ def main() -> int:
     configure_logging(format="%(levelname)s %(message)s")
 
     output = get_data_dir() / FORMATS_FILENAME
+    scripts_output = get_data_dir() / SCRIPTS_FILENAME
     try:
         languages = load_dataset(find_dataset())
         parts = load_cldr_parts(load_config(), force=args.force)
         result = build_language_formats(languages, parts)
-        _write_atomically(
-            output,
-            json.dumps(result, ensure_ascii=False, indent=2).encode("utf-8"),
-        )
+        for path, data in (
+            (output, result), (scripts_output, parts["scripts"]),
+        ):
+            _write_atomically(
+                path,
+                json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"),
+            )
     except (OperationalError, DataError) as exc:
         log.error("Language formats were not built: %s", exc)
         if getattr(exc, "retryable", False):
@@ -278,9 +297,11 @@ def main() -> int:
     directions = sum(bool(item["text_direction"]) for item in result.values())
     dates = sum(bool(item["date_formats"]) for item in result.values())
     print(f"Done: {output}")
+    print(f"Done: {scripts_output}")
     print(f"Languages: {len(result)}")
     print(f"With a text direction: {directions}")
     print(f"With date formats: {dates}")
+    print(f"Scripts: {len(parts['scripts'])}")
     return 0
 
 

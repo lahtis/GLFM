@@ -36,8 +36,13 @@ LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
 def _package(locales=LOCALES, leave_out=()):
     files = {
         "cldr-core/scriptMetadata.json": {"scriptMetadata": {
-            "Latn": {"rtl": "NO"}, "Arab": {"rtl": "YES"},
-            "Brai": {"rtl": "UNKNOWN"},
+            "Latn": {
+                "rtl": "NO", "hasCase": "YES", "ime": "NO", "lbLetters": "NO",
+            },
+            "Arab": {
+                "rtl": "YES", "hasCase": "NO", "ime": "YES", "lbLetters": "YES",
+            },
+            "Brai": {"rtl": "UNKNOWN", "hasCase": "UNKNOWN"},
         }},
         "cldr-core/supplemental/likelySubtags.json": {
             "supplemental": {"likelySubtags": LIKELY},
@@ -133,6 +138,28 @@ def test_formats_of_the_languages():
     assert result["ddd"] == {
         "text_direction": "", "date_locale": "",
         "date_formats": {}, "date_numbers": {},
+    }
+
+
+def test_table_of_scripts(answers, tmp_path):
+    _write_dataset(tmp_path)
+    answers.append(PACKAGE)
+    assert builder.main() == 0
+    scripts = json.loads((tmp_path / "scripts.json").read_text())
+    assert scripts == {
+        "Latn": {
+            "direction": "ltr", "has_case": True, "needs_ime": False,
+            "breaks_between_letters": False,
+        },
+        "Arab": {
+            "direction": "rtl", "has_case": False, "needs_ime": True,
+            "breaks_between_letters": True,
+        },
+        # Unknown facts are not guessed.
+        "Brai": {
+            "direction": "", "has_case": None, "needs_ime": None,
+            "breaks_between_letters": None,
+        },
     }
 
 

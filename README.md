@@ -108,7 +108,7 @@ GLFM/
 │       ├── logic/                 # Logic (script, region, fallback, BCP-47)
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
-│           ├── build_language_formats.py # Text directions and date formats
+│           ├── build_language_formats.py # Text directions, date formats, scripts
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -124,6 +124,7 @@ directory, not in the repo:
 ├── glottolog.json                 # Glottolog metadata
 ├── glottolog_source.json          # Where the Glottolog metadata came from
 ├── language_formats.json          # Text directions and date formats
+├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages
 ├── cldr/*.source.json             # Versions and addresses of the CLDR files
@@ -253,7 +254,7 @@ generate ISO → build glottolog → build unified → build formats → compute
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
-| formats | `glfm.tools.build_language_formats` | Build text directions and date formats (optional) |
+| formats | `glfm.tools.build_language_formats` | Build text directions, date formats and the table of scripts (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |

@@ -109,6 +109,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Roadmap:** `docs/en/roadmap.md` lists the data that could be added from CLDR, such as
   a table of scripts, all scripts and own names of the languages, and plural rules.
+- **Table of scripts:** the `formats` step also writes `scripts.json`, which has the
+  direction of each script, and tells whether it has capital letters, needs an input
+  method and lets lines break between letters.
 - **Text directions and date formats:** the new pipeline step `formats` writes them
   from CLDR to `language_formats.json`, and `glfm show` shows them. The fields of the
   datasets do not change. The new settings are in `[sources.cldr_package]`, and

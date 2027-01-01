@@ -23,15 +23,6 @@ The `formats` step already downloads a package that has all the files below. New
 goes to files of its own, next to `language_formats.json`. An unknown fact is left
 empty. The items are in the order in which to add them.
 
-- **Table of scripts:** a direction belongs to a script and not to a language: Azerbaijani
-  is written from left to right in Latin and from right to left in Arabic.
-  `language_formats.json` has only the direction of the default script. Add a file
-  whose keys are scripts, from `scriptMetadata.json`:
-  - the direction (`rtl`)
-  - whether the script has capital letters (`hasCase`)
-  - whether it needs an input method (`ime`)
-  - whether lines can break between letters (`lbLetters`). This is not the same as
-    having no spaces between words: it is `NO` for Tibetan.
 - **Names of the languages in the languages themselves:** the names are only in English.
   The source is `languages.json` of each locale.
 - **Plural rules:** which form of a word goes with a number, from `plurals.json`. The

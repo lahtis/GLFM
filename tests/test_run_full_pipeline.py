@@ -158,3 +158,138 @@ def test_quick_test_does_not_accept_wrong_step_names(monkeypatch, capsys):
         quick_test.main()
     assert error.value.code == 2
     assert "biuld" in capsys.readouterr().err
+
+
+@pytest.fixture
+def made_up_run(monkeypatch, tmp_path):
+    """Return a function that runs the pipeline and tells what it ran.
+
+    The steps in `bad` fail, and the step in `cancel` is interrupted.
+    """
+    keys = {step[2]: step[0] for step in [*pipeline.STEPS, pipeline.POS_STEP]}
+
+    def run(*args, bad=(), cancel=None, wiktextract=True):
+        ran = {}
+
+        def fake_run_step(_title, module, _timeout, extra_args=None):
+            key = keys[module]
+            ran[key] = extra_args
+            if key == cancel:
+                sys.exit(130)
+            return key not in bad
+
+        monkeypatch.setattr(pipeline, "get_data_dir", lambda: tmp_path)
+        monkeypatch.setattr(pipeline, "setup_logging", lambda log_dir: log_dir)
+        monkeypatch.setattr(
+            pipeline, "ensure_wiktextract_data", lambda: wiktextract
+        )
+        monkeypatch.setattr(pipeline, "run_step", fake_run_step)
+        try:
+            code = pipeline.main(list(args))
+        except SystemExit as e:
+            code = e.code
+        return code, ran
+
+    return run
+
+
+EVERY_STEP = [step[0] for step in pipeline.STEPS]
+
+
+def test_continue_runs_the_failed_step_and_the_rest(
+    made_up_run, tmp_path, capsys
+):
+    options = ["--matrix-chunk-size", "64", "--max-neighbors", "7"]
+    code, ran = made_up_run(*options, bad=["compute"])
+    at = EVERY_STEP.index("compute")
+    assert code == 1
+    assert list(ran) == EVERY_STEP[:at + 1]
+    assert "glfm pipeline --continue" in capsys.readouterr().out
+
+    # The options are kept, and it can fail again.
+    code, ran = made_up_run("--continue", bad=["compute"])
+    assert (code, list(ran)) == (1, ["compute"])
+    assert ran["compute"] == options
+
+    code, ran = made_up_run("--continue", "--matrix-chunk-size", "8")
+    assert code == 0
+    assert list(ran) == EVERY_STEP[at:]
+    assert ran["compute"] == ["--matrix-chunk-size", "8", "--max-neighbors", "7"]
+
+    # Nothing is left.
+    assert list(tmp_path.iterdir()) == []
+    assert made_up_run("--continue") == (1, {})
+    assert "no interrupted run" in capsys.readouterr().out
+
+
+def test_continue_after_an_interruption(made_up_run):
+    code, ran = made_up_run("--only", "build", "compute", "bcp47", cancel="compute")
+    assert (code, list(ran)) == (130, ["build", "compute"])
+    code, ran = made_up_run("--continue")
+    assert (code, list(ran)) == (0, ["compute", "bcp47"])
+
+
+def test_continue_does_not_repeat_failed_steps_that_did_not_stop_the_run(
+    made_up_run, capsys
+):
+    made_up_run(bad=["formats", "bcp47"], cancel="iso")
+    capsys.readouterr()
+    code, ran = made_up_run("--continue")
+    assert list(ran) == EVERY_STEP[EVERY_STEP.index("iso"):]
+    # The result tells about the whole run.
+    assert code == 1
+    assert "bcp47: failed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("wiktextract", [True, False])
+def test_continue_keeps_the_pos_statistics(made_up_run, wiktextract):
+    made_up_run("--with-pos", bad=["generate"])
+    code, ran = made_up_run("--continue", wiktextract=wiktextract)
+    assert code == 0
+    assert ("pos_stats" in ran) == wiktextract
+    assert "build" in ran
+
+
+def test_new_run_starts_from_the_beginning(made_up_run, capsys):
+    made_up_run(bad=["compute"])
+    capsys.readouterr()
+    code, ran = made_up_run()
+    assert (code, list(ran)) == (0, EVERY_STEP)
+    assert "stopped at compute" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "args",
+    [["--skip", "build"], ["--only", "build"], ["--with-pos"], ["--list"],
+     ["--max-neighbors", "5"]],
+)
+def test_continue_does_not_accept_other_steps(made_up_run, capsys, args):
+    made_up_run(bad=["compute"])
+    assert made_up_run("--continue", *args) == (2, {})
+    assert "--continue uses the steps" in capsys.readouterr().err
+    # The run can still be continued.
+    assert made_up_run("--continue")[0] == 0
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["{", "[]", "{}",
+     '{"left": ["unknown"], "failed": [], "skipped": [], "options": {}}',
+     '{"left": [["build"]], "failed": [], "skipped": [], "options": {}}',
+     '{"left": ["build"], "failed": [], "skipped": [], "options": {"a": "b"}}'],
+)
+def test_continue_does_not_use_a_broken_file(made_up_run, tmp_path, text):
+    (tmp_path / pipeline.STATE_FILENAME).write_text(text)
+    assert made_up_run("--continue") == (1, {})
+
+
+def test_run_goes_on_if_the_state_cannot_be_written(
+    made_up_run, monkeypatch, capsys
+):
+    def fail(_path, _record):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(pipeline, "write_record", fail)
+    code, ran = made_up_run()
+    assert (code, list(ran)) == (0, EVERY_STEP)
+    assert "disk full" in capsys.readouterr().out

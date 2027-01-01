@@ -136,6 +136,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **`glfm pipeline --continue`:** goes on with an interrupted run from the step that was
+  not finished, with the same steps and options. The finished steps are not run again.
+  A run with the same command used to start from the beginning.
 - **Roadmap:** `docs/en/roadmap.md` lists the data that could be added from CLDR, such as
   plural rules and alphabets.
 - **Time formats, and formats of the regions:** the `formats` step also writes

@@ -61,6 +61,7 @@ directory, not in the repo:
 ├── cldr/package_parts.*           # Needed parts of the CLDR package, and its address
 ├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
 ├── pos_stats.json                 # POS statistics (optional)
+├── pipeline_state.json            # Steps that are left of an interrupted run
 ├── backups/                       # Copies of the old database
 ├── validation/                    # validation_report.md/html, errors
 └── logs/                          # One log for each run of the pipeline

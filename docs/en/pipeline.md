@@ -33,6 +33,26 @@ Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
 It has the same text as the terminal, with the output and the errors of every step.
 
+## Continue an interrupted run
+
+If a required step fails, or the run is interrupted, go on from the same step:
+```bash
+glfm pipeline --continue
+```
+The finished steps are not run again. The steps and the options are those of the
+interrupted run. Only `--checkpoint-interval` and `--matrix-chunk-size` can be given
+together with `--continue`, for example to use less memory.
+
+- The compute step also goes on from its
+  [checkpoint](nearest-languages.md#memory-use-and-checkpoints). Other steps start from
+  their beginning.
+- Validators and optional steps that failed are not run again, because they do not stop
+  the pipeline. Run them with `--only`. The result of the run still tells about them.
+- A new run without `--continue` starts from the beginning, and the interrupted run can
+  no longer be continued. This also applies to `--only` and `--skip`.
+- The steps that are left are in `pipeline_state.json` in the data directory. The file is
+  removed when the run is ready. Without it, `--continue` is an error.
+
 ## Broken sources
 
 The generate step replaces the old ISO 639 files only when all new ones have been

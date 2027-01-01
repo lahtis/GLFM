@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import IO, TextIO, cast
 
+from glfm.download_records import read_record, write_record
 from glfm.errors import ConfigError
 from glfm.paths import get_data_dir, get_wiktextract_path
 
@@ -87,6 +88,9 @@ TIMEOUTS = {
 }
 DEFAULT_TIMEOUT = 300
 
+# Steps that are left of a run. The file is removed when the run is ready.
+STATE_FILENAME = "pipeline_state.json"
+
 # Seconds to wait for the last output of a step that was killed.
 OUTPUT_TIMEOUT = 5
 
@@ -102,6 +106,40 @@ def available_steps(with_pos: bool) -> list[tuple[str, str, str, str]]:
         build_at = [step[0] for step in steps].index("build")
         steps.insert(build_at, POS_STEP)
     return steps
+
+
+def _save_state(path: Path, state: dict) -> None:
+    """Save the steps that are left. Without the file, only --continue fails."""
+    try:
+        write_record(path, state)
+    except OSError as e:
+        print(f"[WARN] Could not write {path}: {e}")
+        print("[WARN] --continue does not work for this run.")
+
+
+def _load_state(path: Path) -> dict:
+    """Return the state of the interrupted run, or an empty dict."""
+    state = read_record(path)
+    known = {step[0] for step in available_steps(with_pos=True)}
+
+    def are_steps(name: str) -> bool:
+        keys = state.get(name)
+        return isinstance(keys, list) and all(
+            isinstance(key, str) and key in known for key in keys
+        )
+
+    options = state.get("options")
+    if (
+        all(are_steps(name) for name in ("left", "failed", "skipped"))
+        and state["left"]
+        and isinstance(options, dict)
+        and all(
+            value is None or (type(value) is int and value > 0)
+            for value in options.values()
+        )
+    ):
+        return state
+    return {}
 
 
 def setup_logging(log_dir: Path) -> Path:
@@ -241,6 +279,7 @@ def build_epilog() -> str:
     lines.append(
         "  python3 -m glfm.run_full_pipeline --only build compute consumer"
     )
+    lines.append("  python3 -m glfm.run_full_pipeline --continue")
     lines.append("  python3 -m glfm.run_full_pipeline --list")
     lines.append(
         "  python3 -m glfm.run_full_pipeline --list --with-pos"
@@ -315,6 +354,13 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         help="Run only these steps (see available keys below)",
     )
     parser.add_argument(
+        "--continue", dest="resume", action="store_true",
+        help=(
+            "Go on with an interrupted run from the step that was not "
+            "finished. The steps and options are those of that run."
+        ),
+    )
+    parser.add_argument(
         "--with-pos",
         action="store_true",
         help=(
@@ -360,6 +406,15 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     if POS_STEP[0] in args.only and not args.with_pos:
         parser.error(f"--only {POS_STEP[0]} needs --with-pos")
 
+    if args.resume and (
+        args.skip or args.only or args.with_pos or args.list
+        or args.max_neighbors is not None
+    ):
+        parser.error(
+            "--continue uses the steps of the interrupted run. It can be used "
+            "only with --checkpoint-interval and --matrix-chunk-size"
+        )
+
     all_steps = available_steps(args.with_pos)
 
     if args.list:
@@ -385,6 +440,29 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         print(f"[ERROR] Could not resolve data directory: {e}")
         return 1
 
+    state_path = output_root / STATE_FILENAME
+    old_state = _load_state(state_path)
+    failed: list[str] = []
+    skipped: list[str] = []
+    options = {
+        "checkpoint_interval": args.checkpoint_interval,
+        "matrix_chunk_size": args.matrix_chunk_size,
+        "max_neighbors": args.max_neighbors,
+    }
+    if args.resume:
+        if not old_state:
+            print(f"[ERROR] There is no interrupted run to continue: {state_path}")
+            return 1
+        steps = [
+            step for step in available_steps(with_pos=True)
+            if step[0] in old_state["left"]
+        ]
+        failed, skipped = old_state["failed"], old_state["skipped"]
+        # A smaller chunk, for example, can be what the step needs.
+        for name, value in options.items():
+            if value is None:
+                options[name] = old_state["options"].get(name)
+
     try:
         log_path = setup_logging(log_dir)
     except OSError as e:
@@ -396,46 +474,68 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     print("========================================")
     print(f"Log: {log_path}")
     print(f"Steps: {', '.join(s[0] for s in steps)}")
-    if args.with_pos:
+    if args.resume:
+        print("Continuing the interrupted run")
+    elif old_state:
+        print(
+            f"[INFO] The previous run stopped at {old_state['left'][0]}. "
+            f"This is a new run, so it cannot be continued any more."
+        )
+    with_pos = any(step[0] == POS_STEP[0] for step in steps)
+    if with_pos:
         print("POS statistics: enabled (--with-pos)")
+
+    def save_state(steps_left: list) -> None:
+        _save_state(state_path, {
+            "left": [step[0] for step in steps_left],
+            "failed": failed,
+            "skipped": skipped,
+            "options": options,
+        })
+
+    if steps:
+        save_state(steps)
 
     # If --with-pos is given and pos_stats is in the step list,
     # ensure the Wiktextract dump is present. Download it if missing.
-    if args.with_pos and any(s[0] == "pos_stats" for s in steps):
-        if not ensure_wiktextract_data():
-            # Drop pos_stats from the step list, keep going.
-            steps = [s for s in steps if s[0] != "pos_stats"]
-            print("[INFO] pos_stats removed from this run.")
+    if with_pos and not ensure_wiktextract_data():
+        # Drop pos_stats from the step list, keep going.
+        steps = [s for s in steps if s[0] != "pos_stats"]
+        print("[INFO] pos_stats removed from this run.")
 
-    failed = []
-    skipped = []
+    stopped = False
 
-    for key, title, module, kind in steps:
+    for index, (key, title, module, kind) in enumerate(steps):
         timeout = TIMEOUTS.get(key, DEFAULT_TIMEOUT)
         extra_args = list(MODULE_ARGS.get(module, []))
-        if key == "compute" and args.checkpoint_interval is not None:
-            extra_args.extend([
-                "--checkpoint-interval", str(args.checkpoint_interval)
-            ])
-        if key == "compute" and args.matrix_chunk_size is not None:
-            extra_args.extend([
-                "--matrix-chunk-size", str(args.matrix_chunk_size)
-            ])
-        if key == "compute" and args.max_neighbors is not None:
-            extra_args.extend(["--max-neighbors", str(args.max_neighbors)])
+        if key == "compute":
+            for name, value in options.items():
+                if value is not None:
+                    extra_args.extend([f"--{name.replace('_', '-')}", str(value)])
 
         ok = run_step(title, module, timeout, extra_args)
 
         if not ok:
             if kind == "producer":
                 print(f"\n[STOP] Producer step failed: {title}")
-                failed.append((key, "failed"))
+                stopped = True
                 break
             elif kind == "optional":
                 print(f"\n[SKIP] Optional step failed: {title}")
-                skipped.append((key, "optional"))
+                skipped.append(key)
             else:
-                failed.append((key, "failed"))
+                failed.append(key)
+        # A failed validator or optional step does not run again either.
+        if index + 1 < len(steps):
+            save_state(steps[index + 1:])
+
+    if stopped:
+        failed.append(key)
+    else:
+        try:
+            state_path.unlink(missing_ok=True)
+        except OSError as e:
+            print(f"[WARN] Could not remove {state_path}: {e}")
 
     print("\n========================================")
     if not failed:
@@ -443,13 +543,15 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         if skipped:
             print(
                 f" (optional steps skipped: "
-                f"{', '.join(k for k, _ in skipped)})"
+                f"{', '.join(skipped)})"
             )
         print(f" Reports in {output_root}/validation/")
     else:
         print(" PIPELINE COMPLETED WITH ERRORS")
-        for key, reason in failed:
-            print(f"   - {key}: {reason}")
+        for failed_key in failed:
+            print(f"   - {failed_key}: failed")
+        if stopped:
+            print(" Go on from this step: glfm pipeline --continue")
     print("========================================")
 
     return 0 if not failed else 1

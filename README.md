@@ -134,6 +134,7 @@ directory, not in the repo:
 ├── cldr/package_parts.*           # Needed parts of the CLDR package, and its address
 ├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
 ├── pos_stats.json                 # POS statistics (optional)
+├── pipeline_state.json            # Steps that are left of an interrupted run
 ├── backups/                       # Copies of the old database
 ├── validation/                    # validation_report.md/html, errors
 └── logs/                          # One log for each run of the pipeline
@@ -319,6 +320,11 @@ python3 -m glfm.run_full_pipeline --skip compute
 ```
 The build step writes the datasets anew with empty `nearest_languages` lists.
 Without the compute step they stay empty.
+### Continue an interrupted run
+```bash
+glfm pipeline --continue
+```
+The pipeline goes on from the step that was not finished.
 ### Run only selected steps
 ```bash
 python3 -m glfm.run_full_pipeline --only build bcp47

@@ -132,6 +132,11 @@ python3 -m glfm.run_full_pipeline --skip compute
 ```
 The build step writes the datasets anew with empty `nearest_languages` lists.
 Without the compute step they stay empty.
+## Continue an interrupted run
+```bash
+glfm pipeline --continue
+```
+The pipeline goes on from the step that was not finished.
 ## Run only selected steps
 ```bash
 python3 -m glfm.run_full_pipeline --only build bcp47

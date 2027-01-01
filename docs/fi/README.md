@@ -15,7 +15,7 @@ toisistaan, englanninkielinen on oikea.
 | Sivu | Sisältö |
 | :---- | :---- |
 | [Ominaisuudet](features.md) | Mitä GLFM tarjoaa |
-| [Vaatimukset ja asennus](installation.md) | Pythonin versiot, lisäosat, asennus käyttäjille ja kehittäjille |
+| [Vaatimukset ja asennus](installation.md) | Pythonin versiot, lisäosat, asennus PPA:sta, Debian-paketista, PyPI:stä tai lähdekoodista |
 | [Pikaopas](quick-start.md) | Asenna, hae data ja lue se Pythonilla |
 
 ## Data

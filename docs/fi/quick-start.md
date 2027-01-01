@@ -1,9 +1,14 @@
 # Pikaopas
 
 ## 1. Asenna
+Ubuntussa:
 ```bash
-pip install glfm
+sudo add-apt-repository ppa:lahtis/glfm
+sudo apt update
+sudo apt install glfm
 ```
+Katso Debian ja PyPI sivulta [Asennus](installation.md#asennus). Datan luonti
+(alla oleva vaihtoehto B) tarvitsee PyPI:n version.
 
 ## 2. Hae data
 

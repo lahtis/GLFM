@@ -1,9 +1,14 @@
 # Quick Start
 
 ## 1. Install
+On Ubuntu:
 ```bash
-pip install glfm
+sudo add-apt-repository ppa:lahtis/glfm
+sudo apt update
+sudo apt install glfm
 ```
+See [Installation](installation.md#installation) for Debian and PyPI. Building the data
+(option B below) needs the version of PyPI.
 
 ## 2. Get data
 

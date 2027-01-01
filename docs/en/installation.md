@@ -9,20 +9,37 @@
 
 ## Installation
 
-### 1. For users (PyPI)
-If you only need the package and pre-built data:
+### 1. Ubuntu (PPA)
 ```bash
-pip install glfm
+sudo add-apt-repository ppa:lahtis/glfm
+sudo apt update
+sudo apt install glfm
 ```
 Then download the data (see [Quick Start](quick-start.md)).
 
+### 2. Debian package
+Download the file `glfm_VERSION_all.deb` from the
+[releases on Codeberg](https://codeberg.org/lahtis/GLFM/releases) and install it:
+```bash
+sudo apt install ./glfm_*_all.deb
+```
+To build the package yourself, see [Debian package and PPA](debian.md).
+
+### 3. Development and building the data (PyPI)
+Use PyPI if you develop programs with GLFM:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install glfm
+```
+
 To generate datasets or compute nearest-language data from sources, install
-the optional data dependencies:
+the optional data dependencies. `lang2vec` is not in Debian or Ubuntu.
 ```bash
 pip install "glfm[data]"
 ```
 
-### 2. For developers (from source)
+### 4. For developers of GLFM (from source)
 
 ```bash
 git clone https://codeberg.org/lahtis/GLFM.git

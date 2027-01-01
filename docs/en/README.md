@@ -16,7 +16,7 @@ The same pages are also [in Finnish](../fi/README.md).
 | Document | Contents |
 | :---- | :---- |
 | [Features](features.md) | What GLFM offers |
-| [Requirements and installation](installation.md) | Python versions, extras, installing for users and developers |
+| [Requirements and installation](installation.md) | Python versions, extras, installing from the PPA, the Debian package, PyPI or the source |
 | [Quick start](quick-start.md) | Install, get the data and read it in Python |
 
 ## Data

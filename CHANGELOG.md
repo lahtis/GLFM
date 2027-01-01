@@ -11,9 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **Documentation:** the README tells the same as `docs/en/`. It has the merged fields, the
-  related languages, the directory of the datasets and examples of `glfm show` and
-  `glfm download`, and its sections link to the pages that tell more.
+- **Documentation:** the README is shorter, and the details are only in `docs/en/`. The
+  installation is at the beginning: the PPA and the Debian package for use, and PyPI for
+  development and building the data. The pages of the installation and the quick start tell
+  the same.
 
 ## [3.0.4] — 2027-01-01
 

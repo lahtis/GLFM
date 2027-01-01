@@ -9,20 +9,37 @@
 
 ## Asennus
 
-### 1. Käyttäjille (PyPI)
-Jos tarvitset vain ohjelman ja valmiin datan:
+### 1. Ubuntu (PPA)
 ```bash
-pip install glfm
+sudo add-apt-repository ppa:lahtis/glfm
+sudo apt update
+sudo apt install glfm
 ```
 Lataa sitten data (katso [Pikaopas](quick-start.md)).
 
+### 2. Debian-paketti
+Lataa tiedosto `glfm_VERSION_all.deb`
+[Codebergin julkaisuista](https://codeberg.org/lahtis/GLFM/releases) ja asenna se:
+```bash
+sudo apt install ./glfm_*_all.deb
+```
+Jos haluat rakentaa paketin itse, katso [Debian-paketti ja PPA](debian.md).
+
+### 3. Kehitys ja datan luonti (PyPI)
+Käytä PyPI:tä, jos kehität ohjelmia, jotka käyttävät GLFM:ää:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install glfm
+```
+
 Jos haluat rakentaa aineistot tai laskea lähimmät kielet itse lähteistä, asenna myös datan
-valinnaiset riippuvuudet:
+valinnaiset riippuvuudet. Pakettia `lang2vec` ei ole Debianissa eikä Ubuntussa.
 ```bash
 pip install "glfm[data]"
 ```
 
-### 2. Kehittäjille (lähdekoodista)
+### 4. GLFM:n kehittäjille (lähdekoodista)
 
 ```bash
 git clone https://codeberg.org/lahtis/GLFM.git

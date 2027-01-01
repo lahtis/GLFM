@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from glfm.errors import DataError, OperationalError
+from glfm.logs import configure_logging
 
 log = logging.getLogger(__name__)
 
@@ -280,8 +281,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(levelname)s %(message)s",
     )
 

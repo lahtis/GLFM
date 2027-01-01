@@ -37,6 +37,7 @@ from glfm.logic.decide_default_script import decide_default_script
 from glfm.logic.decide_fallback import decide_fallback
 from glfm.logic.is_uralic import is_uralic
 from glfm.logic.set_uralic_langs import set_uralic_langs
+from glfm.logs import configure_logging
 from glfm.models.language import Language
 from glfm.paths import get_data_dir
 
@@ -244,8 +245,7 @@ def _save(unified: Dict[str, Any]) -> None:
 # ---------------------------------------------------------
 
 def main() -> int:
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(levelname)s %(name)s: %(message)s",
     )
 

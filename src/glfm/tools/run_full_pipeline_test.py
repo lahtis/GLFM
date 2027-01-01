@@ -18,6 +18,8 @@ import subprocess
 import sys
 import time
 
+from glfm.logs import configure_logging
+
 log = logging.getLogger(__name__)
 
 # (key, title, module, timeout)
@@ -109,8 +111,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(levelname)s %(message)s",
     )
 

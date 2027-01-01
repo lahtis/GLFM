@@ -96,6 +96,8 @@ setting each:
 | `GLFM_DATA_DIR` | `paths.data_dir` |
 | `GLFM_LOG_LEVEL` | `logging.level` |
 
+- `logging.level` is `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. It does not
+  affect the results and summaries that the programs print.
 - `GLFM_NEAREST_DECIMALS` is a list, for example `4,6`.
 - The names of the Wiktextract variables are spelled `WIKTEXTTRACT`.
 - `sources.cldr.version` is only written to the log. To change the version of

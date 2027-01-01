@@ -23,6 +23,7 @@ from pathlib import Path
 
 from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_iso_639 import load_iso_639_5
+from glfm.logs import configure_logging
 from glfm.paths import get_bundled_data_dir, get_data_dir
 
 log = logging.getLogger(__name__)
@@ -401,8 +402,7 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
 
 
 def main() -> int:
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(levelname)s %(message)s",
     )
 

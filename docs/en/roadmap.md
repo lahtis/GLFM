@@ -17,7 +17,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Known bugs
 
-- **`logging.level` has no effect:** no program reads it.
 - **Name of the Wiktextract dump:** the pipeline and `build_pos_stats` do not read
   `sources.wiktextract.filename`, so they do not find a file with another name.
 - **Wrong default paths:** `all_language_tests`, `convert_to_msgpack` and

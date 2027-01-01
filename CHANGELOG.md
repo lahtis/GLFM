@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`logging.level`:** the setting and `GLFM_LOG_LEVEL` now have an effect in all
+  programs.
 - **Checkpoint:** an interrupted nearest-language run that continues with another
   `--max-neighbors` starts from the beginning. It used to keep the lists of the
   old length. Checkpoints of older versions are not used.

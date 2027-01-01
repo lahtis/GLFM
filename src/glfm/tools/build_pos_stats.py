@@ -24,6 +24,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from glfm.errors import DataError, OperationalError
+from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 
 log = logging.getLogger(__name__)
@@ -146,8 +147,7 @@ def build_pos_stats(input_path: Path, output_path: Path) -> dict:
 
 
 def main() -> int:
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(levelname)s %(message)s",
     )
 

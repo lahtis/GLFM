@@ -18,6 +18,7 @@ GLFM/
 │       ├── paths.py               # Cache and data paths
 │       ├── config.py              # Configuration
 │       ├── errors.py              # Error classes
+│       ├── logs.py                # Logging of the programs
 │       ├── download.py            # Data downloading
 │       ├── build_unified.py       # Unified database builder
 │       ├── run_full_pipeline.py   # Full pipeline

@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from glfm.errors import DataError, OperationalError
+from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 
 log = logging.getLogger("compute_nearest_languages")
@@ -625,8 +626,7 @@ def run(
 def main() -> int:
     from glfm.config import load_config
 
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(asctime)s [%(levelname)s] %(message)s",
     )
 

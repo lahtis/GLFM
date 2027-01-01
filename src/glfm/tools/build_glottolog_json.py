@@ -34,6 +34,7 @@ from pathlib import Path
 
 from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
+from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.utils.safe_http import safe_urlopen
 from glfm.utils.safe_http_common import (
@@ -616,8 +617,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(asctime)s [%(levelname)s] %(message)s",
     )
 

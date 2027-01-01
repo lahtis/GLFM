@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from glfm.errors import OperationalError
+from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 
 log = logging.getLogger(__name__)
@@ -83,8 +84,7 @@ def main() -> int:
     parser.add_argument("--errors", type=Path, default=default_errors)
     args = parser.parse_args()
 
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(levelname)s %(message)s",
         stream=sys.stdout,
     )

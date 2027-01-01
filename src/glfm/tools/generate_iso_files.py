@@ -26,6 +26,7 @@ from pathlib import Path
 
 from glfm.config import load_config
 from glfm.errors import OperationalError
+from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.utils.safe_http import safe_urlopen
 from glfm.utils.safe_http_common import (
@@ -208,8 +209,7 @@ def generate_iso_modules() -> None:
 
 
 def main() -> int:
-    logging.basicConfig(
-        level=logging.INFO,
+    configure_logging(
         format="%(levelname)s %(message)s",
     )
 

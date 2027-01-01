@@ -1,7 +1,11 @@
 # tests/test_download.py
 """Tests for glfm.download."""
 
+import gzip
+import hashlib
 import io
+import json
+from email.message import Message
 
 import pytest
 
@@ -35,19 +39,96 @@ def test_download_uses_safe_urlopen(monkeypatch, tmp_path):
     assert "url" in called
 
 
-def test_download_warns_when_sha256_missing(monkeypatch, caplog):
-    """If sha256 is missing, a warning is logged."""
-    # ... (existing test)
+DATASET = gzip.compress(json.dumps({"fin": {"name": "Finnish"}}).encode())
 
 
-def test_download_verifies_sha256(monkeypatch):
-    """If sha256 is set and wrong, RuntimeError."""
-    # ... (existing test)
+class FakeResponse(io.BytesIO):
+    def __init__(self, body, length=None):
+        super().__init__(body)
+        self.headers = Message()
+        self.headers["Content-Length"] = str(
+            len(body) if length is None else length
+        )
 
 
-def test_marker_requires_file(monkeypatch, tmp_path):
-    """If marker exists but file is missing, re-download."""
-    # ... (existing test)
+@pytest.fixture
+def servers(monkeypatch, tmp_path):
+    """Let each test give the answers of the main address and its mirror."""
+    answers = []
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    monkeypatch.delenv("GLFM_CONSUMER_SHA256", raising=False)
+    monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(
+        "glfm.download.safe_urlopen", lambda _url, timeout: answers.pop(0)
+    )
+    return answers
+
+
+BROKEN = {
+    "error page": lambda: FakeResponse(b"<html>Sorry</html>"),
+    "interrupted": lambda: FakeResponse(DATASET[:20], len(DATASET)),
+    "cut file": lambda: FakeResponse(DATASET[:20]),
+    "no languages": lambda: FakeResponse(gzip.compress(b"{}")),
+    "not an object": lambda: FakeResponse(gzip.compress(b"[1]")),
+    "empty": lambda: FakeResponse(b""),
+}
+
+
+@pytest.mark.parametrize("name", BROKEN)
+def test_broken_download_does_not_replace_the_dataset(servers, tmp_path, name):
+    from glfm.download import download_data
+
+    saved = tmp_path / "languages_top20.json.gz"
+    saved.write_bytes(DATASET)
+    servers += [BROKEN[name](), BROKEN[name]()]
+    with pytest.raises(OperationalError):
+        download_data(force=True)
+    assert servers == []
+    assert saved.read_bytes() == DATASET
+    assert not (tmp_path / ".downloaded_consumer").exists()
+
+
+@pytest.mark.parametrize("name", BROKEN)
+def test_mirror_is_used_after_a_broken_download(servers, tmp_path, name):
+    from glfm.download import download_data
+
+    servers += [BROKEN[name](), FakeResponse(DATASET)]
+    download_data()
+    assert (tmp_path / "languages_top20.json.gz").read_bytes() == DATASET
+
+
+def test_download_warns_when_sha256_missing(servers, caplog):
+    from glfm.download import download_data
+
+    servers.append(FakeResponse(DATASET))
+    download_data()
+    assert "No SHA256 configured" in caplog.text
+
+
+def test_download_verifies_sha256(servers, monkeypatch, tmp_path):
+    from glfm.download import download_data
+
+    monkeypatch.setenv("GLFM_CONSUMER_SHA256", "0" * 64)
+    servers += [FakeResponse(DATASET), FakeResponse(DATASET)]
+    with pytest.raises(OperationalError, match="SHA256 mismatch"):
+        download_data()
+    assert not (tmp_path / "languages_top20.json.gz").exists()
+
+    digest = hashlib.sha256(DATASET).hexdigest()
+    monkeypatch.setenv("GLFM_CONSUMER_SHA256", digest.upper())
+    servers.append(FakeResponse(DATASET))
+    download_data()
+    assert (tmp_path / "languages_top20.json.gz").exists()
+
+
+def test_marker_requires_file(servers, tmp_path):
+    """If the marker exists but the file is missing, download again."""
+    from glfm.download import download_data
+
+    (tmp_path / ".downloaded_consumer").touch()
+    servers.append(FakeResponse(DATASET))
+    download_data()
+    assert (tmp_path / "languages_top20.json.gz").read_bytes() == DATASET
 
 
 def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
@@ -62,7 +143,7 @@ def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     monkeypatch.delenv("GLFM_CONSUMER_SHA256", raising=False)
     monkeypatch.setattr(
         "glfm.download.safe_urlopen",
-        lambda _url, timeout: io.BytesIO(b"made-up data"),
+        lambda _url, timeout: FakeResponse(DATASET),
     )
     paths._get_cache_dir_cached.cache_clear()
     paths._get_data_dir_cached.cache_clear()
@@ -73,7 +154,7 @@ def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
         paths._get_data_dir_cached.cache_clear()
 
     saved = data_dir / "languages_top20.json.gz"
-    assert saved.read_bytes() == b"made-up data"
+    assert saved.read_bytes() == DATASET
     assert not (tmp_path / "cache").exists()
 
 

@@ -21,11 +21,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ### Can lose or damage data
 
-- **Broken downloads are accepted:** `glfm.download` saves an interrupted download or
-  an error page as the dataset, because it checks only the SHA-256 sum, which is not
-  set. Compare the length with `Content-Length`, check that the file is gzipped
-  JSON, and set the sums. `glfm.tools.download_wiktextract` does not check the length
-  either.
 - **An error page can empty the database:** `glfm.tools.generate_iso_files` accepts
   any answer of at least 500 bytes. A page that is not an ISO table gives no
   languages, and the build step then replaces the database with an empty one. Stop
@@ -38,6 +33,8 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ### Others
 
+- **No SHA-256 sums:** the settings have no sums for the datasets, so a download is
+  checked only for its length and format. Add the sums of each release.
 - **A new data version is not downloaded:** `glfm download` skips the download if any
   version of the file exists. Only `--force` replaces it.
 - **The log of the pipeline is almost empty:** the output and the errors of the steps

@@ -95,7 +95,7 @@ def test_download_rewrites_legacy_scheme_url(monkeypatch, tmp_path: Path) -> Non
     monkeypatch.setattr(generate_iso_files, "safe_urlopen", fake_safe_urlopen)
     monkeypatch.setattr(
         generate_iso_files,
-        "read_limited_response",
+        "read_complete_response",
         lambda _response, _limit: b"x" * 600,
     )
     config = {

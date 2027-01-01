@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Broken downloads:** every download checks that the whole file arrived.
+  `glfm.download` also checks that the file is gzipped JSON with languages, and
+  `download_wiktextract` that the dump is gzipped. A broken file does not replace the
+  old one. After a broken file or a wrong SHA-256 sum, `glfm.download` tries the
+  mirror.
 - **Backups:** the old database is copied to `backups/` before the build step replaces
   it. The copies used to be made after that step, so they had no nearest languages.
   The gzipped file is copied too, and the compute step makes a copy only if the

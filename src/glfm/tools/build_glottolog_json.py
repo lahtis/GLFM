@@ -36,11 +36,9 @@ from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
+from glfm.responses import read_complete_response
 from glfm.utils.safe_http import safe_urlopen
-from glfm.utils.safe_http_common import (
-    SafeHTTPError,
-    read_limited_response,
-)
+from glfm.utils.safe_http_common import SafeHTTPError
 
 log = logging.getLogger(__name__)
 
@@ -352,7 +350,7 @@ def fetch_from_glottolog(config: dict) -> dict:
         )
         try:
             with safe_urlopen(req, timeout=timeout) as resp:
-                return read_limited_response(resp, max_bytes)
+                return read_complete_response(resp, max_bytes)
         except SafeHTTPError as exc:
             raise _safe_http_to_operational(exc, source="glottolog") from exc
 
@@ -506,7 +504,7 @@ def fetch_from_wikidata(config: dict) -> dict:
                     kind="invalid_content_type",
                     status_code=resp.status,
                 )
-            raw = read_limited_response(
+            raw = read_complete_response(
                 resp, MAX_SPARQL_RESPONSE_BYTES
             )
     except SafeHTTPError as exc:

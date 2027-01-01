@@ -19,18 +19,19 @@
 #
 
 import argparse
+import gzip
 import hashlib
+import json
 import logging
 import os
+import zlib
 from pathlib import Path
 
 from glfm.errors import OperationalError
 from glfm.logs import configure_logging
+from glfm.responses import read_complete_response
 from glfm.utils.safe_http import safe_urlopen
-from glfm.utils.safe_http_common import (
-    SafeHTTPError,
-    read_limited_response,
-)
+from glfm.utils.safe_http_common import SafeHTTPError
 
 log = logging.getLogger(__name__)
 
@@ -68,6 +69,29 @@ def _safe_http_to_operational(
         temporary=temporary,
         retryable=retryable,
     )
+
+
+def _check_dataset(data: bytes, expected_sha256: str, source: str) -> None:
+    """Raise OperationalError if the data is not a usable dataset."""
+    problem = ""
+    if expected_sha256:
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != expected_sha256.lower():
+            problem = (
+                f"SHA256 mismatch: got {digest}, expected {expected_sha256}"
+            )
+    if not problem:
+        try:
+            languages = json.loads(gzip.decompress(data))
+        except (OSError, EOFError, zlib.error, ValueError) as e:
+            problem = f"The file is not gzipped JSON: {e}"
+        else:
+            if not isinstance(languages, dict) or not languages:
+                problem = "The file has no languages"
+    if problem:
+        raise OperationalError(
+            problem, source=source, kind="invalid_response"
+        )
 
 
 def download_data(force: bool = False, tier: str = "consumer") -> Path:
@@ -124,6 +148,7 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
         if url != download_cfg["url"]:
             urls.append(url)
 
+    expected_sha256 = download_cfg.get("sha256", "")
     data: bytes | None = None
     last_error: OperationalError | None = None
 
@@ -133,9 +158,15 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             with safe_urlopen(
                 url, timeout=download_cfg["timeout"]
             ) as resp:
-                data = read_limited_response(resp, MAX_DOWNLOAD_BYTES)
-            log.info("Downloaded (%s): %.1f kB", tier, len(data) / 1024)
+                answer = read_complete_response(resp, MAX_DOWNLOAD_BYTES)
+            log.info("Downloaded (%s): %.1f kB", tier, len(answer) / 1024)
+            _check_dataset(answer, expected_sha256, source)
+            data = answer
             break
+        except OperationalError as e:
+            last_error = e
+            log.warning("Unusable file (%s): %s", url, e)
+            continue
         except SafeHTTPError as e:
             last_error = _safe_http_to_operational(e, source=source)
             log.warning(
@@ -165,22 +196,10 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             kind="transport",
         )
 
-    # Verify hash (skip if not configured — but warn, since this is a
-    # security-relevant check).
-    expected_sha256 = download_cfg.get("sha256", "")
     if expected_sha256:
-        h = hashlib.sha256(data).hexdigest()
-        if h != expected_sha256:
-            raise OperationalError(
-                f"SHA256 mismatch for {tier}: "
-                f"got {h}, expected {expected_sha256}",
-                source=source,
-                kind="invalid_response",
-                temporary=False,
-                retryable=False,
-            )
         log.info("SHA256 verified (%s)", tier)
     else:
+        # Security-relevant: the content was checked only for its format.
         log.warning(
             "No SHA256 configured for %s — download integrity NOT verified. "
             "Set download.%s.sha256 in config.toml for production use.",

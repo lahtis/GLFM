@@ -12,6 +12,9 @@ python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.
 > `download` is **not** part of the default pipeline.
 > - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
 
+- **Broken downloads:** an interrupted download, an error page or a file without
+  languages is not saved. The mirror is tried next, and the old file is kept if it
+  fails too.
 - **Download hashes:** SHA-256 verification is off by default. If an old
   config causes a hash mismatch, clear `sha256` under `[download.consumer]`
   or `[download.research]`. See the [changelog](../../CHANGELOG.md#notes).

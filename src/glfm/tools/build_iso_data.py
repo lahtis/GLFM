@@ -27,11 +27,9 @@ from pathlib import Path
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
+from glfm.responses import read_complete_response
 from glfm.utils.safe_http import safe_urlopen
-from glfm.utils.safe_http_common import (
-    SafeHTTPError,
-    read_limited_response,
-)
+from glfm.utils.safe_http_common import SafeHTTPError
 
 log = logging.getLogger(__name__)
 
@@ -80,7 +78,7 @@ def _fetch_bytes(
     )
     try:
         with safe_urlopen(req, timeout=timeout) as resp:
-            return read_limited_response(resp, MAX_DOWNLOAD_BYTES)
+            return read_complete_response(resp, MAX_DOWNLOAD_BYTES)
     except SafeHTTPError as exc:
         raise _safe_http_to_operational(exc, source=source) from exc
 

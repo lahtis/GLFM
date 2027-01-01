@@ -21,6 +21,7 @@ GLFM/
 │       ├── errors.py              # Error classes
 │       ├── logs.py                # Logging of the programs
 │       ├── backups.py             # Copies of the old database
+│       ├── responses.py           # Checks of downloaded files
 │       ├── download.py            # Data downloading
 │       ├── build_unified.py       # Unified database builder
 │       ├── run_full_pipeline.py   # Full pipeline

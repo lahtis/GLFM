@@ -21,6 +21,7 @@
 
 import argparse
 import hashlib
+import http.client
 import logging
 import os
 import urllib.request
@@ -28,10 +29,13 @@ from pathlib import Path
 
 from glfm.errors import OperationalError
 from glfm.logs import configure_logging
+from glfm.responses import check_length
 from glfm.utils.safe_http import safe_urlopen
 from glfm.utils.safe_http_common import SafeHTTPError
 
 log = logging.getLogger(__name__)
+
+GZIP_MAGIC = b"\x1f\x8b"
 
 
 def _safe_http_to_operational(
@@ -116,9 +120,21 @@ def download_wiktextract(
             try:
                 with open(tmp, "wb") as f:
                     while True:
-                        chunk = resp.read(chunk_size)
+                        try:
+                            chunk = resp.read(chunk_size)
+                        except (OSError, http.client.HTTPException) as e:
+                            raise SafeHTTPError(
+                                f"The download was interrupted: {e!r}",
+                                kind="transport",
+                            ) from e
                         if not chunk:
                             break
+                        if not downloaded and not chunk.startswith(GZIP_MAGIC):
+                            raise OperationalError(
+                                "The file is not gzipped",
+                                source="wiktextract",
+                                kind="invalid_response",
+                            )
                         f.write(chunk)
                         sha256.update(chunk)
                         downloaded += len(chunk)
@@ -138,6 +154,13 @@ def download_wiktextract(
                                 )
                             last_log = downloaded
 
+                    if not downloaded:
+                        raise OperationalError(
+                            "The file is empty",
+                            source="wiktextract",
+                            kind="invalid_response",
+                        )
+                    check_length(resp, downloaded)
                     f.flush()
                     os.fsync(f.fileno())
             except OSError as e:

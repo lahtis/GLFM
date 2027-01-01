@@ -1,7 +1,7 @@
 # GLFM documentation
 
-A JSON language database and validation pipeline covering 6,554 languages
-in the consumer dataset and 7,928 in the research dataset (version 1.2.0 of
+A JSON language database and validation pipeline covering 5,816 languages
+in the consumer dataset and 7,928 in the research dataset (version 3.0.2 of
 the data), with extra
 coverage of Uralic languages. The core has no dependencies; an optional
 extra enables nearest-language computation. Built for RSS feeds,

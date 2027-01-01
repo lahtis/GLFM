@@ -73,7 +73,7 @@ Katso myös [Kielitunnisteet, kirjaimistot ja varakielet](language-tags.md), [IS
 ## Liitetyt kentät
 
 Putken vaihe `merge` lisää nämä kentät jokaiseen kieleen. Kenttä puuttuu, jos sen tiedoston
-tekevää vaihetta ei ole ajettu. Julkaistussa datassa, jonka versio on 1.2.0, niitä ei ole.
+tekevää vaihetta ei ole ajettu.
 
 | Kentät | Putken tiedosto |
 | :---- | :---- |

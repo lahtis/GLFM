@@ -11,8 +11,8 @@ Valitse toinen näistä. Valmiin aineiston lataaminen ei tarvitse valinnaista li
 
 Vaihtoehto A: lataa valmis data (suositus)
 ```bash
-python3 -m glfm.download                    # kuluttaja-aineisto (1 104,3 kt versiossa 1.2.0)
-python3 -m glfm.download --tier research    # tutkimusaineisto (2 528,4 kt versiossa 1.2.0)
+python3 -m glfm.download                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.2)
+python3 -m glfm.download --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.2)
 ```
 Vaihtoehto B: rakenna data lähteistä (hidas, tarvitsee verkkoyhteyden)
 ```bash
@@ -49,9 +49,6 @@ print(fin["family"])                 # Uralic
 print(fin["glottocode"])             # finn1318
 print(fin["related_languages"][:5])  # 5 lähintä sukulaista
 ```
-
-> Julkaistussa datassa, jonka versio on 1.2.0, ei ole [liitettyjä kenttiä](data-structure.md#liitetyt-kentät),
-> kuten `related_languages` ja `region_language`. Itse rakentamassasi datassa ne ovat.
 
 ## Seuraavaksi
 

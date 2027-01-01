@@ -122,14 +122,14 @@ The value depends on `distance_type`:
 
 ## Coverage limitations
 
-URIEL (the underlying database) covers 3,709 of the 7,205 written languages in GLFM.
+URIEL (the underlying database) covers 3,764 of the 7,282 written languages in GLFM.
 Languages not in URIEL receive an empty `nearest_languages` list.
 
-In the data of version 1.2.0:
-- 7,205 written languages total
-- 3,709 have URIEL feature vectors
-- 3,496 written languages are missing from URIEL
-- 3,030 of them are living languages
+In the data of version 3.0.2:
+- 7,282 written languages total
+- 3,764 have URIEL feature vectors
+- 3,518 written languages are missing from URIEL
+- 3,050 of them are living languages
 
 This is a known limitation, and it applies to every `distance_type`, also to `fam`.
 If you need related languages for a language that is not in URIEL, use

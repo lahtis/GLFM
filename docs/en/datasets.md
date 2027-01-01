@@ -10,8 +10,8 @@ the [nearest languages](nearest-languages.md) of lang2vec.
 Downloading a prebuilt dataset does not require the optional `data` extra.
 
 ```bash
-python3 -m glfm.download                    # consumer (1,104.3 kB in version 1.2.0)
-python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.2.0)
+python3 -m glfm.download                    # consumer (1,893.5 kB in version 3.0.2)
+python3 -m glfm.download --tier research    # research (4,126.9 kB in version 3.0.2)
 ```
 
 > `download` is **not** part of the default pipeline.
@@ -93,9 +93,6 @@ for relative in fin["related_languages"]:
     print(relative["lang"], relative["distance_km"])
 print(fin["region_language"])
 ```
-
-> The published data of version 1.2.0 does not have the [merged fields](data-structure.md#merged-fields), such as
-> `related_languages` and `region_language`. Data that you build yourself has them.
 
 ## Research dataset (up to 100 neighbors)
 

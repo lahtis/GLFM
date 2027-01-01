@@ -74,8 +74,7 @@ See also [Language tags, scripts and fallbacks](language-tags.md), [ISO 639-5 fa
 ## Merged fields
 
 The `merge` step of the pipeline adds these fields to every language. A field is missing if
-the step that makes its file has not been run. The published data of version 1.2.0 does not have
-them.
+the step that makes its file has not been run.
 
 | Fields | File of the pipeline |
 | :---- | :---- |

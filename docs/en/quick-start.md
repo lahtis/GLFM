@@ -12,8 +12,8 @@ require the optional `data` extra.
 
 Option A: Download pre-built data (recommended)
 ```bash
-python3 -m glfm.download                    # consumer (1,104.3 kB in version 1.2.0)
-python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.2.0)
+python3 -m glfm.download                    # consumer (1,893.5 kB in version 3.0.2)
+python3 -m glfm.download --tier research    # research (4,126.9 kB in version 3.0.2)
 ```
 Option B: Generate data from sources (slow, requires network)
 ```bash
@@ -50,9 +50,6 @@ print(fin["family"])                 # Uralic
 print(fin["glottocode"])             # finn1318
 print(fin["related_languages"][:5])  # 5 nearest relatives
 ```
-
-> The published data of version 1.2.0 does not have the [merged fields](data-structure.md#merged-fields), such as
-> `related_languages` and `region_language`. Data that you build yourself has them.
 
 ## Next steps
 

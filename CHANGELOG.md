@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **New data:** `glfm download` fetches the datasets of release 3.0.2, which have all data of
+  the languages, such as the alphabets, own names and related languages. The documentation has
+  the figures of this data.
+
 ## [3.0.1] — 2027-01-01
 
 ### Added

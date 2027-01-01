@@ -116,14 +116,14 @@ Luettelee tietolähteet, joista etäisyys on laskettu. Arvo riippuu kentästä `
 
 ## Kattavuuden rajat
 
-URIEL, johon laskenta perustuu, kattaa 3 709 GLFM:n 7 205 kirjoitetusta kielestä. Kielillä, joita ei ole
+URIEL, johon laskenta perustuu, kattaa 3 764 GLFM:n 7 282 kirjoitetusta kielestä. Kielillä, joita ei ole
 URIELissa, on tyhjä `nearest_languages`.
 
-Datan versiossa 1.2.0:
-- kirjoitettuja kieliä on yhteensä 7 205
-- 3 709 kielellä on URIELin piirrevektori
-- 3 496 kirjoitettua kieltä puuttuu URIELista
-- niistä 3 030 on eläviä kieliä
+Datan versiossa 3.0.2:
+- kirjoitettuja kieliä on yhteensä 7 282
+- 3 764 kielellä on URIELin piirrevektori
+- 3 518 kirjoitettua kieltä puuttuu URIELista
+- niistä 3 050 on eläviä kieliä
 
 Tämä rajoitus tunnetaan, ja se koskee jokaista etäisyystyyppiä, myös tyyppiä `fam`. Jos tarvitset
 sukulaiskieliä kielelle, jota ei ole URIELissa, käytä kenttää [`related_languages`](#sukulaiskielet).

@@ -10,8 +10,8 @@ Kentistä kerrotaan sivulla [Datan rakenne](data-structure.md#liitetyt-kentät).
 Valmiin aineiston lataaminen ei tarvitse valinnaista lisäosaa `data`.
 
 ```bash
-python3 -m glfm.download                    # kuluttaja-aineisto (1 104,3 kt versiossa 1.2.0)
-python3 -m glfm.download --tier research    # tutkimusaineisto (2 528,4 kt versiossa 1.2.0)
+python3 -m glfm.download                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.2)
+python3 -m glfm.download --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.2)
 ```
 
 > `download` **ei** kuulu putken oletusvaiheisiin.
@@ -92,9 +92,6 @@ for relative in fin["related_languages"]:
     print(relative["lang"], relative["distance_km"])
 print(fin["region_language"])
 ```
-
-> Julkaistussa datassa, jonka versio on 1.2.0, ei ole [liitettyjä kenttiä](data-structure.md#liitetyt-kentät),
-> kuten `related_languages` ja `region_language`. Itse rakentamassasi datassa ne ovat.
 
 ## Tutkimusaineisto (enintään 100 lähintä kieltä)
 

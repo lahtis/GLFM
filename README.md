@@ -1,7 +1,7 @@
 # Global Language Family Mapper (GLFM)
 
-A JSON language database and validation pipeline covering 6,554 languages
-in the consumer dataset and 7,928 in the research dataset (version 1.2.0 of
+A JSON language database and validation pipeline covering 5,816 languages
+in the consumer dataset and 7,928 in the research dataset (version 3.0.2 of
 the data), with extra
 coverage of Uralic languages. The core has no dependencies; an optional
 extra enables nearest-language computation. Built for RSS feeds,
@@ -60,7 +60,7 @@ localization, and NLP workflows.
 
 ## Features
 
-- **6,554–7,928 Languages (version 1.2.0 of the data):** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
+- **5,816–7,928 Languages (version 3.0.2 of the data):** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
 - **All Data in One File:** Each dataset is one packed JSON file, which also has the alphabets, formats, own names, plural rules, punctuation and relatives of the languages (see [merged fields](docs/en/data-structure.md#merged-fields)).
 - **ISO 639-5 Family and Group Codes:** The full pipeline loads the LOC ISO 639-5 code list and maps languages through their Glottolog classification lineage.
 - **Audit Reports:** Each dataset has a validation report of its own inside the packed file. The Markdown and HTML reports include code-list membership, ISO 639-5 coverage, Glottolog source selection, metadata checks, and lineage coverage.
@@ -449,8 +449,8 @@ require the optional `data` extra.
 
 Option A: Download pre-built data (recommended)
 ```bash
-python3 -m glfm.download                    # consumer (1,104.3 kB in version 1.2.0)
-python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.2.0)
+python3 -m glfm.download                    # consumer (1,893.5 kB in version 3.0.2)
+python3 -m glfm.download --tier research    # research (4,126.9 kB in version 3.0.2)
 ```
 Option B: Generate data from sources (slow, requires network)
 ```bash
@@ -513,9 +513,6 @@ for relative in fin["related_languages"]:
     print(relative["lang"], relative["distance_km"])
 print(fin["region_language"])
 ```
-
-> The published data of version 1.2.0 does not have the [merged fields](docs/en/data-structure.md#merged-fields), such as
-> `related_languages` and `region_language`. Data that you build yourself has them.
 
 ### 6. Research dataset (up to 100 neighbors)
 
@@ -660,14 +657,14 @@ The value depends on `distance_type`:
 
 ## Coverage limitations
 
-URIEL (the underlying database) covers 3,709 of the 7,205 written languages in GLFM.
+URIEL (the underlying database) covers 3,764 of the 7,282 written languages in GLFM.
 Languages not in URIEL receive an empty `nearest_languages` list.
 
-In the data of version 1.2.0:
-- 7,205 written languages total
-- 3,709 have URIEL feature vectors
-- 3,496 written languages are missing from URIEL
-- 3,030 of them are living languages
+In the data of version 3.0.2:
+- 7,282 written languages total
+- 3,764 have URIEL feature vectors
+- 3,518 written languages are missing from URIEL
+- 3,050 of them are living languages
 
 This is a known limitation, and it applies to every `distance_type`, also to `fam`.
 If you need related languages for a language that is not in URIEL, use

@@ -20,7 +20,7 @@ from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
-from glfm.show import WRITING_FILENAME
+from glfm.show import LANGUAGE_TYPES, WRITING_FILENAME
 
 log = logging.getLogger(__name__)
 
@@ -63,6 +63,34 @@ def consumer_codes(
         and code not in unwritten
         and groups.isdisjoint((entry.get("glottolog") or {}).get("lineage") or [])
     }
+
+
+def count_left_out(
+    languages: dict, codes: set[str], unwritten: set[str], groups: set[str]
+) -> Counter[str]:
+    """Count the languages that are not in the consumer dataset, by reason.
+
+    Each language is counted once, by the first reason that applies: its type,
+    its group, and that it is unwritten or not known to be written.
+    """
+    reasons: Counter[str] = Counter()
+    for code, entry in languages.items():
+        if code in codes:
+            continue
+        ltype = entry.get("language_type", "")
+        tree = entry.get("glottolog") or {}
+        lineage = tree.get("lineage") or []
+        if ltype and ltype != "L":
+            reason = f"Type: {LANGUAGE_TYPES.get(ltype, ltype)}"
+        elif found := [i for i, group in enumerate(lineage) if group in groups]:
+            names = tree.get("lineage_names") or lineage
+            reason = f"Group: {names[found[0]]}"
+        elif code in unwritten:
+            reason = "Unwritten"
+        else:
+            reason = "Not known to be written"
+        reasons[reason] += 1
+    return reasons
 
 
 def load_unwritten(path: Path) -> set[str]:

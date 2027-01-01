@@ -24,11 +24,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from glfm.download import TIER_FILENAMES
+from glfm.error_lists import read_json_object
 from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_iso_639 import load_iso_639_5
 from glfm.logs import configure_logging
 from glfm.packages import report_path
 from glfm.paths import get_bundled_data_dir, get_data_dir
+from glfm.tools.build_consumer_dataset import (
+    WRITING_FILENAME,
+    count_left_out,
+    left_out_groups,
+    load_unwritten,
+)
 from glfm.tools.validate_language_files import NOT_CHECKED
 
 log = logging.getLogger(__name__)
@@ -67,6 +74,8 @@ DATASET_TITLES = {
     "research": "GLFM Research Dataset",
     "consumer": "GLFM Consumer Dataset",
 }
+
+LEFT_OUT_TITLE = "Removed from the Consumer Dataset"
 
 # The titles of the validators in the reports
 TITLES = {
@@ -243,6 +252,57 @@ def _read_glottolog_source(path: Path) -> dict:
     return source if isinstance(source, dict) else {"source": "invalid_metadata"}
 
 
+def describe_left_out(data_dir: Path) -> dict:
+    """Tell what the consumer dataset does not have of the research dataset.
+
+    Everything is counted from the two datasets. Without them, the result is
+    empty.
+    """
+    try:
+        research, consumer = (
+            read_json_object(data_dir / TIER_FILENAMES[tier].removesuffix(".gz"))
+            for tier in ("research", "consumer")
+        )
+        reasons = count_left_out(
+            research, set(consumer), load_unwritten(data_dir / WRITING_FILENAME),
+            left_out_groups(),
+        )
+        fields = {field for entry in research.values() for field in entry}
+        fields -= {field for entry in consumer.values() for field in entry}
+        relatives = sum(
+            len(research[code].get("related_languages", []))
+            > len(entry.get("related_languages", []))
+            for code, entry in consumer.items() if code in research
+        )
+    except (OperationalError, DataError, AttributeError, TypeError) as exc:
+        log.warning("Could not tell what was left out: %s", exc)
+        return {}
+    return {
+        "research_languages": len(research),
+        "languages": reasons.total(),
+        "reasons": dict(reasons.most_common()),
+        "fields": sorted(fields),
+        "languages_with_fewer_relatives": relatives,
+    }
+
+
+def _left_out_lines(left_out: dict) -> list[str]:
+    """Return the lines of the report about the data that was left out."""
+    lines = [
+        f"Languages left out: {left_out['languages']} of the "
+        f"{left_out['research_languages']} languages of the research dataset. "
+        f"Each is counted once:",
+        *(f"{name}: {count}" for name, count in left_out["reasons"].items()),
+        f"Fields left out: {', '.join(left_out['fields']) or 'none'}",
+    ]
+    if count := left_out["languages_with_fewer_relatives"]:
+        lines.append(
+            f"Languages whose related languages were partly left out, because "
+            f"they are not in the dataset: {count}"
+        )
+    return lines
+
+
 def generate_report() -> None:
     """Write a report for each dataset, and the errors of both to one file."""
     data_dir = get_data_dir()
@@ -264,7 +324,8 @@ def generate_report() -> None:
             key: _run_validator(key, data_dir, tier) for key in DATASET_VALIDATORS
         }
         errors[tier] = _write_dataset_report(
-            tier, results | shared, data_dir, timestamp, glottolog_source
+            tier, results | shared, data_dir, timestamp, glottolog_source,
+            describe_left_out(data_dir) if tier == "consumer" else {},
         )
     # copy_datasets copies only the files that these validators have checked.
     errors["datasets_sha256"] = sums
@@ -280,6 +341,7 @@ def _write_dataset_report(
     data_dir: Path,
     timestamp: str,
     glottolog_source: dict,
+    left_out: dict,
 ) -> dict:
     """Write the report of one dataset and return its errors and figures."""
     dataset = data_dir / TIER_FILENAMES[tier].removesuffix(".gz")
@@ -367,6 +429,10 @@ def _write_dataset_report(
     )
     audit_summary["glottolog_source"] = glottolog_source
     errors_json["audit_summary"] = audit_summary
+    left_out_lines = []
+    if left_out:
+        errors_json["left_out"] = left_out
+        left_out_lines = _left_out_lines(left_out)
 
     def status(key: str) -> str:
         if errors_json[key]:
@@ -400,6 +466,10 @@ def _write_dataset_report(
 """
     if uralic_warning:
         md += f"\n**{uralic_warning}**\n"
+
+    if left_out_lines:
+        md += f"\n## {LEFT_OUT_TITLE}\n"
+        md += "".join(f"- {line}\n" for line in left_out_lines)
 
     md += "\n---\n"
     for key, title in TITLES.items():
@@ -481,6 +551,12 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
             f"<p style='color:red; font-weight:bold;'>"
             f"{html.escape(uralic_warning)}</p>\n"
         )
+
+    if left_out_lines:
+        rows = "".join(
+            f"  <li>{html.escape(line)}</li>\n" for line in left_out_lines
+        )
+        html_content += f"<h2>{LEFT_OUT_TITLE}</h2>\n<ul>\n{rows}</ul>\n"
 
     for key, title in TITLES.items():
         out = results[key]["stdout"] or "No output"

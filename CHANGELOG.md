@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The validation report of the consumer dataset tells what was left out of it: the languages by
+  reason, and the fields. The same data is in `validation_errors.json` in `consumer.left_out`.
 - Each packed dataset has its validation report inside it, in the header of the gzip file. The
   JSON does not change. `glfm download` and the `output` step also write them next to the
   datasets.

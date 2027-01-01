@@ -37,6 +37,10 @@ both datasets. The validators of the datasets and of the language files are run 
 they compare the datasets and files with each other. Their results are in both reports, with
 the words "both" and "shared".
 
+The report of the consumer dataset also tells what it does not have of the research dataset:
+how many languages were left out and why, which fields were left out, and how many languages
+have fewer related languages. The numbers are counted from the two datasets.
+
 When a validator is a step of its own, it checks the research dataset.
 
 The reports have only the names of the files, and not their directories, because the

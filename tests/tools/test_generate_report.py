@@ -130,7 +130,8 @@ def test_reports_include_iso639_5_and_glottolog_audits(
         *(
             (f"validate_{name}.py", dataset, *([prefix + errors] if errors else []))
             for dataset, prefix in (
-                ("unified_languages.json", ""), ("languages_top20.json", "consumer_"),
+                ("unified_languages.json", ""),
+                ("languages_top20.json", "consumer_"),
             )
             for name, errors in (
                 ("bcp47", ""), ("fallbacks", "fallback_errors.json"),
@@ -176,7 +177,8 @@ def test_report_tells_that_a_file_was_not_checked(tmp_path, monkeypatch) -> None
     text = (
         tmp_path / "validation" / "languages_top20_validation_report.md"
     ).read_text("utf-8")
-    assert "- Language files (shared) validation: OK, but files not checked: 1\n" in text
+    line = "- Language files (shared) validation: OK, but files not checked: 1\n"
+    assert line in text
     assert "- Datasets (both) validation: OK\n" in text
     assert "alphabets.json does not exist" in text
 
@@ -204,3 +206,68 @@ def test_every_validator_of_the_pipeline_is_in_the_report() -> None:
 def test_reports_do_not_tell_the_directories(monkeypatch, text, expected) -> None:
     monkeypatch.setenv("HOME", "/home/made-up")
     assert report.hide_paths(text, Path("/media/made-up/my data")) == expected
+
+
+def test_consumer_report_tells_what_was_left_out(tmp_path, monkeypatch) -> None:
+    def entry(ltype="L", lineage=(), **fields):
+        names = [f"Name of {code}" for code in lineage]
+        tree = {"lineage": list(lineage), "lineage_names": names}
+        return {"language_type": ltype, "glottolog": tree, **fields}
+
+    relatives = [{"lang": "ext"}, {"lang": "two"}]
+    research = {
+        "one": entry(related_languages=relatives, nearest_languages=[]),
+        "two": entry(related_languages=[]),
+        "ext": entry("E", ["sign1238"]),
+        "con": entry("C"),
+        "new": entry("X"),
+        "sig": entry(lineage=["aaaa1111", "sign1238"]),
+        "unw": entry(),
+        "unk": entry(),
+    }
+    consumer = {
+        "one": entry(related_languages=relatives[1:]),
+        "two": entry(related_languages=[]),
+    }
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    monkeypatch.setattr(report, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(report, "load_iso_639_5", dict)
+    monkeypatch.setattr(report, "run_validation", lambda *_args: ("", "", 0))
+    for name, data in (
+        ("unified_languages", research), ("languages_top20", consumer),
+        ("writing_status", {
+            "unw": {"writing_status": "unwritten"}, "unk": {"writing_status": ""},
+        }),
+    ):
+        (tmp_path / f"{name}.json").write_text(json.dumps(data))
+    report.generate_report()
+
+    validation_dir = tmp_path / "validation"
+    both = json.loads((validation_dir / "validation_errors.json").read_text())
+    assert both["consumer"]["left_out"] == {
+        "research_languages": 8,
+        "languages": 6,
+        "reasons": {
+            "Type: extinct": 1, "Type: constructed": 1, "Type: X": 1,
+            "Group: Name of sign1238": 1, "Unwritten": 1,
+            "Not known to be written": 1,
+        },
+        "fields": ["nearest_languages"],
+        "languages_with_fewer_relatives": 1,
+    }
+    assert "left_out" not in both["research"]
+    for ending, line in (
+        (".md", "- {}\n"), (".html", "<li>{}</li>"),
+    ):
+        texts = [
+            (validation_dir / f"{name}_validation_report{ending}")
+            .read_text("utf-8") for name in ("languages_top20", "unified_languages")
+        ]
+        for fact in (
+            "Type: extinct: 1", "Unwritten: 1", "Fields left out: nearest_languages",
+            "Languages whose related languages were partly left out, because they "
+            "are not in the dataset: 1",
+        ):
+            assert line.format(fact) in texts[0]
+        assert report.LEFT_OUT_TITLE in texts[0]
+        assert report.LEFT_OUT_TITLE not in texts[1]

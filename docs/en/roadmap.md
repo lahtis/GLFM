@@ -14,6 +14,13 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
   graph is not generated. This needs a source for the parent languages, and it
   changes the values of `fallback`, which other programs read. No step produces
   `written_languages.json` either.
+- **ISO files as JSON:** `glfm.tools.generate_iso_files` writes the ISO 639 codes as `.py`
+  files, and `load_iso_639.py` and `load_pos_stats.py` run them as code, although they
+  have only data. Write and read JSON instead. The data of the languages does not change.
+  The old `.py` files are not read after that, so the `generate` step must be run once.
+  `glfm.tools.build_iso_data`, `glfm.models.iso_639_2` and `glfm.models.iso_639_3` already
+  write `iso_639_1.json`, `iso_639_2.json` or `iso_639_3.json` with another structure, so
+  the new files need other names, or the tools must write the same structure.
 - **MCP server (later):** let AI assistants that cannot run commands look up
   language data. Assistants that can run commands use `glfm show --json`.
 

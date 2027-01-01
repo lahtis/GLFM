@@ -100,6 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Roadmap:** has the plan to change the ISO files of the pipeline from `.py` to JSON.
 - **Fallback address of `glfm.tools.build_iso_data`:** it is in the setting
   `sources.iso_639_3.fallback_url` or `GLFM_ISO_639_3_FALLBACK_URL`, and no longer in the
   code. An empty value turns it off. `config_version` is now 13.

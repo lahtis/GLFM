@@ -44,9 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the name in the settings.
 - **`logging.level`:** the setting and `GLFM_LOG_LEVEL` now have an effect in all
   programs.
-- **Checkpoint:** an interrupted nearest-language run that continues with another
-  `--max-neighbors` starts from the beginning. It used to keep the lists of the
-  old length. Checkpoints of older versions are not used.
+- **Checkpoint:** an interrupted nearest-language run starts from the beginning if the
+  languages, `decimals` or `--max-neighbors` have changed. It used to keep the old
+  results. Checkpoints of older versions are not used.
 - **`glfm.download`:** the files are saved to `paths.data_dir`, where the other
   programs read them, and not always to `data/` in the cache directory. If you
   have changed `paths.data_dir` or `paths.data_subdir`, the files are downloaded

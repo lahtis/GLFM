@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import numpy as np
@@ -142,3 +143,81 @@ def test_checkpoint_with_another_number_of_neighbors_is_not_used(
     build(first)
     result = build(second)
     assert {len(neighbors) for neighbors in result.values()} == {second}
+
+
+def _build(path: Path, data: dict, **changes) -> dict:
+    options = {
+        "max_neighbors": 2,
+        "distance_type": "syntax_knn",
+        "decimals": (4, 6),
+        "checkpoint_interval": 1,
+        "matrix_chunk_size": 1,
+        "checkpoint_path": path / "checkpoint.json",
+    }
+    return compute.build_nearest_map(data, **{**options, **changes})
+
+
+def _reordered() -> dict:
+    return dict(reversed(_data().items()))
+
+
+def _without(code: str) -> dict:
+    return {key: item for key, item in _data().items() if key != code}
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (_without("ccc"), _data()),
+        (_data(), _without("ccc")),
+        (_data(), _reordered()),
+    ],
+    ids=["added", "removed", "reordered"],
+)
+def test_checkpoint_of_other_languages_is_not_used(
+    tmp_path: Path, monkeypatch, first: dict, second: dict
+) -> None:
+    monkeypatch.setattr(compute, "_require_lang2vec", lambda: FakeLang2Vec)
+    _build(tmp_path, first)
+    (tmp_path / "new").mkdir()
+    result = _build(tmp_path, second)
+    assert result == _build(tmp_path / "new", second)
+    assert list(result) == list(second)
+
+
+def test_checkpoint_with_other_decimals_is_not_used(
+    tmp_path: Path, monkeypatch
+) -> None:
+    class Thirds(FakeLang2Vec):
+        vectors = {"aaa": [1, 0, 0], "bbb": [0, 0, 0], "ccc": [1, 1, 1]}
+
+    monkeypatch.setattr(compute, "_require_lang2vec", lambda: Thirds)
+    _build(tmp_path, _data(), decimals=(4, 6))
+    result = _build(tmp_path, _data(), decimals=(2, 3))
+    assert result["aaa"][0] == {
+        "lang": "bbb", "distance": 0.33, "distance_6": 0.333
+    }
+
+
+def test_interrupted_run_continues(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(compute, "_require_lang2vec", lambda: FakeLang2Vec)
+    expected = _build(tmp_path, _data())
+    path = tmp_path / "checkpoint.json"
+    state = json.loads(path.read_text())
+    state["completed"] = ["aaa"]
+    state["results"] = {"aaa": [{"lang": "from the checkpoint"}]}
+    path.write_text(json.dumps(state))
+
+    result = _build(tmp_path, _data())
+    assert result["aaa"] == [{"lang": "from the checkpoint"}]
+    assert result["bbb"] == expected["bbb"]
+    assert result["ccc"] == expected["ccc"]
+
+
+@pytest.mark.parametrize("content", [b"{", b"[]", b"\xff"])
+def test_broken_checkpoint_is_not_used(
+    tmp_path: Path, monkeypatch, content: bytes
+) -> None:
+    monkeypatch.setattr(compute, "_require_lang2vec", lambda: FakeLang2Vec)
+    (tmp_path / "checkpoint.json").write_bytes(content)
+    assert set(_build(tmp_path, _data())) == {"aaa", "bbb", "ccc"}

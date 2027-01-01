@@ -19,13 +19,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Known bugs
 
-### Can lose or damage data
-
-- **The compute step can continue with old results:** the checkpoint does not notice
-  that the languages or `nearest.decimals` have changed.
-
-### Others
-
 - **No SHA-256 sums:** the settings have no sums for the datasets, so a download is
   checked only for its length and format. Add the sums of each release.
 - **A new data version is not downloaded:** `glfm download` skips the download if any

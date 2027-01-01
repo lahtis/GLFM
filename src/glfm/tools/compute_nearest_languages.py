@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import logging
 import math
@@ -356,47 +357,49 @@ def distance_rows(features, rows: List[int]):
 
 
 class CheckpointManager:
-    def __init__(self, path: Path):
-        self.path = path
+    """Save the progress, and load it if the run is the same.
 
-    def load(self, distance_type: str, max_neighbors: int):
+    `run` has everything that affects the results. A checkpoint of another
+    run is not used.
+    """
+
+    def __init__(self, path: Path, run: dict | None = None):
+        self.path = path
+        self.run = {
+            "version": 1,
+            "glfm_version": _glfm_version(),
+            **(run or {}),
+        }
+
+    def load(self) -> dict | None:
         if not self.path.exists():
             return None
         try:
             with self.path.open("r", encoding="utf-8") as f:
                 data = json.load(f)
-        except (json.JSONDecodeError, OSError):
+        except (ValueError, OSError) as e:
+            log.warning("Could not read the checkpoint: %s", e)
             return None
         if not isinstance(data, dict):
             return None
-        if data.get("version") != 1:
-            return None
-        if data.get("distance_type") != distance_type:
-            return None
-        # The stored lists are already cut to this length.
-        if data.get("max_neighbors") != max_neighbors:
-            return None
-        if data.get("glfm_version") != _glfm_version():
+        changed = [
+            key for key, value in self.run.items() if data.get(key) != value
+        ]
+        if changed:
+            log.info(
+                "The checkpoint is from another run (changed: %s).",
+                ", ".join(changed),
+            )
             return None
         return data
 
-    def save(
-        self,
-        distance_type: str,
-        max_neighbors: int,
-        completed: List[str],
-        results: Dict[str, list],
-    ) -> None:
-        data = {
-            "version": 1,
-            "distance_type": distance_type,
-            "max_neighbors": max_neighbors,
+    def save(self, completed: List[str], results: Dict[str, list]) -> None:
+        _atomic_write_json(self.path, {
+            **self.run,
             "distance_source": DISTANCE_SOURCE,
-            "glfm_version": _glfm_version(),
             "completed": completed,
             "results": results,
-        }
-        _atomic_write_json(self.path, data)
+        })
 
     def remove(self) -> None:
         try:
@@ -433,8 +436,16 @@ def build_nearest_map(
         distance_type, len(lang_ids), max_neighbors,
     )
 
-    checkpoint = CheckpointManager(checkpoint_path)
-    state = checkpoint.load(distance_type, max_neighbors)
+    checkpoint = CheckpointManager(checkpoint_path, {
+        "distance_type": distance_type,
+        "max_neighbors": max_neighbors,
+        "decimals": list(decimals),
+        # The order matters too: it decides between equal distances.
+        "languages_sha256": hashlib.sha256(
+            json.dumps(list(langs.items())).encode("utf-8")
+        ).hexdigest(),
+    })
+    state = checkpoint.load()
 
     completed_list: List[str] = []
     results: Dict[str, list] = {}
@@ -453,7 +464,7 @@ def build_nearest_map(
             len(completed_set),
         )
     else:
-        log.info("No checkpoint found. Starting fresh.")
+        log.info("No usable checkpoint. Starting fresh.")
 
     processed = len(completed_set)
 
@@ -535,13 +546,9 @@ def build_nearest_map(
                     processed, len(lang_ids), lang_id,
                     (processed / len(lang_ids)) * 100,
                 )
-                checkpoint.save(
-                    distance_type, max_neighbors, completed_list, results
-                )
+                checkpoint.save(completed_list, results)
 
-    checkpoint.save(
-        distance_type, max_neighbors, completed_list, results
-    )
+    checkpoint.save(completed_list, results)
     log.info(
         "Completed processing nearest languages for %d languages.",
         processed,

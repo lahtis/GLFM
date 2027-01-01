@@ -17,8 +17,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Known bugs
 
-- **Name of the Wiktextract dump:** the pipeline and `build_pos_stats` do not read
-  `sources.wiktextract.filename`, so they do not find a file with another name.
 - **Wrong default paths:** `all_language_tests`, `convert_to_msgpack` and
   `compress_stdlib` look for the datasets in `unified/` in the data directory.
 - **Wrong hints:** the warning about an old `config_version` mentions

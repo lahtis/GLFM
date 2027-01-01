@@ -9,7 +9,7 @@
 # Licensed under the MIT License.
 #
 # Computes POS statistics from raw Wiktextract data.
-# Requires: data/raw-wiktextract-data.jsonl.gz (5-10 GB)
+# Requires: the Wiktextract dump in the data directory
 # Produces: data/pos_stats.json
 #
 # This module does NOT use the network — it reads a local .jsonl.gz file.
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
-from glfm.paths import get_data_dir
+from glfm.paths import get_data_dir, get_wiktextract_path
 
 log = logging.getLogger(__name__)
 
@@ -152,7 +152,7 @@ def main() -> int:
     )
 
     data_root = get_data_dir()
-    default_input = data_root / "raw-wiktextract-data.jsonl.gz"
+    default_input = get_wiktextract_path()
     default_output = data_root / "pos_stats.json"
 
     parser = argparse.ArgumentParser(

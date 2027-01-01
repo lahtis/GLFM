@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from glfm.errors import ConfigError, DataError, GlfmError, OperationalError
-from glfm.paths import get_data_dir
+from glfm.paths import get_data_dir, get_wiktextract_path
 
 log = logging.getLogger(__name__)
 
@@ -64,9 +64,8 @@ POS_STEP = (
 )
 
 # Module used to download the Wiktextract dump (only if --with-pos and
-# the file is missing).
+# the file is missing). The name of the file is in the settings.
 WIKTEXTTRACT_DOWNLOAD_MODULE = "glfm.tools.download_wiktextract"
-WIKTEXTTRACT_FILENAME = "raw-wiktextract-data.jsonl.gz"
 
 MODULE_ARGS = {
     "glfm.tools.build_consumer_dataset": ["-k", "20"],
@@ -226,13 +225,13 @@ def build_epilog() -> str:
     return "\n".join(lines)
 
 
-def ensure_wiktextract_data(data_root: Path) -> bool:
+def ensure_wiktextract_data() -> bool:
     """Download the Wiktextract dump if it is missing.
 
     Returns True if the data is available (already present or
     successfully downloaded), False otherwise.
     """
-    path = data_root / WIKTEXTTRACT_FILENAME
+    path = get_wiktextract_path()
     if path.exists():
         log.info(
             "Wiktextract data already present: %s (%.1f GB)",
@@ -365,7 +364,7 @@ def main() -> int:
     # If --with-pos is given and pos_stats is in the step list,
     # ensure the Wiktextract dump is present. Download it if missing.
     if args.with_pos and any(s[0] == "pos_stats" for s in steps):
-        if not ensure_wiktextract_data(output_root):
+        if not ensure_wiktextract_data():
             # Drop pos_stats from the step list, keep going.
             steps = [s for s in steps if s[0] != "pos_stats"]
             print("[INFO] pos_stats removed from this run.")

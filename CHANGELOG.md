@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`sources.wiktextract.filename`:** the pipeline and `build_pos_stats` also use
+  the name in the settings.
 - **`logging.level`:** the setting and `GLFM_LOG_LEVEL` now have an effect in all
   programs.
 - **Checkpoint:** an interrupted nearest-language run that continues with another

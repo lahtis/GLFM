@@ -170,22 +170,18 @@ def download_wiktextract(
 
 def main() -> int:
     from glfm.config import load_config
-    from glfm.paths import get_data_dir
+    from glfm.paths import get_wiktextract_path
 
     config = load_config()
     src_cfg = config["sources"].get("wiktextract", {})
 
     default_url = src_cfg.get("url", "")
-    default_filename = src_cfg.get(
-        "filename", "raw-wiktextract-data.jsonl.gz"
-    )
     default_timeout = src_cfg.get("timeout", 3600)
 
     # config.py guarantees http.user_agent is present.
     user_agent = config["http"]["user_agent"]
 
-    data_root = get_data_dir()
-    default_output = data_root / default_filename
+    default_output = get_wiktextract_path()
 
     parser = argparse.ArgumentParser(
         description="Download the Wiktextract dump (~5-10 GB).",

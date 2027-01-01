@@ -54,6 +54,13 @@ def get_data_dir() -> Path:
     return _get_data_dir_cached()
 
 
+def get_wiktextract_path() -> Path:
+    """The Wiktextract dump, named by sources.wiktextract.filename."""
+    from glfm.config import load_config
+
+    return get_data_dir() / load_config()["sources"]["wiktextract"]["filename"]
+
+
 def get_bundled_data_dir() -> Path:
     """Bundled data (override_scripts, uralic_languages)."""
     return Path(__file__).resolve().parent / "data"

@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 12
+config_version = 13
 
 [sources.iso_639_3]
 
@@ -72,8 +72,6 @@ setting each:
 | Variable | Setting |
 | :---- | :---- |
 | `GLFM_ISO_639_3_URL` | `sources.iso_639_3.url` |
-| `GLFM_ISO_639_2_URL` | `sources.iso_639_2.url` |
-| `GLFM_ISO_639_1_URL` | `sources.iso_639_1.url` |
 | `GLFM_ISO_639_3_NAMES_URL` | `sources.iso_639_3_names.url` |
 | `GLFM_ISO_639_3_MACRO_URL` | `sources.iso_639_3_macrolanguages.url` |
 | `GLFM_ISO_639_5_URL` | `sources.iso_639_5.url` |
@@ -124,9 +122,7 @@ setting each:
   `region_formats.json`, `language_names.json` and `scripts.json`. When you change its
   `url`, change `sha256` too. An empty `sha256` is not checked. `max_size_mb` limits
   the size of the download and of the files that are read from it.
-- `sources.iso_639_1` and `sources.iso_639_2` are used only by
-  `glfm.tools.build_iso_data`. The pipeline takes these codes from
-  `sources.iso_639_3`.
+- The ISO 639-1 and 639-2 codes are also taken from `sources.iso_639_3`.
 
 ## Directories
 

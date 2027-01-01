@@ -95,11 +95,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - The download sizes are those of version 1.2.0.
   - The bugs that were found are in `docs/en/roadmap.md`.
 
+### Removed
+
+- **`glfm.tools.build_iso_data`:** the pipeline did not use its files. The settings
+  `sources.iso_639_1` and `sources.iso_639_2`, and the variables `GLFM_ISO_639_1_URL` and
+  `GLFM_ISO_639_2_URL`, were only for it and are removed too. `config_version` is now 13.
+
 ### Changed
 
 - **Old backups are removed:** the newest 10 backups of the database are kept. The setting
   `backups.keep` or `GLFM_BACKUPS_KEEP` changes the number, and `0` keeps all. All of them
-  used to remain. `config_version` is now 12.
+  used to remain.
 - **Breaking: `written_scripts` has all scripts of the language.** The default script
   is the first, and the others are from CLDR. Before, the list had only the default
   script. Use `default_script`, or the first item, to get one script. `glfm show`

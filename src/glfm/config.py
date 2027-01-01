@@ -40,7 +40,8 @@ log = logging.getLogger(__name__)
 #   10 — added sources.cldr_package
 #   11 — added sources.cldr.language_data_url
 #   12 — added backups.keep
-CONFIG_VERSION = 12
+#   13 — removed sources.iso_639_2 and sources.iso_639_1
+CONFIG_VERSION = 13
 
 # Default configuration — overridden by config.toml and env vars
 DEFAULT_CONFIG = {
@@ -50,18 +51,6 @@ DEFAULT_CONFIG = {
             "url": (
                 "https://iso639-3.sil.org/sites/iso639-3/files/"
                 "downloads/iso-639-3.tab"
-            ),
-        },
-        "iso_639_2": {
-            "url": (
-                "https://www.loc.gov/standards/iso639-2/"
-                "ISO-639-2_utf-8.txt"
-            ),
-        },
-        "iso_639_1": {
-            "url": (
-                "https://datahub.io/core/language-codes/r/"
-                "language-codes.csv"
             ),
         },
         "iso_639_3_names": {
@@ -201,8 +190,6 @@ DEFAULT_CONFIG = {
 # Environment variables -> config keys
 ENV_MAP = {
     "GLFM_ISO_639_3_URL": ("sources", "iso_639_3", "url"),
-    "GLFM_ISO_639_2_URL": ("sources", "iso_639_2", "url"),
-    "GLFM_ISO_639_1_URL": ("sources", "iso_639_1", "url"),
     "GLFM_ISO_639_3_NAMES_URL": ("sources", "iso_639_3_names", "url"),
     "GLFM_ISO_639_3_MACRO_URL": (
         "sources", "iso_639_3_macrolanguages", "url"

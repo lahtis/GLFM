@@ -109,7 +109,10 @@ def compress_variants(input_json: Path, output_dir: Path) -> dict:
 
 def main() -> int:
     data_dir = get_data_dir()
-    default_input = data_dir / "unified" / "languages_top20.json"
+    default_input = data_dir / "languages_top20.json"
+    # Not the directory of the input, because the .json.gz of the dataset
+    # is there.
+    default_output = data_dir / "compression"
 
     parser = argparse.ArgumentParser(
         description="Compare gzip+JSON and gzip+Pickle packaging.",
@@ -119,8 +122,8 @@ def main() -> int:
         help=f"Input file (default: {default_input})",
     )
     parser.add_argument(
-        "--output-dir", type=Path, default=default_input.parent,
-        help="Output directory (default: input's parent)",
+        "--output-dir", type=Path, default=default_output,
+        help=f"Output directory (default: {default_output})",
     )
     args = parser.parse_args()
 

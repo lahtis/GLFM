@@ -17,8 +17,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Known bugs
 
-- **Wrong default paths:** `all_language_tests`, `convert_to_msgpack` and
-  `compress_stdlib` look for the datasets in `unified/` in the data directory.
 - **Wrong hints:** the warning about an old `config_version` mentions
   `config.toml.example`, which does not exist. `research.py` tells to run
   `glfm download`, but the command is `glfm-download`.

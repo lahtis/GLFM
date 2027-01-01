@@ -114,8 +114,8 @@ def convert_json_to_msgpack(
 
 def main() -> int:
     data_root = get_data_dir()
-    default_input = data_root / "unified" / "languages_top20.json"
-    default_output = data_root / "unified" / "languages_top20.msgpack"
+    default_input = data_root / "languages_top20.json"
+    default_output = data_root / "languages_top20.msgpack"
 
     parser = argparse.ArgumentParser(
         description="Convert JSON to MessagePack.",

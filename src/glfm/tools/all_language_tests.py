@@ -13,7 +13,7 @@
 #
 # Output:
 #   - all_languages_list.json (compact list of all languages)
-#   - validation_errors.json (list of errors)
+#   - all_languages_errors.json (list of errors)
 #
 
 import argparse
@@ -148,9 +148,10 @@ def main() -> int:
     )
 
     data_dir = get_data_dir()
-    default_input = data_dir / "unified" / "unified_languages.json"
-    default_errors = data_dir / "unified" / "validation_errors.json"
-    default_list = data_dir / "unified" / "all_languages_list.json"
+    default_input = data_dir / "unified_languages.json"
+    # validation_errors.json belongs to generate_report.
+    default_errors = data_dir / "validation" / "all_languages_errors.json"
+    default_list = data_dir / "validation" / "all_languages_list.json"
 
     parser = argparse.ArgumentParser(
         description="Validate unified_languages.json",

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Default paths:** `all_language_tests`, `convert_to_msgpack` and
+  `compress_stdlib` read the datasets from the data directory, and not from
+  `unified/` in it, which does not exist. `compress_stdlib` writes to
+  `compression/`, so that it does not replace the dataset.
 - **`sources.wiktextract.filename`:** the pipeline and `build_pos_stats` also use
   the name in the settings.
 - **`logging.level`:** the setting and `GLFM_LOG_LEVEL` now have an effect in all

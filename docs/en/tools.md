@@ -26,9 +26,10 @@ python3 research.py fin --json                          # on one line
 | `glfm.logic.build_extinct_json` | Write a list of extinct, ancient and historical languages |
 | `glfm.loaders.load_cldr_likely_subtags` | Download the CLDR data; `--force` replaces the old file |
 
-Give the input file to `all_language_tests`, `convert_to_msgpack` and
-`compress_stdlib`, because their default paths are wrong (see the
-[roadmap](roadmap.md)). For example:
+They read the datasets from the [data directory](configuration.md#directories) and
+write there too: `all_language_tests` to `validation/`, `compress_stdlib` to
+`compression/` and `convert_to_msgpack` next to the dataset. Other files can be
+given as options:
 ```bash
 python3 -m glfm.tools.convert_to_msgpack \
   --input ~/.cache/glfm/data/languages_top20.json \

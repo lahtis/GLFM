@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.4] — 2027-01-01
+
 ### Added
 
 - **Documentation:** the page of the datasets tells where the files are and how to open the

@@ -2,7 +2,7 @@
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
-# Version 3.0.3
+# Version 3.0.4
 #
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.

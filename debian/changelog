@@ -1,3 +1,10 @@
+glfm (3.0.4) noble; urgency=medium
+
+  * Accept the version of a PPA package in the tests, so that the package
+    can be built on Launchpad.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Fri, 01 Jan 2027 18:48:18 +0200
+
 glfm (3.0.3) noble; urgency=medium
 
   * glfm download saves the data to the current directory. The new option

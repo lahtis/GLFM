@@ -7,10 +7,8 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Download ISO 639 sources and generate Python modules into data/.
-# Produces: iso_639_1.py, iso_639_2.py, iso_639_3.py,
-#           iso_639_3_names.py, iso_639_3_macrolanguages.py,
-#           iso_639_5.py
+# Download ISO 639 sources and write their codes as JSON files into data/.
+# The names of the files are in glfm/iso_files.py.
 #
 # URLs and settings are read from config (glfm.config / config.toml /
 # environment variables). No hardcoded URLs.
@@ -18,6 +16,7 @@
 # All outbound HTTP goes through glfm.utils.safe_http (vendored from SHL).
 #
 
+import json
 import logging
 import os
 import tempfile
@@ -26,6 +25,7 @@ from pathlib import Path
 
 from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
+from glfm.iso_files import ISO_FILENAMES
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.responses import read_complete_response
@@ -182,7 +182,7 @@ def _check_not_empty(data: dict) -> None:
         )
 
 
-def generate_iso_modules() -> None:
+def generate_iso_files() -> None:
     config = load_config()
     data_dir = get_data_dir()
 
@@ -232,24 +232,16 @@ def generate_iso_modules() -> None:
                 kind="transport",
             ) from e
 
-    log.info("=== Writing Python modules to data/ ===")
+    log.info("=== Writing the ISO files ===")
+    for name, filename in ISO_FILENAMES.items():
+        records = data[name.replace("iso_639_", "iso639_", 1)]
+        _atomic_write_text(
+            data_dir / filename,
+            json.dumps(records, ensure_ascii=False, indent=2) + "\n",
+        )
+        log.info("Written: %s", filename)
 
-    modules = {
-        "iso_639_1.py": f"iso_639_1 = {data['iso639_1']}\n",
-        "iso_639_2.py": f"iso_639_2 = {data['iso639_2']}\n",
-        "iso_639_3.py": f"iso_639_3 = {data['iso639_3']}\n",
-        "iso_639_3_names.py": f"iso_639_3_names = {data['iso639_3_names']}\n",
-        "iso_639_3_macrolanguages.py": (
-            f"iso_639_3_macrolanguages = {data['iso639_3_macrolanguages']}\n"
-        ),
-        "iso_639_5.py": f"iso_639_5 = {data['iso639_5']}\n",
-    }
-
-    for name, content in modules.items():
-        _atomic_write_text(data_dir / name, content)
-        log.info("Written: %s", name)
-
-    log.info("All ISO modules generated successfully.")
+    log.info("All ISO files generated successfully.")
 
 
 def main() -> int:
@@ -258,7 +250,7 @@ def main() -> int:
     )
 
     try:
-        generate_iso_modules()
+        generate_iso_files()
     except OperationalError as exc:
         log.error("Source error: %s", exc)
         if exc.retryable:

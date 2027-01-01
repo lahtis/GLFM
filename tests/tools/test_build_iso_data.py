@@ -7,6 +7,7 @@ from email.message import Message
 
 import pytest
 
+from glfm.iso_files import ISO_FILENAMES
 from glfm.models import iso_639_2, iso_639_3
 from glfm.tools import build_iso_data
 from glfm.utils.safe_http_common import SafeHTTPError
@@ -76,5 +77,4 @@ def test_iso_tools_do_not_replace_files_of_each_other(monkeypatch, tmp_path):
         assert tool.main() == 0
         written += [path.name for path in tmp_path.glob("*.json")]
     assert len(written) == len(set(written)) == 3 + 1 + 3
-    # These are easy to mix up with the .py files of the pipeline.
-    assert not {f"iso_639_{part}.json" for part in (1, 2, 3)} & set(written)
+    assert not set(ISO_FILENAMES.values()) & set(written)

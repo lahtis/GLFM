@@ -9,40 +9,14 @@
 #
 
 import csv
-import importlib.util
 import logging
 from typing import Any
 
 from glfm.errors import DataError, OperationalError
+from glfm.iso_files import ISO_FILENAMES, read_iso_file
 from glfm.paths import get_data_dir
 
 log = logging.getLogger(__name__)
-
-
-def _load_data_module(name: str):
-    """Load a .py module from the data directory (e.g. iso_639_1.py).
-
-    Returns None if the file is missing.
-    """
-    path = get_data_dir() / f"{name}.py"
-    if not path.exists():
-        log.debug("Data module missing: %s", path)
-        return None
-
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        log.warning("Could not load module: %s", path)
-        return None
-
-    module = importlib.util.module_from_spec(spec)
-    try:
-        spec.loader.exec_module(module)
-    except (SyntaxError, ImportError) as e:
-        raise DataError(
-            f"Could not execute {path}: {e}",
-            source=name,
-        ) from e
-    return module
 
 
 def _safe(obj, key, default=""):
@@ -104,48 +78,30 @@ def load_iso_639() -> dict[str, Any]:
     Data is loaded from get_data_dir() (repo root / data or
     ~/.cache/glfm/data).
     """
-    mod1 = _load_data_module("iso_639_1")
-    mod2 = _load_data_module("iso_639_2")
-    mod3 = _load_data_module("iso_639_3")
-    mod_names = _load_data_module("iso_639_3_names")
-    mod_macro = _load_data_module("iso_639_3_macrolanguages")
-
-    if mod3 is None:
-        data_dir = get_data_dir()
+    data_dir = get_data_dir()
+    iso_639_3 = read_iso_file(data_dir, "iso_639_3")
+    path = data_dir / ISO_FILENAMES["iso_639_3"]
+    if iso_639_3 is None:
         raise OperationalError(
-            f"iso_639_3.py missing: {data_dir / 'iso_639_3.py'}. "
+            f"The ISO 639-3 file is missing: {path}. "
             f"Run first: python3 -m glfm.tools.generate_iso_files",
             source="iso_639_3",
             kind="transport",
         )
-
-    iso_639_1 = getattr(mod1, "iso_639_1", {}) if mod1 else {}
-    iso_639_2 = getattr(mod2, "iso_639_2", {}) if mod2 else {}
-    iso_639_3 = getattr(mod3, "iso_639_3", {})
-    iso_639_3_names = (
-        getattr(mod_names, "iso_639_3_names", {}) if mod_names else {}
-    )
-    iso_639_3_macrolanguages = (
-        getattr(mod_macro, "iso_639_3_macrolanguages", {})
-        if mod_macro else {}
-    )
-
-    if not isinstance(iso_639_3, dict):
-        raise DataError(
-            f"iso_639_3 should be a dict, got "
-            f"{type(iso_639_3).__name__}",
-            source="iso_639_3",
-        )
-
     if not iso_639_3:
         # Without this, the build step would replace the database with an
         # empty one.
         raise DataError(
-            f"iso_639_3.py has no languages: "
-            f"{get_data_dir() / 'iso_639_3.py'}. "
+            f"The ISO 639-3 file has no languages: {path}. "
             f"Run first: python3 -m glfm.tools.generate_iso_files",
             source="iso_639_3",
         )
+    iso_639_1 = read_iso_file(data_dir, "iso_639_1") or {}
+    iso_639_2 = read_iso_file(data_dir, "iso_639_2") or {}
+    iso_639_3_names = read_iso_file(data_dir, "iso_639_3_names") or {}
+    iso_639_3_macrolanguages = (
+        read_iso_file(data_dir, "iso_639_3_macrolanguages") or {}
+    )
 
     sil_types = load_sil_types()
     unified: dict[str, Any] = {}
@@ -207,11 +163,9 @@ def load_iso_639() -> dict[str, Any]:
 
 def load_iso_639_5() -> dict[str, Any]:
     """Load ISO 639-5 family and group records keyed by code."""
-    mod5 = _load_data_module("iso_639_5")
-    if mod5 is None:
+    iso_639_5 = read_iso_file(get_data_dir(), "iso_639_5")
+    if iso_639_5 is None:
         return {}
-
-    iso_639_5 = getattr(mod5, "iso_639_5", {})
 
     families: dict[str, Any] = {}
     for family_code, info5 in iso_639_5.items():

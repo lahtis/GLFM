@@ -10,9 +10,8 @@
 """
 GLFM data models.
 
-Contains the Language dataclass. The generated ISO modules
-(iso_639_1, iso_639_2, iso_639_3, ...) live in the data directory,
-not in this package.
+Contains the Language dataclass. The ISO files that the
+generate step writes are in the data directory, not in this package.
 """
 
 from glfm.models.language import Language

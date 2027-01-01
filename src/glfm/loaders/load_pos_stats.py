@@ -10,36 +10,23 @@
 
 import json
 import logging
-from typing import Any
 
+from glfm.errors import DataError
+from glfm.iso_files import read_iso_file
 from glfm.paths import get_data_dir
 
 log = logging.getLogger(__name__)
 
 
 def _load_iso1_to_iso3() -> dict[str, str]:
-    """Load ISO 639-1 -> ISO 639-3 mapping from data/iso_639_1.py.
-
-    The file contains a single flat dict:
-        iso_639_1 = {"fi": "fin", "en": "eng", ...}
-    """
-    iso1_path = get_data_dir() / "iso_639_1.py"
-    if not iso1_path.exists():
-        log.info("iso_639_1.py not found (%s)", iso1_path)
-        return {}
-
+    """Load the ISO 639-1 -> ISO 639-3 mapping, such as {"fi": "fin"}."""
     try:
-        code = iso1_path.read_text(encoding="utf-8")
-        namespace: dict[str, Any] = {}
-        # generate_iso_files has written the file.
-        exec(compile(code, str(iso1_path), "exec"), namespace)  # noqa: S102
-    except (OSError, SyntaxError) as e:
-        log.warning("Could not load iso_639_1.py: %s", e)
+        iso1_data = read_iso_file(get_data_dir(), "iso_639_1")
+    except DataError as e:
+        log.warning("%s", e)
         return {}
-
-    iso1_data = namespace.get("iso_639_1", {})
-    if not isinstance(iso1_data, dict):
-        log.warning("iso_639_1 is not a dict — skipping remap")
+    if iso1_data is None:
+        log.info("The ISO 639-1 file is missing - skipping remap")
         return {}
 
     mapping: dict[str, str] = {}

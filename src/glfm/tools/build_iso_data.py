@@ -8,7 +8,8 @@
 # Licensed under the MIT License.
 #
 # NOTE: This script produces .json files (data/iso_639_*_downloaded.json).
-# load_iso_639.py reads .py modules (data/iso_639_*.py).
+# load_iso_639.py reads the files of generate_iso_files.py
+# (data/iso_639_*_generated.json).
 # These are NOT the same thing. If you don't need the .json files,
 # do not run this script.
 #

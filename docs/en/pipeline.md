@@ -6,7 +6,7 @@ generate ISO → build glottolog → build unified → build formats → compute
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
-| generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
+| generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources and write their codes to `iso_639_*_generated.json` |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |

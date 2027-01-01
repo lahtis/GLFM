@@ -21,6 +21,7 @@ GLFM/
 │       ├── errors.py              # Error classes
 │       ├── logs.py                # Logging of the programs
 │       ├── backups.py             # Copies of the old database
+│       ├── iso_files.py           # ISO 639 files of the pipeline
 │       ├── download_records.py    # Where the files were downloaded from
 │       ├── error_lists.py         # Lists of errors that the validators write
 │       ├── responses.py           # Checks of downloaded files
@@ -48,7 +49,8 @@ directory, not in the repo:
 ~/.cache/glfm/data/
 ├── unified_languages.json(.gz)    # Research dataset
 ├── languages_top20.json(.gz)      # Consumer dataset
-├── iso_639_*.py, .tab, .tsv       # ISO 639 sources
+├── iso_639_*.tab, .tsv            # ISO 639 sources
+├── iso_639_*_generated.json       # ISO 639 codes that the build step reads
 ├── glottolog.json                 # Glottolog metadata
 ├── glottolog_source.json          # Where the Glottolog metadata came from
 ├── language_formats.json          # Text directions and date formats

@@ -10,7 +10,7 @@
 # Build ISO 639-1/2/3 JSON files from SIL's iso-639-3.tab.
 #
 # NOTE: These .json files are NOT used by load_iso_639.py, which reads
-# .py modules (data/iso_639_*.py). This is a separate tool.
+# the files of generate_iso_files.py. This is a separate tool.
 #
 
 import argparse

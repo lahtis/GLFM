@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Documentation:** the README has a summary of the validation reports of both datasets, and
+  the page of the validation has a whole report as an example.
+
 ### Changed
 
 - **Documentation:** the README is shorter, and the details are only in `docs/en/`. The

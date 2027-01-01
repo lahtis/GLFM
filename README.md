@@ -116,6 +116,30 @@ See [Features](docs/en/features.md) for the whole list.
 
 ---
 
+## Validation report
+
+The pipeline checks both datasets and puts a report inside each of them. This is the summary of
+the reports that were generated on 2027-01-01 at 17:31 UTC:
+
+| Check | Consumer | Research |
+| :---- | :---- | :---- |
+| Languages | 5,816 | 7,928 |
+| BCP-47 tags | OK | OK |
+| Fallbacks | OK | OK |
+| ISO codes | OK | OK |
+| ISO 639-5 registry | OK | OK |
+| POS statistics | OK | OK |
+| Glottolog | OK | OK |
+| Datasets and language files | OK | OK |
+| ISO 639-5 code assigned | 4,129 (71.0%) | 5,311 (67.0%) |
+| Glottocode | 5,688 | 7,597 |
+| Lineage | 5,651 | 7,550 |
+
+See [Validation and reports](docs/en/validation.md#example-of-a-report) for a whole report and
+what is checked.
+
+---
+
 ## Documentation
 
 | Document | Contents |

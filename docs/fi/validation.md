@@ -67,6 +67,74 @@ if ".md" in reports:
     print(reports[".md"].decode("utf-8"))
 ```
 
+## Esimerkki raportista
+
+Tutkimusaineiston raportti, tehty 1.1.2027:
+```text
+# GLFM Research Dataset – Validation Report
+**Generated:** 2027-01-01 17:31:22 UTC
+
+**Dataset:** unified_languages.json
+
+## Summary
+- Total languages: **7928**
+- BCP‑47 validation: OK
+- Fallback validation: OK
+- ISO validation: OK
+- ISO 639-5 registry check: OK
+- POS statistics validation: OK
+- Glottolog validation: OK
+- Datasets (both) validation: OK
+- Language files (shared) validation: OK
+- Glottolog source: **glottolog_official**
+- Glottolog source records: **7703**; source lineages: **7654**
+- ISO 639-5 assignment: **5311/7928** (67.0%)
+- ISO 639-5 registry codes: **115**
+- Glottocode records: **7597/7928**; lineages: **7550/7928**
+
+---
+
+## BCP‑47 Validation Output
+INFO Reading: unified_languages.json
+BCP-47 validation OK
+
+## Fallback Validation Output
+INFO Reading: unified_languages.json
+All fallback chains are valid.
+
+## ISO Validation Output
+INFO Reading: unified_languages.json
+INFO Loaded 115 ISO 639-5 family/group codes
+All ISO codes are valid.
+
+## POS statistics Validation Output
+INFO Reading: unified_languages.json
+POS stats validation OK
+
+## Glottolog Validation Output
+INFO Reading: unified_languages.json
+Glottolog validation OK
+
+## Datasets (both) Validation Output
+INFO Reading: unified_languages.json
+INFO Reading: languages_top20.json
+Datasets validation OK
+
+## Language files (shared) Validation Output
+INFO Reading: writing_status.json
+INFO Reading: language_formats.json
+INFO Reading: region_formats.json
+INFO Reading: language_names.json
+INFO Reading: plural_rules.json
+INFO Reading: punctuation.json
+INFO Reading: alphabets.json
+INFO Reading: related_languages.json
+INFO Reading: scripts.json
+Language files validation OK
+
+---
+```
+
 ## Mitä tarkistetaan
 
 - **BCP-47:** tunnisteen muoto, ja ettei siinä ole osaa `UNKNOWN` tai `001`.

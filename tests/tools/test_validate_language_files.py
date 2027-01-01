@@ -36,6 +36,10 @@ FILES = {
         {"lang": "ccc", "group": "g", "shared_groups": 2, "distance_km": None},
     ], "region_language": "ccc"},
 }
+SCRIPT = {
+    "direction": "ltr", "has_case": True, "needs_ime": False,
+    "breaks_between_letters": None,
+}
 # A language that nothing is known of
 EMPTY = {
     "writing_status.json": {
@@ -158,13 +162,43 @@ def test_missing_files_are_told_but_not_errors(run, capsys):
 
 
 def test_files_must_be_merged_into_the_dataset(run, tmp_path):
-    (tmp_path / "scripts.json").write_text("{}")
+    (tmp_path / "scripts.json").write_text(json.dumps({"Latn": SCRIPT}))
     errors = run(merge=False)
     # Also the languages that nothing is known of must have the fields.
     assert "data of alphabets.json (3 languages)" in "\n".join(errors)
     assert len(errors) == len(FILES) + 1
     (tmp_path / "scripts.json").write_text("{")
     assert ["scripts.json" in error for error in run()] == [True]
+
+
+@pytest.mark.parametrize(("scripts", "message"), [
+    ({"Latn": SCRIPT, "Arab": {**SCRIPT, "direction": ""}}, None),
+    ({}, "no scripts"),
+    ({"latn": SCRIPT}, "latn: not a code"),
+    ({"Latn": 1}, "Latn: wrong structure"),
+    ({"Latn": {"direction": "ltr"}}, "Latn: wrong structure"),
+    ({"Latn": {**SCRIPT, "direction": "up"}}, "unknown direction 'up'"),
+    ({"Latn": {**SCRIPT, "has_case": 1}}, "has_case is 1"),
+    ({"Latn": {**SCRIPT, "direction": "rtl"}}, "another direction than aaa"),
+])
+def test_scripts(scripts, message):
+    languages = {
+        "aaa": {"default_script": "Latn"},
+        # CLDR does not know the script, and there is no script.
+        "bbb": {"default_script": "Xxxx"}, "ccc": {"default_script": ""},
+    }
+    formats = {code: {"text_direction": "ltr"} for code in languages}
+    errors = validator.validate_scripts(scripts, languages, formats)
+    if message is None:
+        assert errors == []
+    else:
+        assert len(errors) == 1
+        assert message in errors[0]
+
+
+def test_missing_file_of_the_scripts_is_told(run, capsys):
+    assert run() == []
+    assert "scripts.json does not exist" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("content", ["{", "[]"])

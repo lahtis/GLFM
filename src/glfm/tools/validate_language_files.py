@@ -15,6 +15,7 @@ error, but it is told.
 
 import argparse
 import logging
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -42,6 +43,11 @@ log = logging.getLogger(__name__)
 DIRECTIONS = ("ltr", "rtl", "")
 # The start of the line that tells of a missing file
 NOT_CHECKED = "Not checked:"
+
+# A code of ISO 15924, such as Latn
+SCRIPT_CODE = re.compile("[A-Z][a-z]{3}")
+# The fields of a script that are true, false or null
+SCRIPT_ANSWERS = ("has_case", "needs_ime", "breaks_between_letters")
 
 
 def _check_writing(entry: dict) -> str:
@@ -175,6 +181,46 @@ def _find_unknown_relatives(related: dict, languages: dict) -> list[str]:
     return errors
 
 
+def _check_script(code: str, item: object) -> str:
+    if not SCRIPT_CODE.fullmatch(code):
+        return "not a code of ISO 15924"
+    if not isinstance(item, dict) or item.keys() != {"direction", *SCRIPT_ANSWERS}:
+        return "wrong structure"
+    if item["direction"] not in DIRECTIONS:
+        return f"unknown direction {item['direction']!r}"
+    for field in SCRIPT_ANSWERS:
+        if item[field] is not None and not isinstance(item[field], bool):
+            return f"{field} is {item[field]!r}"
+    return ""
+
+
+def validate_scripts(scripts: dict, languages: dict, formats: dict) -> list[str]:
+    """Return the errors of scripts.json.
+
+    The direction of a language must be that of its default script. A script
+    that CLDR does not know is not in the file, which is not an error.
+    """
+    if not scripts:
+        return [f"{SCRIPTS_FILENAME}: no scripts"]
+    wrong = {
+        code: problem for code, item in scripts.items()
+        if (problem := _check_script(code, item))
+    }
+    errors = [
+        f"{SCRIPTS_FILENAME}: {code}: {problem}" for code, problem in wrong.items()
+    ]
+    for code, entry in languages.items():
+        script = entry.get("default_script")
+        item = formats.get(code)
+        if script not in scripts or script in wrong or not isinstance(item, dict):
+            continue
+        if item.get("text_direction") != scripts[script]["direction"]:
+            errors.append(
+                f"{SCRIPTS_FILENAME}: {script} has another direction than {code}"
+            )
+    return errors
+
+
 def validate_files(data_dir: Path) -> list[str]:
     """Return the errors of all files in the data directory."""
     try:
@@ -200,11 +246,19 @@ def validate_files(data_dir: Path) -> list[str]:
         )
     if RELATED_FILENAME in files:
         errors += _find_unknown_relatives(files[RELATED_FILENAME], languages)
-    if (data_dir / SCRIPTS_FILENAME).exists():
+    path = data_dir / SCRIPTS_FILENAME
+    if path.exists():
+        log.info("Reading: %s", path)
         try:
-            files[SCRIPTS_FILENAME] = read_json_object(data_dir / SCRIPTS_FILENAME)
+            scripts = read_json_object(path)
+            errors += validate_scripts(
+                scripts, languages, files.get(FORMATS_FILENAME, {})
+            )
+            files[SCRIPTS_FILENAME] = scripts
         except (OperationalError, DataError) as exc:
             errors.append(str(exc))
+    else:
+        print(f"{NOT_CHECKED} {path} does not exist")
     for name, data in files.items():
         if count := count_differences(languages, name, data):
             errors.append(
@@ -220,7 +274,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Validate the files of the writing status, formats, names, plural "
-            "rules, marks, alphabets and relatives."
+            "rules, marks, alphabets, scripts and relatives."
         ),
     )
     parser.add_argument(

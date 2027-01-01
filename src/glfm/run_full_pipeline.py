@@ -63,7 +63,7 @@ STEPS = [
      "glfm.tools.validate_glottolog", "validator"),
     ("datasets",  "Validate datasets and nearest languages",
      "glfm.tools.validate_datasets", "validator"),
-    ("files",     "Validate formats, names, plurals, marks, letters and relatives",
+    ("files",     "Validate the files of the languages and scripts",
      "glfm.tools.validate_language_files", "validator"),
     ("report",    "Generate validation report",
      "glfm.tools.generate_report", "validator"),

@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Validation of the scripts:** the `files` step checks the codes and values in `scripts.json`,
+  and that the languages have the direction of their default script.
 - **All data in one file:** the new `merge` step of the pipeline adds the writing status, formats,
   own names, plural rules, marks, alphabets, script properties, relatives and fallback chains
   to the research and consumer datasets as new fields. The old fields do not change. The

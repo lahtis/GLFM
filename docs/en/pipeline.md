@@ -22,7 +22,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | pos | `glfm.tools.validate_pos_stats` | Validate POS statistics |
 | glotto | `glfm.tools.validate_glottolog` | Validate Glottolog |
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
-| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets and relatives |
+| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets, scripts and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 

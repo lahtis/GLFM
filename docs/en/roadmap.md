@@ -11,9 +11,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Known bugs and limitations
 
-- **Distances of `geo`, `learned` and the `*_average` types:** the formula in
-  `compute_nearest_languages.py` is right only for features that are 0 or 1.
-  These types have other values, and the types with missing values give `NaN`.
 - **Checkpoint and `--max-neighbors`:** the checkpoint does not store the number of
   neighbors. A run that continues with another number keeps the old lists.
 - **`glfm.download` and `paths.data_dir`:** the download always goes to `data/` in

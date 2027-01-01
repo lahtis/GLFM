@@ -2,8 +2,14 @@
 
 - **Nearest Language Neighbors:** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
 
-The distance is the share of the lang2vec features that differ between two
-languages: 0 means that all features are the same.
+The distance is the mean squared difference of the lang2vec features of two
+languages: 0 means that all features are the same. When the features are only 0
+and 1, as in `syntax_knn`, it is the share of the features that differ.
+
+Only the features that are known for both languages are compared. The types with
+missing values, such as `syntax_wals` and `syntax_average`, can therefore give a
+small distance that is based on few features. Languages that have no known
+features in common are not neighbors.
 
 ## Distance fields
 
@@ -89,18 +95,14 @@ The `distance_type` field in each language entry tells which one was used.
 | `syntax_knn` | Syntactic similarity (WALS, SSWL, Ethnologue) | NLP transfer learning, typological comparison | Does not reflect cultural or geographic proximity |
 | `phonology_knn` | Phonological similarity (WALS, PHOIBLE) | Speech technology, pronunciation modeling | Limited to languages in PHOIBLE |
 | `inventory_knn` | Sound inventory (PHOIBLE) | Phoneme-level NLP | Limited coverage |
-| `geo` | Geographic distance (Glottolog) | Localization, regional grouping | Not a linguistic measure; not computed correctly yet, see below |
-| `learned` | Learned embeddings (Malaviya et al.) | General-purpose similarity | Requires more computation; not computed correctly yet, see below |
-
-> `geo`, `learned` and the `*_average` types have feature values other than 0
-> and 1, and the formula of GLFM is right only for 0 and 1. Do not use them
-> until this is fixed. See the [roadmap](roadmap.md).
+| `geo` | Geographic distance (Glottolog) | Localization, regional grouping | Not a linguistic measure |
+| `learned` | Learned embeddings (Malaviya et al.) | General-purpose similarity | Requires more computation |
 
 **Recommendation by use case:**
 
-- **Localization:** Use `fam` for cultural proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
+- **Localization:** Use `fam` or `geo` for cultural/regional proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
 - **RSS:** Use `fallback` when it is another language than the language itself. `nearest_languages` is supplementary.
-- **NLP:** Use `syntax_knn` for transfer learning and multilingual models.
+- **NLP:** Use `syntax_knn` or `learned` for transfer learning and multilingual models.
 
 ## `distance_bases`
 
@@ -115,7 +117,7 @@ The value depends on `distance_type`:
 | `phonology_knn` | `["WALS", "PHOIBLE", "Ethnologue"]` |
 | `inventory_knn` | `["PHOIBLE", "Ethnologue"]` |
 | `learned` | `["WALS", "SSWL", "PHOIBLE", "Ethnologue", "Glottolog"]` |
-| `syntax_average` | `["WALS", "SSWL", "Ethnologue"]` (may produce `NaN` due to missing values; prefer `syntax_knn`) |
+| `syntax_average` | `["WALS", "SSWL", "Ethnologue"]` (has missing values; prefer `syntax_knn`) |
 
 ## Coverage limitations
 

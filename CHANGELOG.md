@@ -11,14 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Distances of `geo`, `learned` and the `*_average` types:** the formula was
+  right only for features that are 0 or 1, and missing values gave `NaN`. The
+  distance is now the mean squared difference of the features that are known for
+  both languages. The distances of 0 and 1 features, such as the default
+  `syntax_knn`, do not change.
 - **`--with-pos`:** the POS statistics are computed before the build step, so
   they get into the datasets on the same run.
 - **Documentation:** compared with the code and corrected, in the README too.
   - The pipeline writes to the data directory, not to `output/`.
   - `--with-pos` downloads the dump if it is missing.
   - `written_scripts` contains only the default script.
-  - `geo`, `learned` and the `*_average` distances are not computed correctly,
-    and `fam` does not help with languages that are not in URIEL.
+  - `fam` does not help with languages that are not in URIEL.
   - The download sizes are those of version 1.2.0.
   - The bugs that were found are in `docs/en/roadmap.md`.
 

@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from glfm.tools import compute_nearest_languages as compute
 
@@ -65,3 +66,57 @@ def test_chunked_distance_computation_and_checkpoint_resume(
         checkpoint_path=checkpoint,
     )
     assert resumed == result
+
+
+def test_distance_of_binary_features_is_the_share_that_differ() -> None:
+    features = np.random.default_rng(0).integers(0, 2, (40, 103)).astype(float)
+    rows = [0, 7, 39]
+    expected = [
+        [np.count_nonzero(features[row] != other) / 103 for other in features]
+        for row in rows
+    ]
+    # Exactly equal, so that the order of the neighbors does not change.
+    assert compute.distance_rows(features, rows).tolist() == expected
+
+
+def test_distance_of_continuous_features() -> None:
+    features = np.array([[0.5, -0.2], [0.5, -0.2], [0.1, 0.4]])
+    distances = compute.distance_rows(features, [0])[0]
+    assert distances[0] == pytest.approx(0)
+    assert distances[1] == pytest.approx(0)
+    assert distances[2] == pytest.approx((0.4 ** 2 + 0.6 ** 2) / 2)
+    assert (distances >= 0).all()
+
+
+def test_distance_uses_only_features_known_for_both() -> None:
+    nan = np.nan
+    features = np.array([[1, 0, nan], [1, 1, 1], [nan, nan, 1]], dtype=float)
+    distances = compute.distance_rows(features, [0])[0]
+    assert distances[1] == 0.5
+    assert np.isnan(distances[2])
+
+
+def test_languages_without_shared_features_are_not_neighbors(
+    tmp_path: Path, monkeypatch
+) -> None:
+    class MissingValues(FakeLang2Vec):
+        vectors = {
+            "aaa": [1.0, 0.0, "--"],
+            "bbb": [1.0, 0.5, 1.0],
+            "ccc": ["--", "--", 1.0],
+        }
+
+    monkeypatch.setattr(compute, "_require_lang2vec", lambda: MissingValues)
+    result = compute.build_nearest_map(
+        _data(),
+        max_neighbors=2,
+        distance_type="syntax_average",
+        decimals=(4, 6),
+        checkpoint_interval=10,
+        matrix_chunk_size=2,
+        checkpoint_path=tmp_path / "checkpoint.json",
+    )
+    assert result["aaa"] == [
+        {"lang": "bbb", "distance": 0.125, "distance_6": 0.125}
+    ]
+    assert [item["lang"] for item in result["ccc"]] == ["bbb"]

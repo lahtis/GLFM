@@ -25,6 +25,7 @@ import argparse
 import gzip
 import json
 import logging
+import math
 import os
 import shutil
 from datetime import datetime
@@ -338,11 +339,38 @@ def load_feature_matrix(
         rows.append(cleaned)
 
     matrix_valid = np.array(rows, dtype=float)
-    num_features = matrix_valid.shape[1]
 
     code_to_idx = {c: i for i, c in enumerate(codes)}
     valid_indices = [code_to_idx[c] for c in valid_list]
     return matrix_valid, valid_indices
+
+
+def distance_rows(features, rows: List[int]):
+    """Return the distances from the given rows to every language.
+
+    The distance is the mean squared difference of the features that are
+    known for both languages. For features that are 0 or 1 it is the share
+    of the features that differ. It is NaN if the languages have no known
+    features in common.
+    """
+    np = _require_numpy()
+    known = (~np.isnan(features)).astype(float)
+    values = np.nan_to_num(features, nan=0.0)
+    squares = values ** 2
+
+    shared = known[rows] @ known.T
+    total = (
+        squares[rows] @ known.T
+        + known[rows] @ squares.T
+        - 2 * (values[rows] @ values.T)
+    )
+    # Rounding errors can make the distance of equal languages negative.
+    total = np.maximum(total, 0.0)
+    return np.divide(
+        total, shared,
+        out=np.full_like(total, np.nan),
+        where=shared > 0,
+    )
 
 
 class CheckpointManager:
@@ -402,8 +430,6 @@ def build_nearest_map(
     matrix_chunk_size: int,
     checkpoint_path: Path,
 ) -> Dict[str, list]:
-    np = _require_numpy()
-
     langs = collect_written_codes(data)
     lang_ids = list(langs.keys())
     codes = [langs[lid] for lid in lang_ids]
@@ -461,8 +487,6 @@ def build_nearest_map(
         lang_index: position
         for position, lang_index in enumerate(feature_lang_indices)
     }
-    num_features = features.shape[1] if features.ndim == 2 else 0
-    feature_row_sums = features.sum(axis=1) if len(features) else np.array([])
     log.info(
         "Computing pairwise distances in chunks of at most %d rows...",
         matrix_chunk_size,
@@ -477,18 +501,7 @@ def build_nearest_map(
         ]
         if pending:
             positions = [feature_position[i] for i in pending]
-            chunk_features = features[positions]
-            intersections = chunk_features @ features.T
-            diff_counts = (
-                feature_row_sums[positions, None]
-                + feature_row_sums[None, :]
-                - 2 * intersections
-            )
-            distance_chunk = (
-                diff_counts / num_features
-                if num_features > 0
-                else np.zeros_like(diff_counts)
-            )
+            distance_chunk = distance_rows(features, positions)
             row_for_index = {
                 lang_index: distance_chunk[row]
                 for row, lang_index in enumerate(pending)
@@ -509,6 +522,8 @@ def build_nearest_map(
                     if neighbor_index == i:
                         continue
                     value = float(distance)
+                    if math.isnan(value):
+                        continue
                     distances.append({
                         "lang": lang_ids[neighbor_index],
                         "distance": round(value, d4),

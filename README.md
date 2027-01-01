@@ -534,18 +534,14 @@ The `distance_type` field in each language entry tells which one was used.
 | `syntax_knn` | Syntactic similarity (WALS, SSWL, Ethnologue) | NLP transfer learning, typological comparison | Does not reflect cultural or geographic proximity |
 | `phonology_knn` | Phonological similarity (WALS, PHOIBLE) | Speech technology, pronunciation modeling | Limited to languages in PHOIBLE |
 | `inventory_knn` | Sound inventory (PHOIBLE) | Phoneme-level NLP | Limited coverage |
-| `geo` | Geographic distance (Glottolog) | Localization, regional grouping | Not a linguistic measure; not computed correctly yet, see below |
-| `learned` | Learned embeddings (Malaviya et al.) | General-purpose similarity | Requires more computation; not computed correctly yet, see below |
-
-> `geo`, `learned` and the `*_average` types have feature values other than 0
-> and 1, and the formula of GLFM is right only for 0 and 1. Do not use them
-> until this is fixed. See the [roadmap](docs/en/roadmap.md).
+| `geo` | Geographic distance (Glottolog) | Localization, regional grouping | Not a linguistic measure |
+| `learned` | Learned embeddings (Malaviya et al.) | General-purpose similarity | Requires more computation |
 
 **Recommendation by use case:**
 
-- **Localization:** Use `fam` for cultural proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
+- **Localization:** Use `fam` or `geo` for cultural/regional proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
 - **RSS:** Use `fallback` when it is another language than the language itself. `nearest_languages` is supplementary.
-- **NLP:** Use `syntax_knn` for transfer learning and multilingual models.
+- **NLP:** Use `syntax_knn` or `learned` for transfer learning and multilingual models.
 
 ---
 
@@ -562,7 +558,7 @@ The value depends on `distance_type`:
 | `phonology_knn` | `["WALS", "PHOIBLE", "Ethnologue"]` |
 | `inventory_knn` | `["PHOIBLE", "Ethnologue"]` |
 | `learned` | `["WALS", "SSWL", "PHOIBLE", "Ethnologue", "Glottolog"]` |
-| `syntax_average` | `["WALS", "SSWL", "Ethnologue"]` (may produce `NaN` due to missing values; prefer `syntax_knn`) |
+| `syntax_average` | `["WALS", "SSWL", "Ethnologue"]` (has missing values; prefer `syntax_knn`) |
 
 ---
 

@@ -21,9 +21,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 - **No SHA-256 sums:** the settings have no sums for the datasets, so a download is
   checked only for its length and format. Add the sums of each release.
-- **Errors in the settings:** a `config.toml` without `config_version` causes no
-  warning, although the code says so, and a value of a wrong type, such as
-  `show = 5`, stops the program with a traceback.
 - **Old error lists remain:** the validators do not remove their file in
   `validation/` when the errors are gone.
 - **`distance_type` of languages without distances:** the build step writes `fam`, and

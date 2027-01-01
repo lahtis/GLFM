@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Errors in the settings:** a `config.toml` without `config_version` causes a warning.
+  A value of a wrong type, such as `show = 5`, no longer stops the program with a
+  traceback: a warning names the setting, and the value is not used. The same applies
+  to the `GLFM_*` variables. Each warning is given only once.
 - **New CLDR versions:** the build step downloads the CLDR file again when
   `sources.cldr.version` or `url` has changed. It used to keep the old file. A file
   from an older version of GLFM is downloaded again once. A file without

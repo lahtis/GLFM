@@ -56,7 +56,11 @@ by itself: copy it to the path above, or set `GLFM_CONFIG` to its path.
 3. The environment variables. An empty variable has no effect.
 
 A configuration file that cannot be read causes a warning, and the defaults are
-used. An older `config_version` also causes a warning.
+used. A missing, wrong or older `config_version` also causes a warning.
+
+A value of a wrong type, such as `show = 5` or a negative number, causes a warning that
+names the setting. The value is not used, and the other settings are. Every program
+gives the same warning only once.
 
 ## Environment variables
 

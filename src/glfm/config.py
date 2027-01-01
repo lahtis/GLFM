@@ -14,6 +14,7 @@
 import copy
 import logging
 import os
+import tomllib
 from pathlib import Path
 
 from glfm._version import __version__
@@ -233,6 +234,19 @@ ENV_MAP = {
 }
 
 
+# The warnings that have been given. The programs read the settings many times.
+_warned: set[str] = set()
+
+
+def _warn(message: str) -> None:
+    """Give the same warning only once."""
+    # configure_logging() turns the log off for the first reading.
+    if log.disabled or message in _warned:
+        return
+    _warned.add(message)
+    log.warning("%s", message)
+
+
 def load_config() -> dict:
     """
     Load configuration in the following order:
@@ -240,6 +254,8 @@ def load_config() -> dict:
       1. DEFAULT_CONFIG (hardcoded defaults)
       2. config.toml (repo root or ~/.config/glfm/config.toml)
       3. Environment variables (GLFM_*)
+
+    A value of a wrong type causes a warning and is not used.
 
     Returns a deep copy - does not share state with DEFAULT_CONFIG.
     """
@@ -249,26 +265,33 @@ def load_config() -> dict:
     config_path = get_config_path()
     if config_path.exists():
         try:
-            import tomllib
             with open(config_path, "rb") as f:
                 user_config = tomllib.load(f)
-            _merge(config, user_config)
+        except (OSError, ValueError) as e:
+            _warn(f"Config error ({config_path}): {e}. Using the defaults.")
+        else:
+            _check_config_version(
+                user_config.pop("config_version", None), config_path
+            )
+            _merge(config, user_config, str(config_path))
             log.info("Loaded config: %s", config_path)
-        except Exception as e:
-            log.warning("Config error (%s): %s", config_path, e)
     else:
         log.debug(
             "config.toml missing (%s), using defaults", config_path
         )
 
-    # 2. Check config_version
-    _check_config_version(config, config_path)
-
-    # 3. Environment variables
+    # 2. Environment variables
     for env_key, path in ENV_MAP.items():
         if value := os.environ.get(env_key):
-            parsed = _parse_env_value(env_key, value)
-            _set_nested(config, path, parsed)
+            section = config
+            for key in path[:-1]:
+                section = section[key]
+            default = section[path[-1]]
+            parsed = _parse_env_value(value, default)
+            if problem := _find_problem(parsed, default):
+                _warn(f"{env_key} {problem}. It is not used.")
+                continue
+            section[path[-1]] = parsed
             log.debug("Env: %s -> %s", env_key, ".".join(path))
 
     return config
@@ -286,100 +309,84 @@ def get_config_path() -> Path:
     return Path.home() / ".config" / "glfm" / "config.toml"
 
 
-def _check_config_version(config: dict, config_path: Path) -> None:
-    """
-    Warn if config.toml uses an older config_version than DEFAULT_CONFIG.
-
-    The version is stored under the top-level `config_version` key.
-    Missing key is treated as version 0 (pre-versioning).
-    """
-    user_version = config.get("config_version", 0)
-    if not isinstance(user_version, int):
-        log.warning(
-            "config_version must be an integer, got %r. "
-            "Assuming 0 (pre-versioning).",
-            user_version,
+def _check_config_version(version: object, config_path: Path) -> None:
+    """Warn if config.toml is not of the structure of DEFAULT_CONFIG."""
+    if version is None:
+        _warn(
+            f"config_version is missing from {config_path}. If the file fits "
+            f"this version of GLFM, add: config_version = {CONFIG_VERSION}"
         )
-        user_version = 0
-
-    if user_version < CONFIG_VERSION:
-        log.warning(
-            "config.toml is from an older config version "
-            "(config_version=%d, current=%d). "
-            "Missing keys will use defaults. "
-            "See config.toml in the GLFM repository for the latest "
-            "structure. "
-            "(path: %s)",
-            user_version, CONFIG_VERSION, config_path,
+    elif problem := _find_problem(version, CONFIG_VERSION):
+        _warn(f"config_version in {config_path} {problem}.")
+    elif version < CONFIG_VERSION:
+        _warn(
+            f"config.toml is from an older config version "
+            f"(config_version={version}, current={CONFIG_VERSION}). "
+            f"Missing keys will use defaults. "
+            f"See config.toml in the GLFM repository for the latest "
+            f"structure. (path: {config_path})"
         )
-    elif user_version > CONFIG_VERSION:
-        log.warning(
-            "config.toml uses a newer config version "
-            "(config_version=%d, current=%d). "
-            "Some settings may be ignored by this version of GLFM. "
-            "(path: %s)",
-            user_version, CONFIG_VERSION, config_path,
+    elif version > CONFIG_VERSION:
+        _warn(
+            f"config.toml uses a newer config version "
+            f"(config_version={version}, current={CONFIG_VERSION}). "
+            f"Some settings may be ignored by this version of GLFM. "
+            f"(path: {config_path})"
         )
 
-    # Always ensure the effective config carries the current version
-    config["config_version"] = CONFIG_VERSION
 
-
-def _parse_env_value(key: str, value: str):
-    """
-    Parse an environment variable string into a typed value.
-
-    - "decimals" -> list of ints (comma-separated)
-    - Integer-looking keys -> int
-    - Everything else -> str
-    """
-    # decimals: "4,6" -> [4, 6]
-    if key.endswith("_DECIMALS"):
-        try:
-            return [
-                int(x.strip()) for x in value.split(",") if x.strip()
-            ]
-        except ValueError:
-            log.warning(
-                "Invalid %s: %r, using raw string", key, value
-            )
-            return value
-
-    # Integer-valued keys
-    int_keys = (
-        "_TIMEOUT", "_NEIGHBORS", "_CHECKPOINT_INTERVAL",
-        "_SIZE_KT", "_SIZE_MB", "_MATCHES",
+def _find_problem(value: object, default: object) -> str:
+    """Tell why the value cannot replace the default, or return ""."""
+    # In Python, bool is a kind of int.
+    number = (
+        isinstance(value, (int, float)) and not isinstance(value, bool)
     )
-    if any(key.endswith(suffix) for suffix in int_keys):
-        try:
-            return int(value)
-        except ValueError:
-            log.warning(
-                "Invalid %s: %r, using raw string", key, value
-            )
-            return value
+    if isinstance(default, dict):
+        expected, right = "a section", isinstance(value, dict)
+    elif isinstance(default, list):
+        expected = "a list of whole numbers that are not negative"
+        right = isinstance(value, list) and not any(
+            _find_problem(item, 0) for item in value
+        )
+    elif isinstance(default, float):
+        expected = "a number that is not negative"
+        right = number and value >= 0
+    elif isinstance(default, int):
+        expected = "a whole number that is not negative"
+        right = number and isinstance(value, int) and value >= 0
+    else:
+        expected, right = "text", isinstance(value, str)
+    return "" if right else f"must be {expected}, and not {value!r}"
 
+
+def _parse_env_value(value: str, default: object) -> object:
+    """Change the text to the type of the default, if it is possible."""
+    try:
+        if isinstance(default, list):
+            # "4,6" -> [4, 6]
+            return [int(x.strip()) for x in value.split(",") if x.strip()]
+        if isinstance(default, (int, float)):
+            return type(default)(value)
+    except ValueError:
+        pass
     return value
 
 
-def _set_nested(config: dict, path: tuple, value) -> None:
-    """Set a value in a nested dict."""
-    current = config
-    for key in path[:-1]:
-        if key not in current or not isinstance(current[key], dict):
-            current[key] = {}
-        current = current[key]
-    current[path[-1]] = value
-
-
-def _merge(base: dict, override: dict) -> None:
-    """Deep merge: override replaces base values."""
+def _merge(base: dict, override: dict, source: str, section: str = "") -> None:
+    """Deep merge: the valid values of override replace those of base."""
     for key, value in override.items():
-        if (
-            key in base
-            and isinstance(base[key], dict)
-            and isinstance(value, dict)
-        ):
-            _merge(base[key], value)
+        name = f"{section}{key}"
+        if key in base:
+            default = base[key]
+        elif section.endswith(".mirrors."):
+            default = ""  # The names of the mirrors are free.
+        else:
+            # An unknown setting has no effect.
+            base[key] = value
+            continue
+        if problem := _find_problem(value, default):
+            _warn(f"{name} in {source} {problem}. It is not used.")
+        elif isinstance(default, dict):
+            _merge(default, value, source, f"{name}.")
         else:
             base[key] = value

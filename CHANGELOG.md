@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Missing packages:** the pipeline checks the packages of the compute step before the
+  first step. It used to download the sources first and stop at the compute step.
+
 ## [2.0.0] — 2027-01-01
 
 ### Fixed

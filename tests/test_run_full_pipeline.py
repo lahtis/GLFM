@@ -6,6 +6,14 @@ import pytest
 
 from glfm import run_full_pipeline as pipeline
 
+NEEDED = pipeline.STEP_IMPORTS
+
+
+@pytest.fixture(autouse=True)
+def no_needed_packages(monkeypatch):
+    """The steps are made up, so they do not need the data extra."""
+    monkeypatch.setattr(pipeline, "STEP_IMPORTS", {})
+
 
 def _run(monkeypatch, tmp_path, *args):
     """Run main() with made-up steps and return the keys of the steps run."""
@@ -293,3 +301,57 @@ def test_run_goes_on_if_the_state_cannot_be_written(
     code, ran = made_up_run()
     assert (code, list(ran)) == (0, EVERY_STEP)
     assert "disk full" in capsys.readouterr().out
+
+
+@pytest.fixture
+def broken_package(monkeypatch, tmp_path):
+    """Make compute need a package whose own requirement is missing."""
+    (tmp_path / "glfm_made_up.py").write_text("import glfm_not_installed\n")
+    monkeypatch.syspath_prepend(tmp_path)
+    monkeypatch.setattr(
+        pipeline, "STEP_IMPORTS", {"compute": ("json", "glfm_made_up")}
+    )
+    monkeypatch.setattr(pipeline, "get_data_dir", lambda: tmp_path)
+
+    def no_step(*_args):
+        raise AssertionError("no step may run")
+
+    monkeypatch.setattr(pipeline, "run_step", no_step)
+    monkeypatch.setattr(pipeline, "ensure_wiktextract_data", no_step)
+
+
+def test_missing_packages_are_told_before_the_first_step(
+    broken_package, tmp_path, capsys
+):
+    assert pipeline.main(["--with-pos"]) == 1
+    text = capsys.readouterr().out
+    assert "glfm_made_up: No module named 'glfm_not_installed'" in text
+    assert "json" not in text
+    assert sys.executable in text
+    assert "--skip compute" in text
+    assert not (tmp_path / pipeline.STATE_FILENAME).exists()
+
+
+def test_missing_packages_keep_the_interrupted_run(
+    broken_package, tmp_path, capsys
+):
+    state = tmp_path / pipeline.STATE_FILENAME
+    state.write_text(
+        '{"left": ["compute"], "failed": [], "skipped": [], "options": {}}'
+    )
+    old = state.read_text()
+    assert pipeline.main(["--continue"]) == 1
+    # --continue does not accept --skip, so it is not suggested.
+    assert "--skip" not in capsys.readouterr().out
+    assert pipeline.main([]) == 1
+    assert state.read_text() == old
+
+
+def test_packages_are_not_needed_without_the_step(
+    broken_package, monkeypatch, tmp_path
+):
+    assert "compute" not in _run(monkeypatch, tmp_path, "--skip", "compute")
+
+
+def test_only_known_steps_need_packages():
+    assert NEEDED.keys() <= {step[0] for step in pipeline.STEPS}

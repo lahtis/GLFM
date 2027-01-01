@@ -9,6 +9,7 @@
 #
 
 import argparse
+import importlib
 import logging
 import os
 import subprocess
@@ -88,6 +89,11 @@ TIMEOUTS = {
 }
 DEFAULT_TIMEOUT = 300
 
+# Modules of the data extra that the steps import
+STEP_IMPORTS = {
+    "compute": ("numpy", "lang2vec.lang2vec"),
+}
+
 # Steps that are left of a run. The file is removed when the run is ready.
 STATE_FILENAME = "pipeline_state.json"
 
@@ -106,6 +112,22 @@ def available_steps(with_pos: bool) -> list[tuple[str, str, str, str]]:
         build_at = [step[0] for step in steps].index("build")
         steps.insert(build_at, POS_STEP)
     return steps
+
+
+def missing_imports(steps: list[tuple[str, str, str, str]]) -> dict[str, str]:
+    """Return the modules that the steps need but cannot import, with the errors.
+
+    The modules are really imported, because an installed package can also fail
+    when a package that it needs is missing.
+    """
+    missing = {}
+    for step in steps:
+        for name in STEP_IMPORTS.get(step[0], ()):
+            try:
+                importlib.import_module(name)
+            except ImportError as e:
+                missing[name] = str(e)
+    return missing
 
 
 def _save_state(path: Path, state: dict) -> None:
@@ -462,6 +484,22 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         for name, value in options.items():
             if value is None:
                 options[name] = old_state["options"].get(name)
+
+    # Before anything is downloaded, and before the state of an interrupted run
+    # is replaced.
+    if missing := missing_imports(steps):
+        needing = [step[0] for step in steps if step[0] in STEP_IMPORTS]
+        print(f"[ERROR] Packages are missing. Steps that need them: "
+              f"{', '.join(needing)}")
+        for name, error in missing.items():
+            print(f"   - {name}: {error}")
+        print(f"Python in use: {sys.executable}")
+        print('Install them in a virtual environment: pip install "glfm[data]"')
+        print('In a clone of the repository: pip install -e ".[data]"')
+        if not args.resume:
+            print(f"Or leave the steps out: --skip {' '.join(needing)}")
+        print("Nothing was run.")
+        return 1
 
     try:
         log_path = setup_logging(log_dir)

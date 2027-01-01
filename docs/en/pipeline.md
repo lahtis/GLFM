@@ -33,6 +33,13 @@ Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
 It has the same text as the terminal, with the output and the errors of every step.
 
+## Missing packages
+
+The compute step needs the packages of the `data` extra (see
+[installation](installation.md)). The pipeline checks them before the first step. If one
+is missing, it tells the package and the Python in use, and runs nothing. Install the
+packages for that Python, or leave the step out with `--skip compute`.
+
 ## Continue an interrupted run
 
 If a required step fails, or the run is interrupted, go on from the same step:

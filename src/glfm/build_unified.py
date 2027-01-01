@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict
 
+from glfm.backups import make_backup
 from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_cldr_likely_subtags import (
@@ -202,7 +203,11 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 
 
 def _save(unified: Dict[str, Any]) -> None:
-    """Save both pretty JSON (debug) and gzip JSON (production)."""
+    """Save both pretty JSON (debug) and gzip JSON (production).
+
+    The old files are copied to backups/ first, because the new ones do not
+    have the nearest languages before the compute step.
+    """
     output_root = get_data_dir()
     output = output_root / "unified_languages.json"
     output_gz = output_root / "unified_languages.json.gz"
@@ -217,6 +222,7 @@ def _save(unified: Dict[str, Any]) -> None:
             f"Could not serialise unified data: {e}",
             source="unified_languages.json",
         ) from e
+    make_backup(output, output_root / "backups")
     _atomic_write_bytes(output, pretty)
     log.info(
         "Written: %s (%.1f MB)",

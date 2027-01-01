@@ -27,11 +27,10 @@ import json
 import logging
 import math
 import os
-import shutil
-from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from glfm.backups import make_backup
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
@@ -218,24 +217,6 @@ def save_json(path: Path, data: dict) -> None:
     _atomic_write_bytes(gz_path, gzip.compress(raw))
 
     log.info("Written: %s and %s", path, gz_path)
-
-
-def make_backup(path: Path, backup_dir: Path) -> Optional[Path]:
-    if not path.exists():
-        return None
-    try:
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        backup_path = backup_dir / f"{path.stem}.{stamp}{path.suffix}"
-        shutil.copy2(path, backup_path)
-    except OSError as e:
-        raise OperationalError(
-            f"Could not back up {path}: {e}",
-            source="filesystem",
-            kind="transport",
-        ) from e
-    log.info("Backup written to %s", backup_path)
-    return backup_path
 
 
 def is_written_language(item: dict) -> bool:
@@ -596,6 +577,12 @@ def run(
     matrix_chunk_size: int,
 ) -> None:
     data = load_json(input_path)
+    # After the build step there is nothing to save: that step made a backup
+    # and emptied the lists.
+    has_neighbors = any(
+        isinstance(item, dict) and item.get("nearest_languages")
+        for item in data.values()
+    )
     nearest_map = build_nearest_map(
         data,
         max_neighbors=max_neighbors,
@@ -612,7 +599,7 @@ def run(
 
     attach_metadata(data, distance_type, decimals)
 
-    if output_path == input_path and do_backup:
+    if output_path == input_path and do_backup and has_neighbors:
         make_backup(input_path, backup_dir)
 
     save_json(output_path, data)
@@ -671,7 +658,10 @@ def main() -> int:
     )
     parser.add_argument(
         "--output", type=Path, default=None,
-        help="Default: overwrite --input (backup made first)",
+        help=(
+            "Default: overwrite --input (backup made first, if it has "
+            "nearest languages)"
+        ),
     )
     parser.add_argument(
         "--no-backup", action="store_true",

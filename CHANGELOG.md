@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Backups:** the old database is copied to `backups/` before the build step replaces
+  it. The copies used to be made after that step, so they had no nearest languages.
+  The gzipped file is copied too, and the compute step makes a copy only if the
+  database has nearest languages.
 - **`safe_http_post()` and `glfm.utils.safe_local_http`:** they failed because of a
   wrong name of the User-Agent constant, which is now `GLFM_USER_AGENT`. GLFM does
   not call them yet.

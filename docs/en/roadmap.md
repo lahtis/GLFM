@@ -30,10 +30,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
   any answer of at least 500 bytes. A page that is not an ISO table gives no
   languages, and the build step then replaces the database with an empty one. Stop
   if a source has no languages.
-- **Backups have no nearest languages:** the build step replaces
-  `unified_languages.json` before the compute step makes the backup. If the compute
-  step fails, the old nearest languages are lost. Make the backup before the build
-  step. Old backups are never removed either.
 - **Wikidata is used without asking:** `glfm.tools.build_glottolog_json` sends a query
   to Wikidata if Glottolog does not answer. Too many queries get the user banned,
   and the result has no lineages. Use Wikidata only with `--wikidata`.
@@ -60,6 +56,8 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Cleanup
 
+- **Old backups:** nothing removes them from `backups/`. Each run of the build step adds
+  a copy of the whole database.
 - **`glfm.tools.build_iso_data`:** the pipeline does not use its files, and the address
   of its fallback source is in the code and not in the settings. Remove the tool or
   move the address.

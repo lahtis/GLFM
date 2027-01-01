@@ -20,6 +20,7 @@ GLFM/
 │       ├── config.py              # Configuration
 │       ├── errors.py              # Error classes
 │       ├── logs.py                # Logging of the programs
+│       ├── backups.py             # Copies of the old database
 │       ├── download.py            # Data downloading
 │       ├── build_unified.py       # Unified database builder
 │       ├── run_full_pipeline.py   # Full pipeline
@@ -49,7 +50,7 @@ directory, not in the repo:
 ├── cldr/likelySubtags.json.gz     # CLDR
 ├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
 ├── pos_stats.json                 # POS statistics (optional)
-├── backups/                       # Copies made before the compute step
+├── backups/                       # Copies of the old database
 ├── validation/                    # validation_report.md/html, errors
 └── logs/                          # One log for each run of the pipeline
 ```

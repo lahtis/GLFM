@@ -60,8 +60,8 @@ compute command. The full pipeline has no option for it.
 ```bash
 python3 -m glfm.tools.compute_nearest_languages --distance-type fam
 ```
-The command replaces `unified_languages.json` and first copies the old file to
-`backups/`. Use `--output` to write to another file and `--no-backup` to leave
+The command replaces `unified_languages.json` and first
+[copies the old files](pipeline.md#backups), if they have nearest languages. Use `--output` to write to another file and `--no-backup` to leave
 out the copy.
 
 ## Memory use and checkpoints

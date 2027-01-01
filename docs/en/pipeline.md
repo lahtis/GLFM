@@ -31,6 +31,25 @@ generate ISO → build glottolog → build unified → compute nearest → build
 Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
 
+## Backups
+
+The build step replaces the database, and its nearest languages are empty until the
+compute step is ready. The build step therefore first copies the old
+`unified_languages.json` and `unified_languages.json.gz` to `backups/` in the data
+directory, and adds the time to the names. If a copy fails, the step stops and the
+database does not change. Backups are not removed automatically.
+
+To restore a backup, copy both of its files back without the time in the names:
+```bash
+cd ~/.cache/glfm/data
+cp backups/unified_languages.TIME.json unified_languages.json
+cp backups/unified_languages.TIME.json.gz unified_languages.json.gz
+```
+Then build the consumer dataset again:
+```bash
+python3 -m glfm.tools.build_consumer_dataset
+```
+
 > `download` is **not** part of the default pipeline.
 > - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
 > - POS statistics are optional; use `--with-pos` (downloads ~3 GB of raw data if it is missing).

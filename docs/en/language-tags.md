@@ -224,6 +224,37 @@ The formats step also writes `punctuation.json`:
 
 With `--json`, `glfm show` has only the marks of `punctuation_locale`.
 
+## Alphabets
+
+The formats step also writes `alphabets.json`:
+```json
+{
+  "fin": {
+    "alphabet_locale": "fi",
+    "alphabets": {
+      "fi": {
+        "letters": "a b c d e f g h i j k l m n o p q r s š t u v w x y z ž å ä ö",
+        "other_letters": "á à ă â ...",
+        "index_letters": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z Å Ä Ö"
+      }
+    }
+  }
+}
+```
+The example is abbreviated.
+
+- `letters` are needed to write the language, and `other_letters` are in foreign words
+  and names. They are lower case letters if the script has two cases. Chinese, Japanese and
+  Korean have thousands of characters.
+- `index_letters` are the headings of an alphabetical list, such as an address book.
+- The items are separated by spaces. An item can have several characters, such as the
+  Hungarian `dzs`. Split the text at the space (`split(" ")`).
+- `alphabets` and `alphabet_locale` work like `punctuation` and `punctuation_locale`
+  [above](#quotation-and-punctuation-marks).
+- A text is empty if CLDR does not have the letters.
+
+`glfm show` has the letters only with `--json`, and only those of `alphabet_locale`.
+
 ## Table of scripts
 
 The direction of a text depends on its script and not on its language: Azerbaijani is

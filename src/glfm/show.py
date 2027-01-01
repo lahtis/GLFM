@@ -34,6 +34,8 @@ NAMES_FILENAME = "language_names.json"
 PLURALS_FILENAME = "plural_rules.json"
 # Quotation and punctuation marks of every locale that has its own
 PUNCTUATION_FILENAME = "punctuation.json"
+# Letters of every locale that has its own
+ALPHABETS_FILENAME = "alphabets.json"
 # Date and time formats of every locale of the languages
 REGIONS_FILENAME = "region_formats.json"
 
@@ -118,15 +120,28 @@ def load_formats(code: str) -> dict:
         result["time_formats"] = default.get("time_formats", {})
         result["time_numbers"] = default.get("time_numbers", {})
         result["format_locales"] = list(regions)
-    marks = _load_entry(PUNCTUATION_FILENAME, code)
-    if marks is not None:
-        locale = marks.get("punctuation_locale", "")
-        locales = marks.get("punctuation")
-        default = locales.get(locale) if isinstance(locales, dict) else None
-        default = default if isinstance(default, dict) else {}
-        result["punctuation_locale"] = locale
-        result["quotation_marks"] = default.get("quotation_marks", {})
-        result["punctuation_marks"] = default.get("punctuation_marks", "")
+    by_locale: tuple[tuple[str, str, str, dict], ...] = (
+        (
+            PUNCTUATION_FILENAME, "punctuation_locale", "punctuation",
+            {"quotation_marks": {}, "punctuation_marks": ""},
+        ),
+        (
+            ALPHABETS_FILENAME, "alphabet_locale", "alphabets",
+            {"letters": "", "other_letters": "", "index_letters": ""},
+        ),
+    )
+    for filename, locale_field, field, empty in by_locale:
+        entry = _load_entry(filename, code)
+        if entry is None:
+            continue
+        # Only the default locale, because the letters can be thousands.
+        locale = entry.get(locale_field, "")
+        locales = entry.get(field)
+        data = locales.get(locale) if isinstance(locales, dict) else None
+        data = data if isinstance(data, dict) else {}
+        result[locale_field] = locale
+        for name, missing in empty.items():
+            result[name] = data.get(name, missing)
     return result
 
 

@@ -61,6 +61,7 @@ With `--json`, the answer is always one JSON object in the standard output:
   [time formats](language-tags.md#formats-of-the-regions),
   [plural rules](language-tags.md#plural-rules) (from `plural_rules.json`),
   [marks](language-tags.md#quotation-and-punctuation-marks) (from `punctuation.json`),
+  [letters](language-tags.md#alphabets) (from `alphabets.json`),
   [text direction, date formats](language-tags.md#text-direction-and-date-formats) and
   [own name](language-tags.md#own-names-of-the-languages) are added.
 - **Otherwise:** the exit code is 1, and the object has the field `error`, which

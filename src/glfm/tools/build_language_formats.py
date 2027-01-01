@@ -11,8 +11,8 @@
 language_formats.json has the text directions and date formats of the languages,
 region_formats.json the date and time formats of every locale of the languages,
 language_names.json their names in the languages themselves, plural_rules.json
-their plural rules, punctuation.json their quotation and punctuation marks, and
-scripts.json the properties of the scripts.
+their plural rules, punctuation.json their quotation and punctuation marks,
+alphabets.json their letters, and scripts.json the properties of the scripts.
 
 The direction is the direction of the default script of the language. The date
 formats are those of the CLDR locale of the language. The CLDR package is
@@ -39,6 +39,7 @@ from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.responses import read_complete_response
 from glfm.show import (
+    ALPHABETS_FILENAME,
     FORMATS_FILENAME,
     NAMES_FILENAME,
     PLURALS_FILENAME,
@@ -55,7 +56,7 @@ log = logging.getLogger(__name__)
 SOURCE = "cldr_package"
 
 # Increase this when the contents of the saved parts change.
-PARTS_VERSION = 6
+PARTS_VERSION = 7
 
 # Files of the CLDR package
 SCRIPTS_FILE = ("cldr-core", "scriptMetadata.json")
@@ -81,6 +82,12 @@ QUOTATION_MARKS = {
     "quotationEnd": "end",
     "alternateQuotationStart": "inner_start",
     "alternateQuotationEnd": "inner_end",
+}
+# The names of the sets of letters in CLDR and in alphabets.json
+LETTERS = {
+    "exemplarCharacters": "letters",
+    "auxiliary": "other_letters",
+    "index": "index_letters",
 }
 # An item of a set of characters: a, {dz}, a-z, or one with a backslash
 SET_ITEM = re.compile(
@@ -202,6 +209,17 @@ def _marks(
     return _without_repeats(result)
 
 
+def _alphabets(characters: dict[str, dict]) -> dict[str, dict]:
+    """Return the letters of each locale. The root has no letters."""
+    return _without_repeats({
+        locale: {
+            name: _characters(sets.get(key, "[]"))
+            for key, name in LETTERS.items()
+        }
+        for locale, sets in characters.items()
+    })
+
+
 def _without_repeats(locales: dict[str, dict]) -> dict[str, dict]:
     """Leave out the locales that have the same data as a more general one.
 
@@ -295,6 +313,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                 elif name := _own_name(data, parts[2]):
                     names[parts[2]] = name
         marks = _marks(misc, parents, covered)
+        alphabets = _alphabets(misc["characters"])
     except (
         zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError,
         RuntimeError, ValueError, KeyError, TypeError, AttributeError,
@@ -308,7 +327,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
         scripts and likely and locales and names and root
         and parents and covered
         and plurals.get("cardinal") and plurals.get("ordinal")
-        and marks
+        and marks and alphabets
     ):
         raise _invalid("The CLDR package does not have the needed files.")
     # A locale that has only the formats of the root has no data of its own.
@@ -327,7 +346,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
     return {
         "scripts": scripts, "likely": likely, "locales": locales,
         "names": names, "times": times, "plurals": plurals,
-        "marks": marks,
+        "marks": marks, "alphabets": alphabets,
     }
 
 
@@ -545,12 +564,19 @@ def build_punctuation(languages: dict, parts: dict) -> dict:
     )
 
 
+def build_alphabets(languages: dict, parts: dict) -> dict:
+    """Return the letters of each language."""
+    return _build_by_locale(
+        languages, parts, "alphabets", "alphabet_locale", "alphabets"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Build language_formats.json, region_formats.json, "
-            "language_names.json, plural_rules.json, punctuation.json and "
-            "scripts.json from CLDR."
+            "language_names.json, plural_rules.json, punctuation.json, "
+            "alphabets.json and scripts.json from CLDR."
         ),
     )
     parser.add_argument(
@@ -569,12 +595,14 @@ def main() -> int:
         regions = build_region_formats(languages, parts)
         plurals = build_plural_rules(languages, parts)
         punctuation = build_punctuation(languages, parts)
+        alphabets = build_alphabets(languages, parts)
         files = {
             FORMATS_FILENAME: result,
             REGIONS_FILENAME: regions,
             NAMES_FILENAME: names,
             PLURALS_FILENAME: plurals,
             PUNCTUATION_FILENAME: punctuation,
+            ALPHABETS_FILENAME: alphabets,
             SCRIPTS_FILENAME: parts["scripts"],
         }
         for filename, data in files.items():
@@ -608,6 +636,10 @@ def main() -> int:
         bool(item["punctuation_locale"]) for item in punctuation.values()
     )
     print(f"With quotation or punctuation marks: {with_marks}")
+    with_letters = sum(
+        bool(item["alphabet_locale"]) for item in alphabets.values()
+    )
+    print(f"With an alphabet: {with_letters}")
     print(f"Scripts: {len(parts['scripts'])}")
     return 0
 

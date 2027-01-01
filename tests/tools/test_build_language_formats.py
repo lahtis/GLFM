@@ -71,6 +71,15 @@ MARKS = {
     "bbb": ROOT_MARKS,
     "cc": ROOT_MARKS,
 }
+# Letters, other letters and the letters of an index
+LETTERS = {
+    "und": ("[]", "[]"),
+    "aa": ("[a b {ch} \u00e4]", "[q]", "[A B {CH} \u00c4]"),
+    "aa-XA": ("[a b {ch} \u00e4]", "[q]", "[A B {CH} \u00c4]"),
+    "aa-XB": ("[a b]", "[]"),
+    "aa-Arab": ("[\u0627 \u0628]", "[]"),
+    "aa-Arab-XC": ("[\u0627 \u0628]", "[]"),
+}
 LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
 
 
@@ -113,7 +122,13 @@ def _package(locales=LOCALES, leave_out=()):
             "main": {locale: {"delimiters": _quotes(quotes)}}
         }
         files[f"{directory}/characters.json"] = {
-            "main": {locale: {"characters": {"punctuation": punctuation}}}
+            "main": {locale: {"characters": {
+                "punctuation": punctuation,
+                **dict(zip(
+                    ("exemplarCharacters", "auxiliary", "index"),
+                    LETTERS.get(locale, LETTERS["und"]), strict=False,
+                )),
+            }}}
         }
     for locale, names in NAMES.items():
         files[f"cldr-localenames-full/main/{locale}/languages.json"] = {
@@ -353,6 +368,35 @@ def test_quotation_and_punctuation_marks():
         assert result[code] == {"punctuation_locale": "", "punctuation": {}}
 
 
+def test_alphabets():
+    parts = builder.read_package(PACKAGE, 10**6)
+    result = builder.build_alphabets(
+        {
+            "aaa": _entry("aaa", "aa", "Latn", "XA"),
+            "aab": _entry("aab", "aa", "Arab"),
+            "aac": _entry("aac", "aa", "Cyrl"),
+            "ccc": _entry("ccc", "cc"),
+        },
+        parts,
+    )
+    alphabets = {
+        "aa": {
+            "letters": "a b ch \u00e4", "other_letters": "q",
+            "index_letters": "A B CH \u00c4",
+        },
+        "aa-Arab": {
+            "letters": "\u0627 \u0628", "other_letters": "", "index_letters": "",
+        },
+        "aa-XB": {"letters": "a b", "other_letters": "", "index_letters": ""},
+    }
+    assert result["aaa"] == {"alphabet_locale": "aa", "alphabets": alphabets}
+    assert result["aab"]["alphabet_locale"] == "aa-Arab"
+    # The letters of another script are not used.
+    assert result["aac"]["alphabet_locale"] == ""
+    # The root has no letters, so nothing is known.
+    assert result["ccc"] == {"alphabet_locale": "", "alphabets": {}}
+
+
 @pytest.mark.parametrize("text", ["", "a b", "[a {b]", "[a [b]]", "[{}]"])
 def test_unknown_set_of_characters_is_an_error(text):
     with pytest.raises(ValueError, match="set of characters"):
@@ -395,6 +439,9 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     assert shown["plural_locale"] == "aa-Arab"
     assert shown["punctuation_locale"] == ""
     assert shown["quotation_marks"] == {}
+    assert shown["alphabet_locale"] == "aa-Arab"
+    assert shown["letters"] == "\u0627 \u0628"
+    assert "alphabets" not in shown
     assert set(shown["plural_rules"]) == {"aa", "aa-Arab"}
     assert shown["name"] == "aaa"
     cli.main(["show", "zzz"])
@@ -412,6 +459,7 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     [
         show.FORMATS_FILENAME, show.NAMES_FILENAME, show.REGIONS_FILENAME,
         show.PLURALS_FILENAME, show.PUNCTUATION_FILENAME,
+        show.ALPHABETS_FILENAME,
     ],
 )
 def test_show_works_with_a_broken_file(

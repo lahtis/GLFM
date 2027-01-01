@@ -141,6 +141,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Alphabets:** the `formats` step also writes `alphabets.json`, which has the letters of
+  the languages from CLDR. `glfm show --json` has the letters of the default script.
+  The CLDR package is downloaded again once.
 - **Quotation and punctuation marks:** the `formats` step also writes `punctuation.json`
   from CLDR. `glfm show` shows the quotation marks, and with `--json` also the
   punctuation marks. The CLDR package is downloaded again once.
@@ -151,8 +154,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **`glfm pipeline --continue`:** goes on with an interrupted run from the step that was
   not finished, with the same steps and options. The finished steps are not run again.
   A run with the same command used to start from the beginning.
-- **Roadmap:** `docs/en/roadmap.md` lists the data that could be added from CLDR, such as
-  alphabets.
+- **Roadmap:** `docs/en/roadmap.md` tells which data of CLDR is not going to be added,
+  such as flags.
 - **Time formats, and formats of the regions:** the `formats` step also writes
   `region_formats.json`, which has the date and time formats of every CLDR locale of a
   language, such as `en-GB` and `se-FI`. `glfm show` shows the time format. The CLDR

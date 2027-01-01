@@ -17,16 +17,7 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 - **MCP server (later):** let AI assistants that cannot run commands look up
   language data. Assistants that can run commands use `glfm show --json`.
 
-### More data from CLDR
-
-The `formats` step already downloads a package that has all the files below. New data
-goes to files of its own, next to `language_formats.json`. An unknown fact is left
-empty. The items are in the order in which to add them.
-
-- **Alphabets:** the letters that a language uses, from `characters.json`. They help to
-  check keyboards and translations.
-
-Not planned:
+### Data of CLDR that is not planned
 
 - **Flags:** a flag belongs to a country and not to a language.
 - **Keyboard layouts and dictionaries of input methods:** they belong to the input method,

@@ -43,6 +43,7 @@ GLFM/
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
 │           ├── build_language_formats.py # Files of formats, names, plurals, marks, letters and scripts
+│           ├── build_writing_status.py # Written and unwritten languages
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -64,6 +65,7 @@ directory, not in the repo:
 ├── plural_rules.json              # Plural rules of the languages
 ├── punctuation.json               # Quotation and punctuation marks
 ├── alphabets.json                 # Letters of the languages
+├── writing_status.json            # Written and unwritten languages
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages

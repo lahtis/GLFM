@@ -282,6 +282,42 @@ therefore also writes `scripts.json`, whose keys are ISO 15924 codes. Use it wit
 The last three are `null` if CLDR does not know the answer. A script that is not in CLDR
 is not in the file.
 
+## Written and unwritten languages
+
+The field `written` of `unified_languages.json` tells that the script of the language is
+known. Most of the scripts come from CLDR, which also has the likely script of languages
+that are not written. `writing_status.json` tells whether the language really is written:
+```bash
+python3 -m glfm.tools.build_writing_status
+```
+The pipeline does this in the writing step.
+```json
+{
+  "cic": {
+    "writing_status": "",
+    "sil_unwritten": true,
+    "scripts_in_use": ["Latn"]
+  }
+}
+```
+
+- `sil_unwritten` is `true` if [langtags](https://github.com/silnrsi/langtags) of SIL marks
+  all tags of the language as not written, or gives them the script code `Zxxx`. `false`
+  means only that there is no mark, and `null` that SIL does not have the language.
+- `scripts_in_use` has the scripts of
+  [LinguaMeta](https://github.com/google-research/url-nlp/tree/main/linguameta) of Google.
+  Scripts that Google has only assumed from the country are left out, and so are those
+  that are only historical or for transliteration. Many scripts come from Wiktionary.
+  The list is empty if Google does not know the script.
+
+| `writing_status` | When |
+| :---- | :---- |
+| `written` | Google has a script, and SIL does not mark the language as not written |
+| `unwritten` | SIL marks the language as not written, and Google has no script |
+| empty | The sources disagree, as in the example, or neither of them knows |
+
+The other fields of the database and the nearest languages do not depend on this file.
+
 ## Optional source files
 
 `written_languages.json` and `wiktionary_languages.json` are read from the data

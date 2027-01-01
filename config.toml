@@ -4,7 +4,7 @@
 # config_version tracks the structure of DEFAULT_CONFIG in config.py.
 # Bump it when the structure changes (not on every package release).
 
-config_version = 14
+config_version = 15
 
 [sources.iso_639_3]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
@@ -40,6 +40,22 @@ url = "https://github.com/unicode-org/cldr-json/releases/download/48.0.0/cldr-48
 sha256 = "25ab2651a1a874dd62a727d3c213d7c6bf0fc269b09d2937f0499b82d99fa58e"
 timeout = 300
 max_size_mb = 300
+
+[sources.langtags]
+# Languages that are not written, from SIL
+# Used by: python3 -m glfm.tools.build_writing_status
+url = "https://ldml.api.sil.org/langtags.json"
+timeout = 60
+max_size_mb = 50
+
+[sources.linguameta]
+# Scripts in which languages are written, from Google
+# Used by: python3 -m glfm.tools.build_writing_status
+# The address has the commit, so the data does not change by itself.
+# max_size_mb limits the download and the files that are read from it.
+url = "https://codeload.github.com/google-research/url-nlp/zip/452a21ad3dae5668c06ceeac21ff073e1e40f9be"
+timeout = 60
+max_size_mb = 100
 
 [sources.wikidata]
 endpoint = "https://query.wikidata.org/sparql"

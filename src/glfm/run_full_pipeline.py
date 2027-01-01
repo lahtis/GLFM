@@ -41,6 +41,8 @@ STEPS = [
      "glfm.build_unified", "producer"),
     ("formats",   "Build formats, names, plurals, marks, letters and scripts",
      "glfm.tools.build_language_formats", "optional"),
+    ("writing",   "Build writing status",
+     "glfm.tools.build_writing_status", "optional"),
     ("compute",   "Compute nearest languages",
      "glfm.tools.compute_nearest_languages", "producer"),
     ("consumer",  "Build consumer dataset",

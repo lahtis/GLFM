@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Written and unwritten languages:** the new `writing` step of the pipeline writes
+  `writing_status.json` from langtags of SIL and LinguaMeta of Google. `glfm show` shows
+  the status. The field `written` of `unified_languages.json` does not change.
+  `config_version` is now 15.
+
 ## [2.1.0] — 2027-01-01
 
 ### Added

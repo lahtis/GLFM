@@ -44,7 +44,8 @@ log = logging.getLogger(__name__)
 #   12 — added backups.keep
 #   13 — added sources.iso_639_3.fallback_url
 #   14 — added download_conf
-CONFIG_VERSION = 14
+#   15 — added sources.langtags and sources.linguameta
+CONFIG_VERSION = 15
 
 # Addresses and sums of the published datasets. The file is in the package.
 DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
@@ -148,6 +149,22 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "timeout": 300,
             "max_size_mb": 300,
         },
+        "langtags": {
+            # Languages that are not written, for writing_status.json
+            "url": "https://ldml.api.sil.org/langtags.json",
+            "timeout": 60,
+            "max_size_mb": 50,
+        },
+        "linguameta": {
+            # Scripts in which languages are written, for writing_status.json
+            # The address has the commit, so the data does not change by itself.
+            "url": (
+                "https://codeload.github.com/google-research/url-nlp/zip/"
+                "452a21ad3dae5668c06ceeac21ff073e1e40f9be"
+            ),
+            "timeout": 60,
+            "max_size_mb": 100,
+        },
         "wikidata": {
             "endpoint": "https://query.wikidata.org/sparql",
         },
@@ -239,6 +256,8 @@ ENV_MAP = {
     ),
     "GLFM_CLDR_PACKAGE_URL": ("sources", "cldr_package", "url"),
     "GLFM_CLDR_PACKAGE_SHA256": ("sources", "cldr_package", "sha256"),
+    "GLFM_LANGTAGS_URL": ("sources", "langtags", "url"),
+    "GLFM_LINGUAMETA_URL": ("sources", "linguameta", "url"),
     "GLFM_WIKIDATA_ENDPOINT": ("sources", "wikidata", "endpoint"),
     "GLFM_GLOTTOLOG_TREE_URL": ("sources", "glottolog", "tree_url"),
     "GLFM_GLOTTOLOG_CSV_URL": ("sources", "glottolog", "csv_url"),

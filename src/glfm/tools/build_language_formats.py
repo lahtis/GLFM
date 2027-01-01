@@ -367,7 +367,10 @@ def _write_atomically(path: Path, data: bytes) -> None:
         ) from e
 
 
-def _download(url: str, user_agent: str, timeout: int, max_bytes: int) -> bytes:
+def _download(
+    url: str, user_agent: str, timeout: int, max_bytes: int,
+    source: str = SOURCE,
+) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": user_agent})
     try:
         with safe_urlopen(request, timeout=timeout) as response:
@@ -379,7 +382,7 @@ def _download(url: str, user_agent: str, timeout: int, max_bytes: int) -> bytes:
         )
         raise OperationalError(
             str(e),
-            source=SOURCE,
+            source=source,
             kind=e.kind,
             status_code=e.status_code,
             temporary=retryable,

@@ -117,6 +117,7 @@ GLFM/
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
 │           ├── build_language_formats.py # Files of formats, names, plurals, marks, letters and scripts
+│           ├── build_writing_status.py # Written and unwritten languages
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -138,6 +139,7 @@ directory, not in the repo:
 ├── plural_rules.json              # Plural rules of the languages
 ├── punctuation.json               # Quotation and punctuation marks
 ├── alphabets.json                 # Letters of the languages
+├── writing_status.json            # Written and unwritten languages
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages
@@ -261,7 +263,7 @@ assigned a code to 5,311 of 7,928 languages.
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build unified → build formats → compute nearest → build consumer → validate → report → visualize
+generate ISO → build glottolog → build unified → build formats → build writing status → compute nearest → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -270,6 +272,7 @@ generate ISO → build glottolog → build unified → build formats → compute
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
+| writing | `glfm.tools.build_writing_status` | Tell which languages are written, from the data of SIL and Google (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -359,7 +362,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 14
+config_version = 15
 
 [sources.iso_639_3]
 
@@ -660,6 +663,8 @@ A 6-decimal version of `distance`. Use it for precise sorting
 - **URIEL / lang2vec:** Typological vector representations.  
 - **ISO 639:** Language code standards (ISO 639-1, 639-2, 639-3, 639-5).  
 - **CLDR / Wiktionary:** Locale display names, own names of the languages, scripts, text directions, date and time formats, plural rules, punctuation, alphabets.
+- **SIL langtags:** [Language tags](https://github.com/silnrsi/langtags) – languages that are not written. MIT License.
+- **LinguaMeta:** Ritchie, Sandy & van Esch, Daan & Okonkwo, Uche & Vashishth, Shikhar & Drummond, Emily. [LinguaMeta](https://github.com/google-research/url-nlp/tree/main/linguameta) – scripts in use. Google's own data is CC BY 4.0, and the other sources have their own licenses.
 - **Wiktextract:** Raw Wiktionary extracts for POS statistics (optional).
 
 ---

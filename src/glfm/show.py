@@ -36,6 +36,8 @@ PLURALS_FILENAME = "plural_rules.json"
 PUNCTUATION_FILENAME = "punctuation.json"
 # Letters of every locale that has its own
 ALPHABETS_FILENAME = "alphabets.json"
+# Whether the languages are written, from glfm.tools.build_writing_status
+WRITING_FILENAME = "writing_status.json"
 # Date and time formats of every locale of the languages
 REGIONS_FILENAME = "region_formats.json"
 
@@ -105,12 +107,14 @@ def _load_entry(filename: str, code: str) -> dict | None:
 
 
 def load_formats(code: str) -> dict:
-    """Return the direction, formats, own name and plural rules of a language.
+    """Return the data of a language that is in files of its own.
 
     The files are optional. Without them, the result is empty.
     """
     result: dict = {}
-    for filename in (FORMATS_FILENAME, NAMES_FILENAME, PLURALS_FILENAME):
+    for filename in (
+        FORMATS_FILENAME, NAMES_FILENAME, PLURALS_FILENAME, WRITING_FILENAME,
+    ):
         result.update(_load_entry(filename, code) or {})
     regions = _load_entry(REGIONS_FILENAME, code)
     if regions is not None:
@@ -241,6 +245,7 @@ def format_language(
         ("ISO 639", ", ".join(value for value in codes if value)),
         ("Type", LANGUAGE_TYPES.get(language_type, language_type)),
         ("Script", script),
+        ("Writing", formats.get("writing_status")),
         ("Direction", DIRECTION_NAMES.get(direction, direction)),
         ("Region", entry.get("default_region")),
         ("Date", " | ".join(

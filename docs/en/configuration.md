@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 14
+config_version = 15
 
 [sources.iso_639_3]
 
@@ -96,6 +96,8 @@ setting each:
 | `GLFM_CLDR_LANGUAGE_DATA_URL` | `sources.cldr.language_data_url` |
 | `GLFM_CLDR_PACKAGE_URL` | `sources.cldr_package.url` |
 | `GLFM_CLDR_PACKAGE_SHA256` | `sources.cldr_package.sha256` |
+| `GLFM_LANGTAGS_URL` | `sources.langtags.url` |
+| `GLFM_LINGUAMETA_URL` | `sources.linguameta.url` |
 | `GLFM_WIKIDATA_ENDPOINT` | `sources.wikidata.endpoint` |
 | `GLFM_GLOTTOLOG_TREE_URL` | `sources.glottolog.tree_url` |
 | `GLFM_GLOTTOLOG_CSV_URL` | `sources.glottolog.csv_url` |

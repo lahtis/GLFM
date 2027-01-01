@@ -2,7 +2,7 @@
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build unified → build formats → compute nearest → build consumer → validate → report → visualize
+generate ISO → build glottolog → build unified → build formats → build writing status → compute nearest → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -11,6 +11,7 @@ generate ISO → build glottolog → build unified → build formats → compute
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
+| writing | `glfm.tools.build_writing_status` | Tell which languages are written, from the data of SIL and Google (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -27,7 +28,7 @@ generate ISO → build glottolog → build unified → build formats → compute
 | :---- | :---- | :---- |
 | required | generate, glottolog, build, compute, consumer | The pipeline stops |
 | validator | bcp47, fallbacks, iso, pos, glotto, report | The pipeline goes on, and ends with an error |
-| optional | pos_stats, formats, viz | The pipeline goes on |
+| optional | pos_stats, formats, writing, viz | The pipeline goes on |
 
 Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
@@ -80,6 +81,9 @@ The formats step downloads the CLDR package (82.5 MB in version 48.0.0) only onc
 again when its address changes. If it fails, the old `language_formats.json`,
 `region_formats.json`, `language_names.json`, `plural_rules.json`,
 `punctuation.json`, `alphabets.json` and `scripts.json` are kept and the pipeline goes on.
+
+The writing step downloads both of its sources every time. If one of them fails, the old
+`writing_status.json` is kept and the pipeline goes on.
 
 ## Backups
 

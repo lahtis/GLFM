@@ -80,8 +80,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--research", metavar="LANGUAGE",
         help=(
-            "show all data of a language in the research dataset, and exit "
-            "(the same as: show LANGUAGE --tier research --json)"
+            "show all data of a language in the research dataset, and exit; "
+            "add --json to get the errors as JSON too"
         ),
     )
     commands = parser.add_subparsers(
@@ -98,8 +98,8 @@ def main(argv: list[str] | None = None) -> int:
         from glfm import show
 
         return show.main(
-            ["--tier", "research", "--json", *args[1:]],
-            prog="glfm --research",
+            ["--tier", "research", *args[1:]],
+            prog="glfm --research", all_data=True,
         )
     if args and args[0] in COMMANDS:
         module = importlib.import_module(COMMANDS[args[0]][0])

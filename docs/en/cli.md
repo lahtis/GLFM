@@ -21,7 +21,7 @@ glfm show finn1318              # Glottocode
 glfm show Northern Sami         # the whole English name
 glfm show Greek                 # part of a name: lists the languages
 glfm show fin --neighbors 10
-glfm show fin --json            # all data
+glfm show fin --json            # all data, for programs and AI
 ```
 - The dataset must be [downloaded](datasets.md) or built first. The research
   dataset is used if it exists, and otherwise the consumer dataset. Choose one
@@ -45,8 +45,45 @@ glfm show fin --json            # all data
 glfm --research fin
 glfm --research fin --neighbors 10
 ```
-The language can be given in the same ways as to `glfm show`. This is a shortcut for `glfm show fin --tier research --json`. It needs the
-research dataset: `glfm download --tier research`.
+The language can be given in the same ways as to `glfm show`, and the data is always
+JSON. Add `--json` to get the errors and the lists of languages as JSON too. The
+command needs the research dataset: `glfm download --tier research`.
+
+## Output for programs and AI
+```bash
+glfm show fi --json
+glfm --research Greek --json
+```
+With `--json`, the answer is always one JSON object in the standard output:
+- **One language was found:** the exit code is 0, and the object has the
+  [fields of the language](data-structure.md).
+- **Otherwise:** the exit code is 1, and the object has the field `error`, which
+  the data of a language never has.
+
+```json
+{
+  "error": "not_found",
+  "message": "Language not found: Modern Greek",
+  "query": "Modern Greek",
+  "matches": [
+    {
+      "code": "ell",
+      "name": "Modern Greek (1453-)"
+    }
+  ],
+  "total_matches": 1
+}
+```
+
+| `error` | Meaning |
+| :---- | :---- |
+| `not_found` | Nothing matches. `matches` has the languages whose name contains the text |
+| `ambiguous` | Several languages have the name. `matches` has them |
+| `dataset` | The dataset is missing or broken. There is only `message`, which tells what to do |
+
+Choose a language from `matches` and give its `code`. `total_matches` is larger than
+the length of `matches` if `show.matches` limits the list. Warnings go to the
+standard error. Wrong options give the exit code 2 and a text, not JSON.
 
 ## Download a dataset
 ```bash

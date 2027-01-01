@@ -64,6 +64,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **`--json` for programs and AI:** with `glfm show` and `glfm --research`, the
+  answer is always a JSON object. If one language is not found, it has the field
+  `error` and the languages that match.
 - **`glfm show`:** shows the data of a language, which is given as an ISO 639 code,
   a language tag such as `fi-Latn-FI`, a Glottocode or an English name.
   `glfm download` and `python3 -m glfm` are new too.

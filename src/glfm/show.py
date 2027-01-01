@@ -177,7 +177,51 @@ def format_language(languages: dict, code: str, neighbors: int) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None, prog: str | None = None) -> int:
+def _print_json(data: dict) -> None:
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def _report_no_result(
+    languages: dict, query: str, codes: list[str], limit: int,
+    error: str, as_json: bool,
+) -> None:
+    """Tell that the query did not give one language, and list the others.
+
+    JSON goes to the standard output, and text to the standard error.
+    """
+    message = (
+        f"Several languages have the name {query}"
+        if error == "ambiguous" else f"Language not found: {query}"
+    )
+    shown = codes[:max(limit, 0)]
+    if as_json:
+        _print_json({
+            "error": error,
+            "message": message,
+            "query": query,
+            "matches": [
+                {"code": code, "name": languages[code].get("name")}
+                for code in shown
+            ],
+            "total_matches": len(codes),
+        })
+        return
+    print(message, file=sys.stderr)
+    if not codes:
+        return
+    if error == "not_found":
+        print("Names that contain it:", file=sys.stderr)
+    for code in shown:
+        print(f"  {_name(languages, code)}", file=sys.stderr)
+    if len(codes) > len(shown):
+        print(f"  and {len(codes) - len(shown)} more", file=sys.stderr)
+
+
+def main(
+    argv: list[str] | None = None, prog: str | None = None,
+    all_data: bool = False,
+) -> int:
+    """Run the command. With all_data, a found language is always JSON."""
     settings = load_config()["show"]
     default_neighbors = settings["neighbors"]
     parser = argparse.ArgumentParser(
@@ -204,7 +248,10 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     )
     parser.add_argument(
         "--json", action="store_true",
-        help="Print all data of the language as JSON",
+        help=(
+            "Print all data of the language as JSON. Lists of languages and "
+            "errors are JSON too, for programs and AI"
+        ),
     )
     args = parser.parse_args(argv)
     if args.neighbors is not None and args.neighbors < 0:
@@ -215,40 +262,34 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     try:
         languages = load_dataset(find_dataset(args.tier))
     except (OperationalError, DataError) as exc:
-        log.error("%s", exc)
+        # str(exc) ends with the source, which looks like a part of the command.
+        message = exc.args[0]
+        if args.json:
+            _print_json({"error": "dataset", "message": message})
+        else:
+            log.error("%s", message)
         return 1
 
     # A name can have spaces: glfm show Northern Sami
     query = " ".join(args.language)
     found = find_languages(languages, query)
-    if not found:
-        print(f"Language not found: {query}", file=sys.stderr)
-        # Only a list, even for one name: a program that gives an unknown code
-        # must not get another language.
-        similar = find_by_part(languages, query)
-        if similar:
-            print("Names that contain it:", file=sys.stderr)
-            shown = similar[:max(settings["matches"], 0)]
-            for code in shown:
-                print(f"  {_name(languages, code)}", file=sys.stderr)
-            if len(similar) > len(shown):
-                print(
-                    f"  and {len(similar) - len(shown)} more", file=sys.stderr
-                )
-        return 1
-    if len(found) > 1:
-        print(f"Several languages have the name {query}:", file=sys.stderr)
-        for code in found:
-            print(f"  {_name(languages, code)}", file=sys.stderr)
+    if len(found) != 1:
+        # Similar names are only listed, even if there is one: a program that
+        # gives an unknown code must not get another language.
+        _report_no_result(
+            languages, query, found or find_by_part(languages, query),
+            settings["matches"], "ambiguous" if found else "not_found",
+            args.json,
+        )
         return 1
 
     code = found[0]
-    if args.json:
+    if args.json or all_data:
         entry = dict(languages[code])
         if args.neighbors is not None:
             nearest = entry.get("nearest_languages") or []
             entry["nearest_languages"] = nearest[:args.neighbors]
-        print(json.dumps(entry, ensure_ascii=False, indent=2))
+        _print_json(entry)
     else:
         count = (
             default_neighbors if args.neighbors is None else args.neighbors

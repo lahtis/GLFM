@@ -269,3 +269,47 @@ def test_the_list_has_a_limit(dataset, monkeypatch, capsys):
     assert "Same (ccc)" in text
     assert "Same (ddd)" not in text
     assert "and 1 more" in text
+
+
+COMMANDS_WITH_JSON = pytest.mark.parametrize(
+    "command", [["show"], ["--research"]]
+)
+
+
+@COMMANDS_WITH_JSON
+def test_json_lists_the_matches(dataset, monkeypatch, capsys, command):
+    assert cli.main([*command, "alph", "--json"]) == 1
+    output = capsys.readouterr()
+    assert json.loads(output.out) == {
+        "error": "not_found",
+        "message": "Language not found: alph",
+        "query": "alph",
+        "matches": [{"code": "aaa", "name": "Alpha"}],
+        "total_matches": 1,
+    }
+    assert output.err == ""
+
+    assert cli.main([*command, "zzz", "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["matches"] == []
+
+    monkeypatch.setenv("GLFM_SHOW_MATCHES", "1")
+    assert cli.main([*command, "same", "--json"]) == 1
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["error"] == "ambiguous"
+    assert answer["matches"] == [{"code": "ccc", "name": "Same"}]
+    assert answer["total_matches"] == 2
+
+
+@COMMANDS_WITH_JSON
+def test_json_tells_about_a_missing_dataset(data_dir, capsys, command):
+    assert cli.main([*command, "aaa", "--json"]) == 1
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["error"] == "dataset"
+    assert "glfm download" in answer["message"]
+    assert "source=" not in answer["message"]
+
+
+@COMMANDS_WITH_JSON
+def test_json_of_a_language_has_no_error(dataset, capsys, command):
+    assert cli.main([*command, "aa-XA", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == LANGUAGES["aaa"]

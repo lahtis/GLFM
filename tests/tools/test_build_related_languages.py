@@ -48,7 +48,7 @@ def _build(
 ):
     return builder.build_related_languages(
         languages, macro or {}, likely or {},
-        consumer_codes(languages, {"unw"}, set()), limit, two, ignored
+        consumer_codes(languages, {"unw"}, set(), {"L"}), limit, two, ignored
     )
 
 

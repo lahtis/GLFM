@@ -289,7 +289,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | merge | `glfm.tools.merge_language_data` | Merge the formats, names, alphabets, relatives and other files of the languages into the research dataset |
-| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages without sign languages, and without the data of lang2vec) |
+| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living and constructed written languages without sign languages, and without the data of lang2vec) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
@@ -380,7 +380,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 22
+config_version = 23
 
 [sources.iso_639_3]
 

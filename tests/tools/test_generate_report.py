@@ -219,7 +219,7 @@ def test_consumer_report_tells_what_was_left_out(tmp_path, monkeypatch) -> None:
         "one": entry(related_languages=relatives, nearest_languages=[]),
         "two": entry(related_languages=[]),
         "ext": entry("E", ["sign1238"]),
-        "con": entry("C"),
+        "his": entry("H"),
         "new": entry("X"),
         "sig": entry(lineage=["aaaa1111", "sign1238"]),
         "unw": entry(),
@@ -248,7 +248,7 @@ def test_consumer_report_tells_what_was_left_out(tmp_path, monkeypatch) -> None:
         "research_languages": 8,
         "languages": 6,
         "reasons": {
-            "Type: extinct": 1, "Type: constructed": 1, "Type: X": 1,
+            "Type: extinct": 1, "Type: historical": 1, "Type: X": 1,
             "Group: Name of sign1238": 1, "Unwritten": 1,
             "Not known to be written": 1,
         },

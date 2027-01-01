@@ -59,6 +59,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Constructed languages in the consumer dataset:** written constructed languages, such as
+  Esperanto, are no longer left out. The types of the languages are in the new setting
+  `consumer.language_types`, and `config_version` is now 23.
 - **Breaking: each dataset has a validation report of its own,** with its own title, number of
   languages and coverage. Earlier both had the same report, which told about the research
   dataset. The report step runs all validators also for the consumer dataset. The reports are

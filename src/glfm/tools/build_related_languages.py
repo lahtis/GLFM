@@ -41,6 +41,7 @@ from glfm.paths import get_data_dir
 from glfm.show import RELATED_FILENAME, WRITING_FILENAME
 from glfm.tools.build_consumer_dataset import (
     consumer_codes,
+    consumer_types,
     left_out_groups,
     load_unwritten,
 )
@@ -230,6 +231,7 @@ def main() -> int:
                 consumer_codes(
                     languages, load_unwritten(data_dir / WRITING_FILENAME),
                     left_out_groups(),
+                    consumer_types(),
                 ),
                 settings["max_languages"],
                 settings["two_letter_languages"],

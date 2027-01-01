@@ -29,6 +29,7 @@ from glfm.tools.build_consumer_dataset import (
     CONSUMER_FILENAME,
     consumer_codes,
     consumer_entry,
+    consumer_types,
     left_out_groups,
     load_unwritten,
 )
@@ -84,7 +85,9 @@ def validate_consumer(
     consumer: dict, research: dict, unwritten: set[str]
 ) -> list[str]:
     """Check that the consumer dataset agrees with the research dataset."""
-    expected = consumer_codes(research, unwritten, left_out_groups())
+    expected = consumer_codes(
+        research, unwritten, left_out_groups(), consumer_types()
+    )
     errors = [
         f"{code}: missing from the consumer dataset"
         for code in sorted(expected - consumer.keys())

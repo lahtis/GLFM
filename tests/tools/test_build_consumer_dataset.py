@@ -66,7 +66,7 @@ def test_dead_and_unwritten_languages_are_left_out(build, caplog, capsys):
     assert list(result) == ["aaa", "ccc", "ddd", "ggg"]
     text = capsys.readouterr().out
     assert "  unwritten: 1\n" in text
-    assert "  not_living_written: 2\n" in text
+    assert "  type_or_not_written: 2\n" in text
     assert caplog.text == ""
 
 
@@ -105,3 +105,20 @@ def test_merged_data_is_kept_without_the_relatives_that_are_left_out(build):
     result = build(json.dumps(STATUS), languages=languages)
     assert result["aaa"]["native_name"] == "Alfa"
     assert result["aaa"]["related_languages"] == [{"lang": "ccc"}, {"lang": "ggg"}]
+
+
+def test_types_of_the_languages_are_in_the_settings(build, monkeypatch):
+    languages = {
+        **LANGUAGES,
+        "con": _language(language_type="C"),
+        "cun": _language(language_type="C", written=False),
+        "his": _language(language_type="H"),
+        "non": _language(language_type=""),
+    }
+    monkeypatch.delenv("GLFM_CONSUMER_LANGUAGE_TYPES", raising=False)
+    # Constructed languages are in the dataset, if they are written.
+    living = ["aaa", "ccc", "ddd", "ggg"]
+    status = json.dumps(STATUS)
+    assert list(build(status, languages)) == [*living, "con", "non"]
+    monkeypatch.setenv("GLFM_CONSUMER_LANGUAGE_TYPES", "L")
+    assert list(build(status, languages)) == [*living, "non"]

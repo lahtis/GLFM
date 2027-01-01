@@ -35,13 +35,15 @@ RESEARCH_FIELDS = (
 )
 
 
-def is_living_written_language(lang_data: dict) -> bool:
-    if not lang_data.get("written", False):
+def is_written_and_of_types(entry: dict, types: set[str]) -> bool:
+    """Tell whether a language is written and its type is one of the types.
+
+    A language whose type is not known is accepted.
+    """
+    if not entry.get("written", False):
         return False
-    ltype = lang_data.get("language_type", "")
-    if ltype:
-        return bool(ltype == "L")
-    return True
+    language_type = entry.get("language_type", "")
+    return not language_type or language_type in types
 
 
 def left_out_groups() -> set[str]:
@@ -49,24 +51,34 @@ def left_out_groups() -> set[str]:
     return set(load_config()["consumer"]["left_out_groups"].split())
 
 
+def consumer_types() -> set[str]:
+    """Return the types of the languages that are in the consumer dataset."""
+    return set(load_config()["consumer"]["language_types"].split())
+
+
 def consumer_codes(
-    languages: dict, unwritten: set[str], groups: set[str]
+    languages: dict, unwritten: set[str], groups: set[str], types: set[str]
 ) -> set[str]:
     """Return the languages of the consumer dataset.
 
-    They are living and written, and not in the groups of Glottolog, which are
-    by default the sign languages.
+    They are written and of the types, which are by default the living and the
+    constructed languages. They are not in the groups of Glottolog, which are by
+    default the sign languages.
     """
     return {
         code for code, entry in languages.items()
-        if is_living_written_language(entry)
+        if is_written_and_of_types(entry, types)
         and code not in unwritten
         and groups.isdisjoint((entry.get("glottolog") or {}).get("lineage") or [])
     }
 
 
 def count_left_out(
-    languages: dict, codes: set[str], unwritten: set[str], groups: set[str]
+    languages: dict,
+    codes: set[str],
+    unwritten: set[str],
+    groups: set[str],
+    types: set[str],
 ) -> Counter[str]:
     """Count the languages that are not in the consumer dataset, by reason.
 
@@ -80,7 +92,7 @@ def count_left_out(
         ltype = entry.get("language_type", "")
         tree = entry.get("glottolog") or {}
         lineage = tree.get("lineage") or []
-        if ltype and ltype != "L":
+        if ltype and ltype not in types:
             reason = f"Type: {LANGUAGE_TYPES.get(ltype, ltype)}"
         elif found := [i for i, group in enumerate(lineage) if group in groups]:
             names = tree.get("lineage_names") or lineage
@@ -202,7 +214,8 @@ def build_consumer_dataset(
         )
 
     unwritten = load_unwritten(input_path.parent / WRITING_FILENAME)
-    codes = consumer_codes(full_data, unwritten, left_out_groups())
+    types = consumer_types()
+    codes = consumer_codes(full_data, unwritten, left_out_groups(), types)
     log.info("Languages to keep: %d/%d", len(codes), len(full_data))
 
     limited: dict = {}
@@ -212,7 +225,8 @@ def build_consumer_dataset(
     for code, data in full_data.items():
         if code not in codes:
             skip_reasons[
-                "not_living_written" if not is_living_written_language(data)
+                "type_or_not_written"
+                if not is_written_and_of_types(data, types)
                 else "unwritten" if code in unwritten
                 else "left_out_group"
             ] += 1

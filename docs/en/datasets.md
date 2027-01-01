@@ -56,9 +56,10 @@ makes sense to try again later.
 
 ## Consumer dataset
 
-The consumer dataset contains only living written languages, and only such
+The consumer dataset contains only living and constructed written languages, and only such
 languages are their relatives. These languages are left out:
-- languages that are not living (`language_type` is not `L`)
+- languages whose `language_type` is not in the setting `consumer.language_types`, by default
+  `L` (living) and `C` (constructed), so extinct, ancient and historical languages
 - languages without a known script (`written` is `false`)
 - languages that are not written according to
   [`writing_status.json`](language-tags.md#written-and-unwritten-languages). If the status

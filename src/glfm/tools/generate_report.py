@@ -32,6 +32,7 @@ from glfm.packages import report_path
 from glfm.paths import get_bundled_data_dir, get_data_dir
 from glfm.tools.build_consumer_dataset import (
     WRITING_FILENAME,
+    consumer_types,
     count_left_out,
     left_out_groups,
     load_unwritten,
@@ -265,7 +266,7 @@ def describe_left_out(data_dir: Path) -> dict:
         )
         reasons = count_left_out(
             research, set(consumer), load_unwritten(data_dir / WRITING_FILENAME),
-            left_out_groups(),
+            left_out_groups(), consumer_types(),
         )
         fields = {field for entry in research.values() for field in entry}
         fields -= {field for entry in consumer.values() for field in entry}

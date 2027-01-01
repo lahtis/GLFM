@@ -28,6 +28,28 @@ localization, and NLP workflows.
 
 ---
 
+## Documentation
+
+| Document | Contents |
+| :---- | :---- |
+| [Documentation index](docs/en/README.md) | Table of contents of the documentation |
+| [Features](docs/en/features.md) | What GLFM offers |
+| [Requirements and installation](docs/en/installation.md) | Python versions, extras, installing for users and developers |
+| [Quick start](docs/en/quick-start.md) | Install, get the data and read it in Python |
+| [Consumer and research datasets](docs/en/datasets.md) | Download and read the prebuilt datasets |
+| [Data structure](docs/en/data-structure.md) | Fields of `unified_languages.json` |
+| [ISO 639-5 assignment](docs/en/iso-639-5.md) | How family and group codes are assigned |
+| [Nearest languages](docs/en/nearest-languages.md) | Distance types, fields, memory use and coverage |
+| [POS statistics](docs/en/pos-statistics.md) | Optional statistics from Wiktextract |
+| [Data sources](docs/en/data-sources.md) | Sources and acknowledgments |
+| [Pipeline overview](docs/en/pipeline.md) | Steps and modules |
+| [Command line](docs/en/cli.md) | Options of the full pipeline |
+| [Validation and reports](docs/en/validation.md) | Checks and reports |
+| [Configuration](docs/en/configuration.md) | `config.toml` and environment variables |
+| [Directory structure](docs/en/directory-structure.md) | Where the files are |
+
+---
+
 ## Features
 
 - **6,554–7,928 Languages:** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
@@ -53,6 +75,8 @@ GLFM/
 ├── LICENSE
 ├── CHANGELOG.md                   # Version history
 ├── VENDORED.md 
+├── docs/
+│   └── en/                        # Documentation
 ├── output/                        # Pipeline outputs (.gitignore)
 │   ├── unified/                   # unified_languages.json, languages_top20.json.gz
 │   ├── validation/                # validation_report.md/html, errors

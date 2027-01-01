@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Documentation in `docs/en/`:** the contents of the README are now also in
+  a file of their own for each feature, with a table of contents in
+  `docs/en/README.md`. The README links to the files and keeps its contents.
+  The source distribution includes the documentation.
+
 ## [1.2.1] — 2026-11-21
 
 ### Fixed

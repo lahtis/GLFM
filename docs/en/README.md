@@ -1,0 +1,52 @@
+# GLFM documentation
+
+A JSON language database and validation pipeline covering 6,554 languages
+in the consumer dataset and 7,928 in the research dataset, with extra
+coverage of Uralic languages. The core has no dependencies; an optional
+extra enables nearest-language computation. Built for RSS feeds,
+localization, and NLP workflows.
+
+> See [CHANGELOG.md](../../CHANGELOG.md) for details.
+
+## Getting started
+
+| Document | Contents |
+| :---- | :---- |
+| [Features](features.md) | What GLFM offers |
+| [Requirements and installation](installation.md) | Python versions, extras, installing for users and developers |
+| [Quick start](quick-start.md) | Install, get the data and read it in Python |
+
+## Data
+
+| Document | Contents |
+| :---- | :---- |
+| [Consumer and research datasets](datasets.md) | Download and read the prebuilt datasets |
+| [Data structure](data-structure.md) | Fields of `unified_languages.json` |
+| [ISO 639-5 assignment](iso-639-5.md) | How family and group codes are assigned |
+| [Nearest languages](nearest-languages.md) | Distance types, fields, memory use and coverage |
+| [POS statistics](pos-statistics.md) | Optional statistics from Wiktextract |
+| [Data sources](data-sources.md) | Sources and acknowledgments |
+
+## Pipeline
+
+| Document | Contents |
+| :---- | :---- |
+| [Pipeline overview](pipeline.md) | Steps and modules |
+| [Command line](cli.md) | Options of the full pipeline |
+| [Validation and reports](validation.md) | Checks and reports |
+| [Configuration](configuration.md) | `config.toml` and environment variables |
+| [Directory structure](directory-structure.md) | Where the files are |
+
+## Primary Links
+
+- [Canonical Repository (Codeberg)](https://codeberg.org/lahtis/GLFM)
+- [GitHub Mirror](https://github.com/lahtis/GLFM)
+
+## Contributing & Issues
+
+[https://codeberg.org/lahtis/GLFM](https://codeberg.org/lahtis/GLFM)
+
+## License
+
+Copyright © 2026 Tuomas Lähteenmäki  
+MIT License. See [LICENSE](../../LICENSE) for details.

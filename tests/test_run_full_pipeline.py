@@ -115,6 +115,12 @@ def test_log_has_the_output_of_a_step_that_was_killed(made_up_step):
     assert text.index("started") < text.index("[TIMEOUT]")
 
 
+def test_time_limit_is_not_shown_if_it_is_not_exceeded(made_up_step):
+    ok, text = made_up_step("print('ready')\n")
+    assert ok
+    assert "timeout" not in text.lower()
+
+
 def test_long_output_does_not_stop_the_step(made_up_step):
     ok, text = made_up_step("for i in range(50_000): print('line', i)\n")
     assert ok

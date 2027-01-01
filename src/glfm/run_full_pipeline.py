@@ -217,8 +217,6 @@ def run_step(
     print(f"Module: {module}")
     if extra_args:
         print(f"Args: {' '.join(extra_args)}")
-    if timeout:
-        print(f"Timeout: {timeout}s")
 
     cmd = [sys.executable, "-m", module] + (extra_args or [])
 

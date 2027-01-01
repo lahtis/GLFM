@@ -363,3 +363,25 @@ def test_packages_are_not_needed_without_the_step(
 
 def test_only_known_steps_need_packages():
     assert NEEDED.keys() <= {step[0] for step in pipeline.STEPS}
+
+
+@pytest.mark.parametrize("prog, command", [
+    ("glfm pipeline", "glfm pipeline"),
+    (None, "python3 -m glfm.run_full_pipeline"),
+])
+def test_help_has_the_steps_and_working_examples(capsys, prog, command):
+    with pytest.raises(SystemExit) as error:
+        pipeline.main(["--help"], prog=prog)
+    assert error.value.code == 0
+    lines = capsys.readouterr().out.splitlines()
+    steps = pipeline.available_steps(with_pos=True)
+    shown = [line.split() for line in lines if line.endswith("]")]
+    found = [
+        (words[0], words[-1]) for words in shown
+        if words[-1] in pipeline.KIND_MARKERS.values()
+    ]
+    assert found == [
+        (key, pipeline.KIND_MARKERS[kind]) for key, _, _, kind in steps
+    ]
+    for options, _meaning in pipeline.EXAMPLES:
+        assert f"  {command} {options}".rstrip() in lines

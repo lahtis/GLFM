@@ -78,6 +78,38 @@ def test_every_command_has_its_own_help(command, capsys):
     assert f"usage: glfm {command} " in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("arguments, usage", [
+    (["help"], "usage: glfm [-h]"),
+    (["help", "pipeline"], "usage: glfm pipeline "),
+    (["help", "show"], "usage: glfm show "),
+    (["--help"], "usage: glfm [-h]"),
+    (["--help", "pipeline"], "usage: glfm pipeline "),
+    (["-h", "download"], "usage: glfm download "),
+    (["pipeline", "help"], "usage: glfm pipeline "),
+    (["download", "help"], "usage: glfm download "),
+])
+def test_help_works_as_a_word(arguments, usage, capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(arguments)
+    assert error.value.code == 0
+    assert usage in capsys.readouterr().out
+
+
+def test_help_can_be_the_name_of_a_language(dataset, capsys):
+    _write(dataset / "unified_languages.json.gz", {
+        "hhh": {"name": "Help", "iso639_3": "hhh"},
+    })
+    assert cli.main(["show", "help"]) == 0
+    assert "Help (hhh)" in capsys.readouterr().out
+
+
+def test_help_of_an_unknown_command_is_an_error(capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["help", "unknown"])
+    assert error.value.code == 2
+    assert "pipeline" in capsys.readouterr().err
+
+
 def test_commands_get_their_arguments(monkeypatch, tmp_path, capsys):
     from glfm import download
 

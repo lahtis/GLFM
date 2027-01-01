@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Help:** `glfm help`, `glfm help COMMAND`, `glfm --help COMMAND` and `glfm pipeline help`
+  show the help. The help of the pipeline tells the type of each step and what the examples do.
 - **Missing scripts:** the build step fills in the script of the languages that are written
   according to `writing_status.json` but have no script in the other sources. Known scripts
   do not change. The languages get `written`, `default_script`, `written_scripts` and the

@@ -98,8 +98,22 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _use_help_option(args: list[str]) -> list[str]:
+    """Put --help after the command in all ways to ask for help.
+
+    These are `help`, `help COMMAND`, `--help COMMAND` and `COMMAND help`.
+
+    `show help` does not change, because `show` takes the name of a language.
+    """
+    if args and args[0] in ("help", "-h", "--help"):
+        return [*args[1:], "--help"]
+    if len(args) == 2 and args[1] == "help" and args[0] in COMMANDS:
+        return args if args[0] == "show" else [args[0], "--help"]
+    return args
+
+
 def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
+    args = _use_help_option(sys.argv[1:] if argv is None else argv)
     if args and args[0] == "--research":
         from glfm import show
 

@@ -66,10 +66,27 @@ STEPS = [
 # Step added only with --with-pos
 POS_STEP = (
     "pos_stats",
-    "Compute POS statistics (optional, requires ~3 GB raw data)",
+    "Compute POS statistics (requires ~3 GB raw data)",
     "glfm.tools.build_pos_stats",
     "optional",
 )
+
+# How the types of the steps are shown
+KIND_MARKERS = {
+    "producer": "[required]",
+    "validator": "[validator]",
+    "optional": "[optional]",
+}
+
+# Options of the command and what they do, for --help
+EXAMPLES = [
+    ("", "Run all steps"),
+    ("--with-pos", "Run all steps and count the POS statistics"),
+    ("--skip compute", "Leave out the nearest languages, which need the data extra"),
+    ("--only consumer", "Build only the consumer dataset again"),
+    ("--continue", "Go on with a run that was interrupted"),
+    ("--list", "Show the steps and run nothing"),
+]
 
 # Module used to download the Wiktextract dump (only if --with-pos and
 # the file is missing). The name of the file is in the settings.
@@ -268,14 +285,22 @@ def run_step(
     return True
 
 
-def build_epilog() -> str:
+def _step_lines(with_pos: bool) -> list[str]:
+    """Return the key, title and type of each step, in order."""
+    steps = available_steps(with_pos)
+    width = max(len(step[1]) for step in steps)
+    return [
+        f"  {key:12s} {title:{width}s} {KIND_MARKERS[kind]}"
+        for key, title, _module, kind in steps
+    ]
+
+
+def build_epilog(command: str) -> str:
     """Build --help text dynamically from STEPS."""
     lines: list[str] = []
 
-    lines.append("Available steps for --only / --skip:")
-    for key, title, _module, _kind in STEPS:
-        lines.append(f"  {key:12s} {title}")
-    lines.append(f"  {POS_STEP[0]:12s} {POS_STEP[1]}")
+    lines.append("Available steps for --only / --skip, in order:")
+    lines += _step_lines(with_pos=True)
     lines.append("")
 
     lines.append("Step types:")
@@ -291,27 +316,15 @@ def build_epilog() -> str:
     lines.append("")
 
     lines.append("Examples:")
-    lines.append("  python3 -m glfm.run_full_pipeline")
-    lines.append(
-        "  python3 -m glfm.run_full_pipeline --with-pos"
-    )
-    lines.append(
-        "  python3 -m glfm.run_full_pipeline --skip compute"
-    )
-    lines.append(
-        "  python3 -m glfm.run_full_pipeline --only build compute consumer"
-    )
-    lines.append("  python3 -m glfm.run_full_pipeline --continue")
-    lines.append("  python3 -m glfm.run_full_pipeline --list")
-    lines.append(
-        "  python3 -m glfm.run_full_pipeline --list --with-pos"
-    )
+    for options, meaning in EXAMPLES:
+        lines.append(f"  {f'{command} {options}'.strip()}")
+        lines.append(f"      {meaning}")
     lines.append("")
 
     lines.append("Notes:")
     lines.append("  - `download` is NOT part of the pipeline.")
     lines.append(
-        "    Use `python3 -m glfm.download --tier consumer|research` "
+        "    Use `glfm download --tier consumer|research` "
         "separately."
     )
     lines.append(
@@ -362,9 +375,12 @@ def ensure_wiktextract_data() -> bool:
 def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog=prog,
-        description="GLFM full pipeline",
+        description=(
+            "Build the datasets from the sources. "
+            "Without options, all steps are run."
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=build_epilog(),
+        epilog=build_epilog(prog or "python3 -m glfm.run_full_pipeline"),
     )
     keys = [step[0] for step in available_steps(with_pos=True)]
     parser.add_argument(
@@ -440,13 +456,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     all_steps = available_steps(args.with_pos)
 
     if args.list:
-        for key, title, _module, kind in all_steps:
-            marker = {
-                "producer": "[required]",
-                "validator": "[validator]",
-                "optional":  "[optional]",
-            }[kind]
-            print(f"  {key:12s} {title:55s} {marker}")
+        print("\n".join(_step_lines(args.with_pos)))
         return 0
 
     if args.only:

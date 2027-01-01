@@ -11,6 +11,7 @@
 | `glfm --version` | Show the version |
 
 `glfm` alone shows the help, and `glfm COMMAND --help` the options of a command.
+`glfm help`, `glfm help COMMAND` and `glfm --help COMMAND` do the same.
 `python3 -m glfm` does the same as `glfm`.
 
 ## Show a language

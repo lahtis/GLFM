@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Documentation:** the page of the datasets tells where the files are and how to open the
+  directory.
+
 ## [3.0.3] — 2027-01-01
 
 ### Changed

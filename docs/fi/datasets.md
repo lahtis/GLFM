@@ -54,6 +54,26 @@ except OperationalError as error:
 tallentaa sen nykyiseen kansioon ja palauttaa sen polun. `retryable` kertoo, kannattaako myöhemmin yrittää
 uudelleen.
 
+## Missä tiedostot ovat
+
+`glfm download --install` ja putki tallentavat valmiit aineistot kansioon
+`~/.local/share/glfm/`:
+
+| Tiedosto | Aineisto |
+| :---- | :---- |
+| `languages_top20.json.gz` | Kuluttaja-aineisto |
+| `unified_languages.json.gz` | Tutkimusaineisto |
+
+`.local` on piilokansio. Monet tiedostonhallinnat näyttävät sen, kun painat Ctrl+H. Näin avaat
+kansion Linuxin työpöydällä:
+```bash
+xdg-open ~/.local/share/glfm
+```
+`glfm --about` näyttää käytössä olevan kansion, jonka voi vaihtaa
+[asetuksissa](configuration.md#kansiot). Pelkkä `glfm download` tallentaa tiedoston sen sijaan
+nykyiseen kansioon. Julkaistut tiedostot ovat
+[Codebergin julkaisuissa](https://codeberg.org/lahtis/GLFM/releases).
+
 ## Kuluttaja-aineisto
 
 Kuluttaja-aineistossa on vain eläviä ja keinotekoisia kirjoitettuja kieliä, ja myös niiden

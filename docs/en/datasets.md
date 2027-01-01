@@ -57,6 +57,25 @@ except OperationalError as error:
 saves it to the current directory and returns its path. `retryable` tells whether it
 makes sense to try again later.
 
+## Where the files are
+
+`glfm download --install` and the pipeline save the finished datasets to
+`~/.local/share/glfm/`:
+
+| File | Dataset |
+| :---- | :---- |
+| `languages_top20.json.gz` | Consumer dataset |
+| `unified_languages.json.gz` | Research dataset |
+
+`.local` is a hidden directory. Many file managers show it with Ctrl+H. To open the
+directory on a Linux desktop:
+```bash
+xdg-open ~/.local/share/glfm
+```
+`glfm --about` shows the directory in use, which the [settings](configuration.md#directories)
+can change. Plain `glfm download` saves the file to the current directory instead. The published
+files are in the [releases on Codeberg](https://codeberg.org/lahtis/GLFM/releases).
+
 ## Consumer dataset
 
 The consumer dataset contains only living and constructed written languages, and only such

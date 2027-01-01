@@ -61,6 +61,7 @@ them from memory.
 | `default_script`, `default_region` | ISO 15924 script and the region |
 | `written_scripts` | All scripts of the language, the default first |
 | `plural_locale`, `plural_rules` | Plural rules of CLDR. Only if `plural_rules.json` exists |
+| `punctuation_locale`, `quotation_marks`, `punctuation_marks` | Marks of CLDR. Only if `punctuation.json` exists |
 | `native_name` | Name in the language itself. Only if `language_names.json` exists |
 | `text_direction` | `ltr` or `rtl`. Only if `language_formats.json` exists |
 | `date_formats` | Date patterns of CLDR. Only if `language_formats.json` exists |

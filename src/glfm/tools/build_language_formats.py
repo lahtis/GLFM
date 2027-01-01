@@ -6,12 +6,13 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-"""Build the files of formats, names, plural rules and scripts from CLDR.
+"""Build the files of formats, names, plurals, marks and scripts from CLDR.
 
 language_formats.json has the text directions and date formats of the languages,
 region_formats.json the date and time formats of every locale of the languages,
 language_names.json their names in the languages themselves, plural_rules.json
-their plural rules, and scripts.json the properties of the scripts.
+their plural rules, punctuation.json their quotation and punctuation marks, and
+scripts.json the properties of the scripts.
 
 The direction is the direction of the default script of the language. The date
 formats are those of the CLDR locale of the language. The CLDR package is
@@ -25,6 +26,7 @@ import io
 import json
 import logging
 import os
+import re
 import urllib.request
 import zipfile
 import zlib
@@ -40,6 +42,7 @@ from glfm.show import (
     FORMATS_FILENAME,
     NAMES_FILENAME,
     PLURALS_FILENAME,
+    PUNCTUATION_FILENAME,
     REGIONS_FILENAME,
     find_dataset,
     load_dataset,
@@ -52,7 +55,7 @@ log = logging.getLogger(__name__)
 SOURCE = "cldr_package"
 
 # Increase this when the contents of the saved parts change.
-PARTS_VERSION = 5
+PARTS_VERSION = 6
 
 # Files of the CLDR package
 SCRIPTS_FILE = ("cldr-core", "scriptMetadata.json")
@@ -68,6 +71,24 @@ DATES_DIRECTORY = ("cldr-dates-full", "main")
 DATES_FILE = "ca-gregorian.json"
 NAMES_DIRECTORY = ("cldr-localenames-full", "main")
 NAMES_FILE = "languages.json"
+# The files of the characters, and the keys of the data in them
+MISC_DIRECTORY = ("cldr-misc-full", "main")
+MISC_FILES = {"characters.json": "characters", "delimiters.json": "delimiters"}
+
+# The names of the quotation marks in CLDR and in punctuation.json
+QUOTATION_MARKS = {
+    "quotationStart": "start",
+    "quotationEnd": "end",
+    "alternateQuotationStart": "inner_start",
+    "alternateQuotationEnd": "inner_end",
+}
+# An item of a set of characters: a, {dz}, a-z, or one with a backslash
+SET_ITEM = re.compile(
+    r"\{(?P<text>(?:\\.|[^\\{}])+)\}"
+    r"|(?P<first>\\u[0-9A-Fa-f]{4}|\\[^u]|[^\\{}\[\]])"
+    r"(?:-(?P<last>\\u[0-9A-Fa-f]{4}|\\[^u]|[^\\{}\[\] ]))?",
+    re.DOTALL,
+)
 
 # The locale whose data the other locales inherit
 ROOT_LOCALE = "und"
@@ -120,6 +141,84 @@ def _own_name(data: dict, locale: str) -> str:
     return "" if name == language else name
 
 
+def _unescape(text: str) -> str:
+    """Return the characters of text that can have \\u200C or \\-."""
+    return re.sub(
+        r"\\u([0-9A-Fa-f]{4})|\\(.)",
+        lambda match: chr(int(match[1], 16)) if match[1] else match[2],
+        text, flags=re.DOTALL,
+    )
+
+
+def _characters(text: str) -> str:
+    """Return the items of a CLDR set of characters, separated by spaces."""
+    if not (text.startswith("[") and text.endswith("]")):
+        raise ValueError(f"Not a set of characters: {text[:50]!r}")
+    items: list[str] = []
+    at, end = 1, len(text) - 1
+    while at < end:
+        if text[at] == " ":
+            at += 1
+            continue
+        match = SET_ITEM.match(text, at, end)
+        if not match:
+            raise ValueError(f"Unknown set of characters: {text[at:at + 50]!r}")
+        if match["text"]:
+            items.append(_unescape(match["text"]))
+        else:
+            first = _unescape(match["first"])
+            last = _unescape(match["last"] or match["first"])
+            items += map(chr, range(ord(first), ord(last) + 1))
+        at = match.end()
+    return " ".join(dict.fromkeys(items))
+
+
+def _marks(
+    misc: dict[str, dict], parents: dict, covered: set[str],
+) -> dict[str, dict]:
+    """Return the quotation and punctuation marks of each locale.
+
+    Marks that are only inherited from the root are left out, unless CLDR has
+    basic data for the locale.
+    """
+    def is_known(kind: str, locale: str, value: object, name: str = "") -> bool:
+        root = misc[kind][ROOT_LOCALE]
+        return value != (root[name] if name else root) or _is_covered(
+            locale, parents, covered
+        )
+
+    result = {}
+    for locale in misc["delimiters"].keys() & misc["characters"].keys():
+        quotes = misc["delimiters"][locale]
+        marks = misc["characters"][locale]["punctuation"]
+        result[locale] = {
+            "quotation_marks": {
+                name: quotes[key] for key, name in QUOTATION_MARKS.items()
+            } if is_known("delimiters", locale, quotes) else {},
+            "punctuation_marks": _characters(marks) if is_known(
+                "characters", locale, marks, "punctuation"
+            ) else "",
+        }
+    return _without_repeats(result)
+
+
+def _without_repeats(locales: dict[str, dict]) -> dict[str, dict]:
+    """Leave out the locales that have the same data as a more general one.
+
+    For example, fi-FI is left out if it has the same data as fi.
+    """
+    result: dict[str, dict] = {}
+    for locale in sorted(locales, key=lambda name: (name.count("-"), name)):
+        general = locale.rpartition("-")[0]
+        while general and general not in result:
+            general = general.rpartition("-")[0]
+        data = locales[locale]
+        known = data != result[general] if general else any(data.values())
+        if locale != ROOT_LOCALE and known:
+            result[locale] = data
+    return result
+
+
 def _plural_rules(data: dict, kind: str) -> dict:
     """Return the rules of each locale without their examples.
 
@@ -148,6 +247,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
     scripts, likely, locales, names = {}, {}, {}, {}
     times, parents, covered = {}, {}, set()
     plurals: dict[str, dict] = {}
+    misc: dict[str, dict] = {key: {} for key in MISC_FILES.values()}
     try:
         with zipfile.ZipFile(io.BytesIO(package)) as archive:
             files = []
@@ -162,6 +262,8 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                         and parts[3:] == (DATES_FILE,))
                     or (parts[:2] == NAMES_DIRECTORY
                         and parts[3:] == (NAMES_FILE,))
+                    or (parts[:2] == MISC_DIRECTORY
+                        and len(parts) == 4 and parts[3] in MISC_FILES)
                 ):
                     files.append((parts, info))
             if sum(info.file_size for _parts, info in files) > max_bytes:
@@ -187,8 +289,12 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                     locale = parts[2]
                     locales[locale] = _formats(data, locale, "dateFormats")
                     times[locale] = _formats(data, locale, "timeFormats")
+                elif parts[:2] == MISC_DIRECTORY:
+                    key = MISC_FILES[parts[3]]
+                    misc[key][parts[2]] = data["main"][parts[2]][key]
                 elif name := _own_name(data, parts[2]):
                     names[parts[2]] = name
+        marks = _marks(misc, parents, covered)
     except (
         zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError,
         RuntimeError, ValueError, KeyError, TypeError, AttributeError,
@@ -202,6 +308,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
         scripts and likely and locales and names and root
         and parents and covered
         and plurals.get("cardinal") and plurals.get("ordinal")
+        and marks
     ):
         raise _invalid("The CLDR package does not have the needed files.")
     # A locale that has only the formats of the root has no data of its own.
@@ -220,6 +327,7 @@ def read_package(package: bytes, max_bytes: int) -> dict:
     return {
         "scripts": scripts, "likely": likely, "locales": locales,
         "names": names, "times": times, "plurals": plurals,
+        "marks": marks,
     }
 
 
@@ -406,12 +514,43 @@ def build_plural_rules(languages: dict, parts: dict) -> dict:
     return result
 
 
+def _build_by_locale(
+    languages: dict, parts: dict, name: str, locale_field: str, field: str,
+) -> dict:
+    """Return the locales of each language, and which one is the default.
+
+    The default is for the default script and region of the language.
+    """
+    locales: dict[str, dict] = {}
+    for locale in sorted(parts[name]):
+        language = locale.split("-")[0]
+        locales.setdefault(language, {})[locale] = parts[name][locale]
+    result = {}
+    for code, entry in languages.items():
+        own = locales.get(entry.get("iso639_1") or code, {})
+        known = {
+            locale: data for locale, data in own.items() if any(data.values())
+        }
+        result[code] = {
+            locale_field: find_locale(entry, known, parts["likely"]),
+            field: own,
+        }
+    return result
+
+
+def build_punctuation(languages: dict, parts: dict) -> dict:
+    """Return the quotation and punctuation marks of each language."""
+    return _build_by_locale(
+        languages, parts, "marks", "punctuation_locale", "punctuation"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Build language_formats.json, region_formats.json, "
-            "language_names.json, plural_rules.json and scripts.json "
-            "from CLDR."
+            "language_names.json, plural_rules.json, punctuation.json and "
+            "scripts.json from CLDR."
         ),
     )
     parser.add_argument(
@@ -429,11 +568,13 @@ def main() -> int:
         names = build_language_names(languages, parts)
         regions = build_region_formats(languages, parts)
         plurals = build_plural_rules(languages, parts)
+        punctuation = build_punctuation(languages, parts)
         files = {
             FORMATS_FILENAME: result,
             REGIONS_FILENAME: regions,
             NAMES_FILENAME: names,
             PLURALS_FILENAME: plurals,
+            PUNCTUATION_FILENAME: punctuation,
             SCRIPTS_FILENAME: parts["scripts"],
         }
         for filename, data in files.items():
@@ -463,6 +604,10 @@ def main() -> int:
     print(f"With an own name: {own_names}")
     with_rules = sum(bool(item["plural_locale"]) for item in plurals.values())
     print(f"With plural rules: {with_rules}")
+    with_marks = sum(
+        bool(item["punctuation_locale"]) for item in punctuation.values()
+    )
+    print(f"With quotation or punctuation marks: {with_marks}")
     print(f"Scripts: {len(parts['scripts'])}")
     return 0
 

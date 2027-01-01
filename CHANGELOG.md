@@ -141,6 +141,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Quotation and punctuation marks:** the `formats` step also writes `punctuation.json`
+  from CLDR. `glfm show` shows the quotation marks, and with `--json` also the
+  punctuation marks. The CLDR package is downloaded again once.
 - **Plural rules:** the `formats` step also writes `plural_rules.json`, which has the
   cardinal and ordinal rules from CLDR, and `glfm.plurals.choose_form` chooses the form
   of a number. `glfm show` shows the forms, and with `--json` also the rules. The CLDR

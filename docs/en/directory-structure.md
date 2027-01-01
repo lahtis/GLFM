@@ -38,7 +38,7 @@ GLFM/
 │       ├── logic/                 # Logic (script, region, fallback, BCP-47)
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
-│           ├── build_language_formats.py # Text directions, formats, own names, plural rules, scripts
+│           ├── build_language_formats.py # Files of formats, names, plurals, marks and scripts
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -58,6 +58,7 @@ directory, not in the repo:
 ├── region_formats.json            # Date and time formats of the regions
 ├── language_names.json             # Names of the languages in the languages themselves
 ├── plural_rules.json              # Plural rules of the languages
+├── punctuation.json               # Quotation and punctuation marks
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages

@@ -48,6 +48,29 @@ PLURALS = {
     "ee": {"other": " @integer 0~15"},
 }
 ORDINALS = {"aa": {"few": "n % 10 = 3 @integer 3", "other": ""}}
+
+
+def _quotes(marks):
+    return dict(zip(
+        ("quotationStart", "quotationEnd", "alternateQuotationStart",
+         "alternateQuotationEnd"),
+        marks, strict=True,
+    ))
+
+
+ROOT_MARKS = ("()[]", "[, .]")
+# Quotation marks and punctuation
+MARKS = {
+    "und": ROOT_MARKS,
+    "aa": ("<>12", r"[\- , \: \[ a-c \u200C {..}]"),
+    "aa-XA": ("<>12", r"[\- , \: \[ a-c \u200C {..}]"),
+    "aa-XB": ("\u00ab\u00bb12", "[, .]"),
+    # This would get the marks of aa, if it was left out.
+    "aa-Arab": ROOT_MARKS,
+    "aa-Arab-XC": ROOT_MARKS,
+    "bbb": ROOT_MARKS,
+    "cc": ROOT_MARKS,
+}
 LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
 
 
@@ -84,6 +107,14 @@ def _package(locales=LOCALES, leave_out=()):
         "cldr-core/supplemental/ordinals.json": _plural_file("ordinal", ORDINALS),
         "cldr-dates-full/main/aa/other.json": {},
     }
+    for locale, (quotes, punctuation) in MARKS.items():
+        directory = f"cldr-misc-full/main/{locale}"
+        files[f"{directory}/delimiters.json"] = {
+            "main": {locale: {"delimiters": _quotes(quotes)}}
+        }
+        files[f"{directory}/characters.json"] = {
+            "main": {locale: {"characters": {"punctuation": punctuation}}}
+        }
     for locale, names in NAMES.items():
         files[f"cldr-localenames-full/main/{locale}/languages.json"] = {
             "main": {locale: {"localeDisplayNames": {"languages": names}}}
@@ -280,6 +311,54 @@ def test_plural_rules():
     assert result["zzz"] == {"plural_locale": "", "plural_rules": {}}
 
 
+def _marks(quotes, punctuation):
+    names = ("start", "end", "inner_start", "inner_end")
+    return {
+        "quotation_marks": dict(zip(names, quotes, strict=True)) if quotes else {},
+        "punctuation_marks": punctuation,
+    }
+
+
+def test_quotation_and_punctuation_marks():
+    parts = builder.read_package(PACKAGE, 10**6)
+    result = builder.build_punctuation(
+        {
+            "aaa": _entry("aaa", "aa", "Latn", "XA"),
+            "aab": _entry("aab", "aa", "Latn", "XB"),
+            "aac": _entry("aac", "aa", "Arab"),
+            "bbb": _entry("bbb"), "ccc": _entry("ccc", "cc"),
+            "zzz": _entry("zzz"),
+        },
+        parts,
+    )
+    assert result["aaa"] == {
+        "punctuation_locale": "aa",
+        "punctuation": {
+            "aa": _marks("<>12", "- , : [ a b c \u200c .."),
+            # The marks of the root are not known to be right for this one.
+            "aa-Arab": _marks("", ""),
+            # aa-XA has the same marks as aa, so it is left out. Only the
+            # quotation marks of aa-XB are known.
+            "aa-XB": _marks("\u00ab\u00bb12", ""),
+        },
+    }
+    assert result["aab"]["punctuation_locale"] == "aa-XB"
+    assert result["aac"]["punctuation_locale"] == ""
+    # CLDR has basic data for cc, so the marks of the root are right.
+    assert result["ccc"] == {
+        "punctuation_locale": "cc",
+        "punctuation": {"cc": _marks("()[]", ", .")},
+    }
+    for code in ("bbb", "zzz"):
+        assert result[code] == {"punctuation_locale": "", "punctuation": {}}
+
+
+@pytest.mark.parametrize("text", ["", "a b", "[a {b]", "[a [b]]", "[{}]"])
+def test_unknown_set_of_characters_is_an_error(text):
+    with pytest.raises(ValueError, match="set of characters"):
+        builder._characters(text)
+
+
 def _write_dataset(directory):
     languages = {"aaa": _entry("aaa", "aa", "Arab"), "zzz": _entry("zzz")}
     (directory / "languages_top20.json.gz").write_bytes(
@@ -302,6 +381,7 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     assert "right to left" in text
     assert "aa-Arab short | aa-Arab long" in text
     assert "Time:       h\n" in text
+    assert "Quotes" not in text
     assert "Plurals:    two, other\n" in text
     assert "Own name:   \u0627\u0644\u0641" in text
     cli.main(["show", "aaa", "--json"])
@@ -313,6 +393,8 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     assert shown["time_numbers"] == {"short": "arab"}
     assert shown["format_locales"] == ["aa", "aa-Arab", "aa-XB"]
     assert shown["plural_locale"] == "aa-Arab"
+    assert shown["punctuation_locale"] == ""
+    assert shown["quotation_marks"] == {}
     assert set(shown["plural_rules"]) == {"aa", "aa-Arab"}
     assert shown["name"] == "aaa"
     cli.main(["show", "zzz"])
@@ -329,7 +411,7 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     "filename",
     [
         show.FORMATS_FILENAME, show.NAMES_FILENAME, show.REGIONS_FILENAME,
-        show.PLURALS_FILENAME,
+        show.PLURALS_FILENAME, show.PUNCTUATION_FILENAME,
     ],
 )
 def test_show_works_with_a_broken_file(
@@ -393,3 +475,20 @@ def test_broken_package_changes_nothing(answers, tmp_path, monkeypatch, broken):
 def test_too_large_package_is_not_read():
     with pytest.raises(OperationalError, match="too large"):
         builder.read_package(PACKAGE, 10)
+
+
+def test_show_has_the_marks(answers, tmp_path, capsys):
+    directory = tmp_path
+    _write_dataset(directory)
+    path = directory / show.PUNCTUATION_FILENAME
+    path.write_text(json.dumps({"aaa": {
+        "punctuation_locale": "aa",
+        "punctuation": {"aa": _marks("<>12", ", .")},
+    }}))
+    assert cli.main(["show", "aaa"]) == 0
+    assert "Quotes:     <\u2026> 1\u20262\n" in capsys.readouterr().out
+    cli.main(["show", "aaa", "--json"])
+    shown = json.loads(capsys.readouterr().out)
+    assert shown["punctuation_locale"] == "aa"
+    assert shown["quotation_marks"]["inner_start"] == "1"
+    assert shown["punctuation_marks"] == ", ."

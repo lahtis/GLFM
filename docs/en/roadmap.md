@@ -23,7 +23,6 @@ The `formats` step already downloads a package that has all the files below. New
 goes to files of its own, next to `language_formats.json`. An unknown fact is left
 empty. The items are in the order in which to add them.
 
-- **Quotation marks and punctuation:** from `delimiters.json` and `characters.json`.
 - **Alphabets:** the letters that a language uses, from `characters.json`. They help to
   check keyboards and translations.
 

@@ -32,6 +32,8 @@ TIER_ORDER = ("research", "consumer")
 FORMATS_FILENAME = "language_formats.json"
 NAMES_FILENAME = "language_names.json"
 PLURALS_FILENAME = "plural_rules.json"
+# Quotation and punctuation marks of every locale that has its own
+PUNCTUATION_FILENAME = "punctuation.json"
 # Date and time formats of every locale of the languages
 REGIONS_FILENAME = "region_formats.json"
 
@@ -116,6 +118,15 @@ def load_formats(code: str) -> dict:
         result["time_formats"] = default.get("time_formats", {})
         result["time_numbers"] = default.get("time_numbers", {})
         result["format_locales"] = list(regions)
+    marks = _load_entry(PUNCTUATION_FILENAME, code)
+    if marks is not None:
+        locale = marks.get("punctuation_locale", "")
+        locales = marks.get("punctuation")
+        default = locales.get(locale) if isinstance(locales, dict) else None
+        default = default if isinstance(default, dict) else {}
+        result["punctuation_locale"] = locale
+        result["quotation_marks"] = default.get("quotation_marks", {})
+        result["punctuation_marks"] = default.get("punctuation_marks", "")
     return result
 
 
@@ -208,6 +219,7 @@ def format_language(
     plurals = (formats.get("plural_rules") or {}).get(
         formats.get("plural_locale"), {}
     )
+    quotes = formats.get("quotation_marks") or {}
     rows = [
         ("Own name", formats.get("native_name")),
         ("Tag", entry.get("bcp47")),
@@ -223,6 +235,11 @@ def format_language(
             )
         )),
         ("Time", times.get("short")),
+        ("Quotes", " ".join(
+            f"{quotes[start]}\u2026{quotes[end]}"
+            for start, end in (("start", "end"), ("inner_start", "inner_end"))
+            if quotes.get(start) and quotes.get(end)
+        )),
         ("Plurals", ", ".join(plurals.get("cardinal", {}))),
         ("Family", family),
         ("Glottocode", entry.get("glottocode")),

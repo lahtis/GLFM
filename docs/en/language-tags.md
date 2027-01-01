@@ -133,8 +133,8 @@ in the language itself. The names in the datasets are in English.
   that it is from, and it is chosen in the same way as `date_locale`.
 - Both are empty if CLDR does not have the name.
 
-`glfm show` shows the direction, the date and time formats, the own name and the plural
-forms if the files exist. The times are of the locale in `date_locale`. With `--json`, `format_locales` lists
+`glfm show` shows the direction, the date and time formats, the own name, the
+quotation marks and the plural forms if the files exist. The times are of the locale in `date_locale`. With `--json`, `format_locales` lists
 the locales that are in `region_formats.json`. To
 make the files without the rest of the pipeline, for example for a downloaded dataset:
 ```bash
@@ -189,6 +189,40 @@ choose_form(rules["cardinal"], 3)       # "few"
 choose_form(rules["cardinal"], "1.5")   # "other"
 ```
 Give a number with decimals as text, because `1` and `1.0` can have different forms.
+
+## Quotation and punctuation marks
+
+The formats step also writes `punctuation.json`:
+```json
+{
+  "fin": {
+    "punctuation_locale": "fi",
+    "punctuation": {
+      "fi": {
+        "quotation_marks": {
+          "start": "”",
+          "end": "”",
+          "inner_start": "’",
+          "inner_end": "’"
+        },
+        "punctuation_marks": "- ‐ ‑ – , ; : ! ? . … ’ ” » ( ) [ ] § @ * / \\ & #"
+      }
+    }
+  }
+}
+```
+
+- `inner_start` and `inner_end` are for a quotation inside another one.
+- `punctuation_marks` has the marks that are usual in the language, separated by spaces.
+  They are not in the order of use, and the text does not tell how to use them.
+- `punctuation` has the CLDR locales of the language, and `punctuation_locale` is the one
+  for the default script and region. A locale that has the same marks as a more general
+  one is left out: if there is no `fr-BE`, use `fr`.
+- CLDR gives general marks to the languages that have none of their own. They are used
+  only if CLDR lists the locale or its parents in its coverage levels. Otherwise
+  `quotation_marks` or `punctuation_marks` is empty, because the marks are not known.
+
+With `--json`, `glfm show` has only the marks of `punctuation_locale`.
 
 ## Table of scripts
 

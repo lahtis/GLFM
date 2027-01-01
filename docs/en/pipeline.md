@@ -10,7 +10,7 @@ generate ISO → build glottolog → build unified → build formats → compute
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
-| formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules and the table of scripts (optional) |
+| formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, and the table of scripts (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -71,8 +71,8 @@ python3 -m glfm.tools.build_glottolog_json --wikidata
 
 The formats step downloads the CLDR package (82.5 MB in version 48.0.0) only once, and
 again when its address changes. If it fails, the old `language_formats.json`,
-`region_formats.json`, `language_names.json`, `plural_rules.json` and
-`scripts.json` are kept and the pipeline goes on.
+`region_formats.json`, `language_names.json`, `plural_rules.json`,
+`punctuation.json` and `scripts.json` are kept and the pipeline goes on.
 
 ## Backups
 

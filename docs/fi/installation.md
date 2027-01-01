@@ -28,8 +28,8 @@ Jos haluat rakentaa paketin itse, katso [Debian-paketti ja PPA](debian.md).
 ### 3. Kehitys ja datan luonti (PyPI)
 Käytä PyPI:tä, jos kehität ohjelmia, jotka käyttävät GLFM:ää:
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install glfm
 ```
 
@@ -44,9 +44,9 @@ pip install "glfm[data]"
 ```bash
 git clone https://codeberg.org/lahtis/GLFM.git
 cd GLFM
-python3 -m venv venv
-source venv/bin/activate    # Linux/macOS
-# venv\Scripts\activate     # Windows
+python3 -m venv .venv
+source .venv/bin/activate    # Linux/macOS
+# .venv\Scripts\activate     # Windows
 
 # Asenna paketti niin, että muutokset tulevat heti käyttöön
 pip install -e .

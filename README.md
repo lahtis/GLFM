@@ -59,8 +59,8 @@ sudo apt install ./glfm_*_all.deb
 Use PyPI if you develop programs with GLFM or build the datasets yourself. The `data` extra has
 the packages that building the data needs; `lang2vec` is not in Debian or Ubuntu.
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install "glfm[data]"
 ```
 Without the extra, `pip install glfm` is enough. See

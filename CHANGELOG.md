@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Mint, for use, and PyPI for development and building the data. The pages of the installation and the quick start tell
   the same.
 
+### Fixed
+
+- **Documentation:** the virtual environment is in the hidden directory `.venv` in all
+  instructions. Some of them had `venv`.
+
 ## [3.0.4] — 2027-01-01
 
 ### Added

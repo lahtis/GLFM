@@ -28,8 +28,8 @@ To build the package yourself, see [Debian package and PPA](debian.md).
 ### 3. Development and building the data (PyPI)
 Use PyPI if you develop programs with GLFM:
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install glfm
 ```
 
@@ -44,9 +44,9 @@ pip install "glfm[data]"
 ```bash
 git clone https://codeberg.org/lahtis/GLFM.git
 cd GLFM
-python3 -m venv venv
-source venv/bin/activate    # Linux/macOS
-# venv\Scripts\activate     # Windows
+python3 -m venv .venv
+source .venv/bin/activate    # Linux/macOS
+# .venv\Scripts\activate     # Windows
 
 # Install package in editable mode
 pip install -e .

@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - The download sizes are those of version 1.2.0.
   - The bugs that were found are in `docs/en/roadmap.md`.
 
+### Changed
+
+- **`AGENTS.md`:** tests are not needed for a commit that updates the roadmap and
+  does not change any code.
+
 ### Added
 
 - **Documentation:** `docs/en/language-tags.md` and `docs/en/tools.md`, all

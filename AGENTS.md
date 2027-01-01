@@ -9,7 +9,8 @@
 
 ## Tests
 
-- Run `python3 -m pytest` before every commit.
+- Run `python3 -m pytest` before every commit. Do not run or write tests when
+  the commit updates the roadmap and does not change any code.
 - Add a test for every bug that you fix and every feature that you add.
 - Tests must not use the network or the cache of the user.
 

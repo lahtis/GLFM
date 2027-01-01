@@ -84,6 +84,19 @@ TIMEOUTS = {
 DEFAULT_TIMEOUT = 300
 
 
+def available_steps(with_pos: bool) -> list[tuple[str, str, str, str]]:
+    """Return the steps in the order in which they run.
+
+    The build step reads pos_stats.json, so the POS statistics are
+    computed before it.
+    """
+    steps = list(STEPS)
+    if with_pos:
+        build_at = [step[0] for step in steps].index("build")
+        steps.insert(build_at, POS_STEP)
+    return steps
+
+
 def setup_logging(log_dir: Path) -> Path:
     """Set up a Tee logger that writes to both stdout and a log file."""
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -303,15 +316,7 @@ def main() -> int:
     if args.max_neighbors is not None and args.max_neighbors < 1:
         parser.error("--max-neighbors must be at least 1")
 
-    # Build the list of steps to run
-    all_steps = list(STEPS)
-    if args.with_pos:
-        # Insert POS computation before validation
-        insert_at = next(
-            (i for i, s in enumerate(all_steps) if s[0] == "bcp47"),
-            len(all_steps),
-        )
-        all_steps.insert(insert_at, POS_STEP)
+    all_steps = available_steps(args.with_pos)
 
     if args.list:
         for key, title, module, kind in all_steps:

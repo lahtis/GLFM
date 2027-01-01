@@ -8,10 +8,10 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue (Wikidata fallback) |
+| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
-| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |

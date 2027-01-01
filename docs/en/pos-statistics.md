@@ -19,9 +19,10 @@ python3 -m glfm.tools.build_pos_stats
 python3 -m glfm.run_full_pipeline
 ```
 
-`--with-pos` does steps 1 and 2 as a part of the pipeline, but only after the
-datasets are built. Run the pipeline again after it to get the new statistics
-into the datasets.
+`--with-pos` does all three steps with one command:
+```bash
+python3 -m glfm.run_full_pipeline --with-pos
+```
 
 The dump is not downloaded again if it exists. Use `--force` with
 `download_wiktextract` to replace it.

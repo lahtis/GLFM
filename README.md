@@ -237,10 +237,10 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue (Wikidata fallback) |
+| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
-| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
@@ -464,9 +464,10 @@ python3 -m glfm.tools.build_pos_stats
 python3 -m glfm.run_full_pipeline
 ```
 
-`--with-pos` does steps 1 and 2 as a part of the pipeline, but only after the
-datasets are built. Run the pipeline again after it to get the new statistics
-into the datasets.
+`--with-pos` does all three steps with one command:
+```bash
+python3 -m glfm.run_full_pipeline --with-pos
+```
 
 Without POS data, `pos_stats` is an empty `{}` for each language.
 

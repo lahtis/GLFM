@@ -11,10 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`--with-pos`:** the POS statistics are computed before the build step, so
+  they get into the datasets on the same run.
 - **Documentation:** compared with the code and corrected, in the README too.
   - The pipeline writes to the data directory, not to `output/`.
-  - `--with-pos` downloads the dump if it is missing, but the statistics get
-    into the datasets only on the next run.
+  - `--with-pos` downloads the dump if it is missing.
   - `written_scripts` contains only the default script.
   - `geo`, `learned` and the `*_average` distances are not computed correctly,
     and `fam` does not help with languages that are not in URIEL.

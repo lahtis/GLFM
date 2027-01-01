@@ -83,7 +83,7 @@ LETTERS = {
 LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
 
 
-MACROLANGUAGES = {"aam": "aa", "aan": "aa", "aao": "aa", "ccc": "aa"}
+MACROLANGUAGES = {"aam": "aa", "aan": "aa", "aao": "aa", "aar": "aa", "ccc": "aa"}
 
 
 def _plural_file(kind, locales):
@@ -552,8 +552,10 @@ def test_data_of_the_macrolanguage_is_used(answers, tmp_path, capsys):
     languages = {
         "aaa": _entry("aaa", "aa", "Latn", "XA"),
         "aam": _entry("aam", "", "Latn"),
-        # Another script, or not a known one
-        "aan": _entry("aan", "", "Arab"), "aao": _entry("aao"),
+        # Another script than the usual one of the macrolanguage
+        "aar": _entry("aar", "", "Arab"),
+        # A script that CLDR does not have, or not a known one
+        "aan": _entry("aan", "", "Cyrl"), "aao": _entry("aao"),
         # CLDR knows this one with its own code.
         "ccc": _entry("ccc", "cc", "Latn"),
     }
@@ -572,6 +574,12 @@ def test_data_of_the_macrolanguage_is_used(answers, tmp_path, capsys):
     for name, data in files.items():
         assert data["aam"] == data["aaa"], name
         assert data["ccc"] != data["aaa"], name
+    # The default locales are in the script of the language.
+    formats = files[show.FORMATS_FILENAME]["aar"]
+    assert formats["date_locale"] == "aa-Arab"
+    assert formats["date_formats"] == _dates("aa-Arab")
+    assert files[show.PLURALS_FILENAME]["aar"]["plural_locale"] == "aa-Arab"
+    assert files[show.ALPHABETS_FILENAME]["aar"]["alphabet_locale"] == "aa-Arab"
     for code in ("aan", "aao"):
         assert files[show.FORMATS_FILENAME][code]["date_formats"] == {}
         assert files[show.REGIONS_FILENAME][code] == {}

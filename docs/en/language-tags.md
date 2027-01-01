@@ -91,7 +91,8 @@ the aliases of CLDR, and the formats step uses it for the date and time formats,
 marks and alphabets.
 
 - The locale fields, such as `date_locale`, tell where the data is from: it is `et` for `ekk`.
-- The data is used only if the language has the same `default_script` as the macrolanguage.
+- The data is used only if CLDR has it in the `default_script` of the language. Northern Uzbek
+  (`uzn`), for example, has the data of `uz-Cyrl`, although `uz` is in the Latin script.
 - `native_name`, `default_region` and `pos_stats` are not taken from the macrolanguage, because
   they can be wrong for a single language. The name can be that of a group of languages.
 

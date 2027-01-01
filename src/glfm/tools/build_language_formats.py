@@ -453,23 +453,27 @@ def _cldr_code(entry: dict, code: str) -> str:
 
 
 def add_cldr_codes(
-    languages: dict, macrolanguages: dict[str, str], likely: dict[str, str],
+    languages: dict, macrolanguages: dict[str, str], parts: dict,
 ) -> dict:
     """Return the languages with the field cldr_code where CLDR uses another code.
 
     CLDR can have the data of a language with the code of its macrolanguage.
     The code is used only if CLDR does not know the language with its own code
-    and the macrolanguage is written in the same script.
+    and has data of the macrolanguage in the script of the language.
     """
+    likely = parts["likely"]
+    scripts: dict[str, set[str]] = {}
+    for name in ("locales", "times", "marks", "alphabets"):
+        for locale in parts[name]:
+            scripts.setdefault(locale.split("-")[0], set()).add(
+                _script_of(locale, likely)
+            )
     result = {}
     for code, entry in languages.items():
         own = resolve_cldr_key(code, entry)
         other = macrolanguages.get(own, "")
         script = entry.get("default_script")
-        if (
-            other and script and own not in likely
-            and _script_of(other, likely) == script
-        ):
+        if script and own not in likely and script in scripts.get(other, ()):
             entry = {**entry, "cldr_code": other}
         result[code] = entry
     return result
@@ -628,7 +632,7 @@ def main() -> int:
         # so it is not used for a single language.
         names = build_language_names(languages, parts)
         languages = add_cldr_codes(
-            languages, load_cldr_macrolanguages(config), parts["likely"]
+            languages, load_cldr_macrolanguages(config), parts
         )
         result = build_language_formats(languages, parts)
         regions = build_region_formats(languages, parts)

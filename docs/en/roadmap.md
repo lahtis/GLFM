@@ -8,6 +8,12 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 - **Parallel POS statistics:** `glfm.tools.build_pos_stats` reads the
   Wiktextract dump in a single thread. Divide the work between processes, for
   example with `multiprocessing.Pool`.
+- **Fallback chains (large, later):** the fallback of a language is its `parent`
+  in `wiktionary_languages.json`, but no step produces that file. In the data of
+  version 1.2.0, every language is therefore its own fallback, and the fallback
+  graph is not generated. This needs a source for the parent languages, and it
+  changes the values of `fallback`, which other programs read. No step produces
+  `written_languages.json` either.
 
 ## Known bugs
 
@@ -25,9 +31,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
   the code does not import.
 - **SLSA workflow:** it reads `output/unified/unified_languages.json`, which is not
   in the repository.
-- **Fallback graph:** the graph is not generated when
-  `wiktionary_languages.json` is missing. The pipeline reads the file but has
-  no step that produces it.
 
 ## Accepted limitations
 

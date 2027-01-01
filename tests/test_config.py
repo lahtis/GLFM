@@ -39,8 +39,6 @@ def test_config_version_is_current():
 def test_old_config_version_warning_names_an_existing_file(
     monkeypatch, tmp_path, caplog
 ):
-    from pathlib import Path
-
     from glfm.config import load_config
 
     path = tmp_path / "my-settings.toml"
@@ -50,4 +48,19 @@ def test_old_config_version_warning_names_an_existing_file(
     assert "older config version" in caplog.text
     assert "config.toml in the GLFM repository" in caplog.text
     assert ".example" not in caplog.text
-    assert (Path(__file__).resolve().parent.parent / "config.toml").exists()
+
+
+def test_config_toml_has_the_defaults():
+    import copy
+    import tomllib
+    from pathlib import Path
+
+    from glfm.config import DEFAULT_CONFIG
+
+    path = Path(__file__).resolve().parent.parent / "config.toml"
+    if not path.exists():
+        return  # not in the source distribution
+    defaults = copy.deepcopy(DEFAULT_CONFIG)
+    # Built from the version of GLFM, so it is not in the file.
+    del defaults["http"]["user_agent"]
+    assert tomllib.loads(path.read_text("utf-8")) == defaults

@@ -75,3 +75,19 @@ def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     saved = data_dir / "languages_top20.json.gz"
     assert saved.read_bytes() == b"made-up data"
     assert not (tmp_path / "cache").exists()
+
+
+def test_help_tells_the_sizes_in_the_settings(monkeypatch, tmp_path, capsys):
+    from glfm import download
+
+    config = tmp_path / "config.toml"
+    config.write_text(
+        "[download.consumer]\nsize_kt = 12.5\n"
+        "[download.research]\nsize_mb = 67.5\n"
+    )
+    monkeypatch.setenv("GLFM_CONFIG", str(config))
+    monkeypatch.setattr("sys.argv", ["glfm-download", "--help"])
+    with pytest.raises(SystemExit):
+        download.main()
+    text = " ".join(capsys.readouterr().out.split())
+    assert "consumer (12.5 kB) or research (67.5 MB)" in text

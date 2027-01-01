@@ -113,7 +113,7 @@ DEFAULT_CONFIG = {
                 "v.1.2.0/languages_top20.json.gz"
             ),
             "sha256": "",
-            "size_kt": 558,
+            "size_kt": 1104.3,
             "timeout": 300,
             "mirrors": {
                 "github": (
@@ -128,7 +128,7 @@ DEFAULT_CONFIG = {
                 "v.1.2.0/unified_languages.json.gz"
             ),
             "sha256": "",
-            "size_mb": 1.4,
+            "size_mb": 2.5,
             "timeout": 300,
             "mirrors": {
                 "github": (

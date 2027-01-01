@@ -11,8 +11,8 @@
 # Download a data package to the data directory (paths.data_dir,
 # by default ~/.cache/glfm/data/).
 # Usage:
-#     python3 -m glfm.download                    # consumer (558 kB)
-#     python3 -m glfm.download --tier research    # research (1.4 MB)
+#     python3 -m glfm.download                    # consumer
+#     python3 -m glfm.download --tier research    # research
 #     python3 -m glfm.download --force
 #
 # All outbound HTTP goes through glfm.utils.safe_http (vendored from SHL).
@@ -81,7 +81,7 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
 
     Args:
         force: force re-download even if data exists
-        tier: "consumer" (558 kB) or "research" (1.4 MB)
+        tier: "consumer" or "research"
 
     Returns:
         Path to the data directory
@@ -212,6 +212,9 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
 
 
 def main() -> int:
+    from glfm.config import load_config
+
+    sizes = load_config()["download"]
     parser = argparse.ArgumentParser(
         description=(
             "Download GLFM data to the data directory "
@@ -220,7 +223,10 @@ def main() -> int:
     )
     parser.add_argument(
         "--tier", choices=TIERS, default="consumer",
-        help="Data package: consumer (558 kB) or research (1.4 MB)",
+        help=(
+            f"Data package: consumer ({sizes['consumer']['size_kt']} kB) "
+            f"or research ({sizes['research']['size_mb']} MB)"
+        ),
     )
     parser.add_argument(
         "--force", action="store_true",

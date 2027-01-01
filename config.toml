@@ -48,7 +48,7 @@ timeout = 3600
 # Consumer data: 6554 languages, top-20 neighbors
 url = "https://codeberg.org/lahtis/GLFM/releases/download/v.1.2.0/languages_top20.json.gz"
 sha256 = ""
-size_kt = 558
+size_kt = 1104.3
 timeout = 300
 
 [download.consumer.mirrors]
@@ -58,7 +58,7 @@ github = "https://github.com/lahtis/GLFM/releases/download/v.1.2.0/languages_top
 # Research data: 7928 languages, up to 100 neighbors
 url = "https://codeberg.org/lahtis/GLFM/releases/download/v.1.2.0/unified_languages.json.gz"
 sha256 = ""
-size_mb = 1.4
+size_mb = 2.5
 timeout = 300
 
 [download.research.mirrors]

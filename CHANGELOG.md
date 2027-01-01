@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Download sizes:** `size_kt` and `size_mb` have the sizes of version 1.2.0,
+  and the help of `glfm.download` takes the sizes from them.
 - **Hints in messages:** the warning about an old `config_version` mentions the
   `config.toml` of the repository, and `research.py` the `glfm-download` command.
 - **Default paths:** `all_language_tests`, `convert_to_msgpack` and

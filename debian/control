@@ -1,0 +1,33 @@
+Source: glfm
+Section: python
+Priority: optional
+Maintainer: Tuomas Lähteenmäki <lahtis@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               pybuild-plugin-pyproject,
+               python3-all (>= 3.11),
+               python3-setuptools (>= 68),
+               python3-wheel,
+               python3-pytest <!nocheck>
+Standards-Version: 4.6.2
+Homepage: https://codeberg.org/lahtis/GLFM
+Vcs-Browser: https://codeberg.org/lahtis/GLFM
+Vcs-Git: https://codeberg.org/lahtis/GLFM.git
+Rules-Requires-Root: no
+
+Package: glfm
+Architecture: all
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         python3 (>= 3.11)
+Suggests: python3-msgpack,
+          python3-numpy
+Description: language database with codes, scripts and nearest languages
+ GLFM (Global Language Family Mapper) collects the ISO 639 codes, language
+ tags, scripts, families and nearest languages of the world's languages in
+ JSON files, which other programs can read.
+ .
+ The package has the Python library glfm and the commands glfm and
+ glfm-download. The data is not in the package: the command "glfm download"
+ fetches a prebuilt dataset. Computing the nearest languages again needs the
+ Python package lang2vec, which is not in Debian.

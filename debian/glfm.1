@@ -1,0 +1,45 @@
+.TH GLFM 1 "2027-01-01" "GLFM" "User Commands"
+.SH NAME
+glfm, glfm-download \- show and build a database of languages
+.SH SYNOPSIS
+.B glfm
+.I COMMAND
+.RI [ OPTIONS ]
+.br
+.B glfm-download
+.RI [ OPTIONS ]
+.SH DESCRIPTION
+Shows the codes, scripts, families and nearest languages of the world's
+languages. Download the data first with
+.BR "glfm download" .
+.B glfm-download
+is the same command.
+.SH COMMANDS
+.TP
+.BI show " LANGUAGE"
+Show the data of a language. With
+.B \-\-json
+the data is for programs.
+.TP
+.B download
+Download a prebuilt dataset.
+.TP
+.B pipeline
+Build the datasets from the sources.
+.SH OPTIONS
+.TP
+.B \-\-help
+Show the help. Each command has a help of its own.
+.TP
+.B \-\-version
+Show the version.
+.TP
+.B \-\-about
+Show the author, the license, the links and the paths.
+.SH FILES
+.TP
+.I ~/.config/glfm/config.toml
+Settings. The file is optional.
+.TP
+.I ~/.cache/glfm/data/
+The data.

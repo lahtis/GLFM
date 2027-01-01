@@ -174,13 +174,17 @@ def paths(monkeypatch, tmp_path):
     return tmp_path
 
 
-def test_about_tells_the_facts_of_the_package(paths, monkeypatch, capsys):
+# Old versions of setuptools write the license to the field License.
+@pytest.mark.parametrize("license_field", ["License-Expression", "License"])
+def test_about_tells_the_facts_of_the_package(
+    paths, monkeypatch, capsys, license_field
+):
     from email.message import Message
 
     package = Message()
     package["Summary"] = "Made-up summary"
     package["Author"] = "Made-up author"
-    package["License-Expression"] = "MIT"
+    package[license_field] = "MIT"
     package["Project-URL"] = "Homepage, https://example.com/a, b"
     monkeypatch.setattr(cli.metadata, "metadata", lambda _name: package)
 

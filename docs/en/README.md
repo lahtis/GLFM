@@ -45,6 +45,7 @@ localization, and NLP workflows.
 | Document | Contents |
 | :---- | :---- |
 | [SLSA provenance](provenance.md) | Opt-in proof of where the package was built |
+| [Debian package and PPA](debian.md) | Build the package for Debian and Ubuntu |
 | [Roadmap](roadmap.md) | Plans and known bugs |
 
 ## Primary Links

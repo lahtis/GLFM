@@ -32,3 +32,16 @@ htmlcov/
 
 # OS
 .DS_Store
+
+# Own settings of scripts/publish-ppa.sh
+/scripts/ppa.conf
+
+# Debian packaging
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/glfm/
+debian/*.debhelper
+debian/*.debhelper.log
+debian/*.substvars
+.pybuild/

@@ -49,7 +49,10 @@ def about() -> str:
             lines.append(summary)
         rows += [
             ("Author", package.get("Author")),
-            ("License", package.get("License-Expression")),
+            (
+                "License",
+                package.get("License-Expression") or package.get("License"),
+            ),
         ]
         rows += [
             tuple(url.split(", ", 1))

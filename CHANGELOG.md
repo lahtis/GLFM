@@ -141,6 +141,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Debian package:** `scripts/build-deb.sh` builds the package `glfm`, and
+  `scripts/publish-ppa.sh` the packages for a Launchpad PPA. See `docs/en/debian.md`.
+  The package can now be built with `setuptools` 68, which is in Ubuntu 24.04, so the
+  license is in `setup.cfg`.
 - **Alphabets:** the `formats` step also writes `alphabets.json`, which has the letters of
   the languages from CLDR. `glfm show --json` has the letters of the default script.
   The CLDR package is downloaded again once.

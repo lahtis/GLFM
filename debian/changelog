@@ -1,0 +1,5 @@
+glfm (1.2.1) UNRELEASED; urgency=medium
+
+  * First Debian package.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Fri, 01 Jan 2027 14:20:13 +0200

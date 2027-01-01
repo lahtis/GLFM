@@ -2,6 +2,9 @@
 ```text
 GLFM/
 ├── pyproject.toml
+├── setup.cfg                      # License, for old versions of setuptools
+├── debian/                        # Debian package
+├── scripts/                       # Build the Debian package and the PPA packages
 ├── config.toml                    # Default configuration
 ├── README.md
 ├── LICENSE

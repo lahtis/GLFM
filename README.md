@@ -51,6 +51,7 @@ localization, and NLP workflows.
 | [Configuration](docs/en/configuration.md) | `config.toml` and environment variables |
 | [Directory structure](docs/en/directory-structure.md) | Where the files are |
 | [SLSA provenance](docs/en/provenance.md) | Opt-in proof of where the package was built |
+| [Debian package and PPA](docs/en/debian.md) | Build the package for Debian and Ubuntu |
 | [Roadmap](docs/en/roadmap.md) | Plans and known bugs |
 
 ---
@@ -75,6 +76,9 @@ localization, and NLP workflows.
 ```text
 GLFM/
 ├── pyproject.toml
+├── setup.cfg                      # License, for old versions of setuptools
+├── debian/                        # Debian package
+├── scripts/                       # Build the Debian package and the PPA packages
 ├── config.toml                    # Default configuration
 ├── README.md
 ├── LICENSE

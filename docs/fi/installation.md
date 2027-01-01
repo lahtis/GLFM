@@ -18,7 +18,7 @@ sudo apt install glfm
 Lataa sitten data (katso [Pikaopas](quick-start.md)).
 
 ### 2. Debian-paketti
-Lataa tiedosto `glfm_VERSION_all.deb`
+Paketti sopii myös Linux Mintiin. Lataa tiedosto `glfm_VERSION_all.deb`
 [Codebergin julkaisuista](https://codeberg.org/lahtis/GLFM/releases) ja asenna se:
 ```bash
 sudo apt install ./glfm_*_all.deb

@@ -36,7 +36,7 @@ GLFM needs Python 3.11 or newer.
 | Way | For |
 | :---- | :---- |
 | [PPA](#ubuntu-ppa) | Use on Ubuntu |
-| [Debian package](#debian-package) | Use on Debian and other systems that have `apt` |
+| [Debian package](#debian-package) | Use on Debian, Linux Mint and other systems based on Debian |
 | [PyPI](#pypi) | Development and building the data |
 
 ### Ubuntu (PPA)
@@ -48,7 +48,7 @@ sudo apt install glfm
 
 ### Debian package
 
-Download the file `glfm_VERSION_all.deb` from the
+The package is also for Linux Mint. Download the file `glfm_VERSION_all.deb` from the
 [releases on Codeberg](https://codeberg.org/lahtis/GLFM/releases) and install it:
 ```bash
 sudo apt install ./glfm_*_all.deb

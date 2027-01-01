@@ -18,7 +18,7 @@ sudo apt install glfm
 Then download the data (see [Quick Start](quick-start.md)).
 
 ### 2. Debian package
-Download the file `glfm_VERSION_all.deb` from the
+The package is also for Linux Mint. Download the file `glfm_VERSION_all.deb` from the
 [releases on Codeberg](https://codeberg.org/lahtis/GLFM/releases) and install it:
 ```bash
 sudo apt install ./glfm_*_all.deb

@@ -24,11 +24,12 @@ def _get_cache_dir_cached() -> Path:
     if cache_dir := config["paths"]["cache_dir"]:
         return Path(cache_dir).expanduser().resolve()
 
+    name: str = config["paths"]["cache_dir_name"]
     xdg = os.environ.get("XDG_CACHE_HOME")
     if xdg:
-        return Path(xdg) / config["paths"]["cache_dir_name"]
+        return Path(xdg) / name
 
-    return Path.home() / ".cache" / config["paths"]["cache_dir_name"]
+    return Path.home() / ".cache" / name
 
 
 def get_cache_dir() -> Path:
@@ -46,7 +47,8 @@ def _get_data_dir_cached() -> Path:
     if data_dir := config["paths"]["data_dir"]:
         return Path(data_dir).expanduser().resolve()
 
-    return get_cache_dir() / config["paths"]["data_subdir"]
+    subdir: str = config["paths"]["data_subdir"]
+    return get_cache_dir() / subdir
 
 
 def get_data_dir() -> Path:
@@ -58,7 +60,8 @@ def get_wiktextract_path() -> Path:
     """The Wiktextract dump, named by sources.wiktextract.filename."""
     from glfm.config import load_config
 
-    return get_data_dir() / load_config()["sources"]["wiktextract"]["filename"]
+    filename: str = load_config()["sources"]["wiktextract"]["filename"]
+    return get_data_dir() / filename
 
 
 def get_bundled_data_dir() -> Path:

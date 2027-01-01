@@ -54,7 +54,8 @@ def load_database(tier: str) -> dict:
 
     try:
         with gzip.open(path, "rt", encoding="utf-8") as f:
-            return json.load(f)
+            data: dict = json.load(f)
+            return data
     except (OSError, json.JSONDecodeError) as e:
         raise OperationalError(
             f"Could not read {path}: {e}",

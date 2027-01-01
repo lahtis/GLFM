@@ -32,6 +32,7 @@ import urllib.request
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
@@ -100,12 +101,12 @@ def load_from_languoids_json(path: Path) -> dict:
 
 def load_from_tree(tree_path: Path) -> dict:
     """Read the raw Glottolog tree (languoids/tree/)."""
-    nodes = {}
+    nodes: dict[str, dict[str, Any]] = {}
     for root, _dirs, files in os.walk(tree_path):
         if "md.ini" not in files:
             continue
         md_path = Path(root) / "md.ini"
-        glotto = {}
+        glotto: dict[str, Any] = {}
         glottocode = None
         iso3 = None
         try:
@@ -137,9 +138,9 @@ def load_from_tree(tree_path: Path) -> dict:
                     elif line.startswith("family ="):
                         glotto["family"] = line.split("=", 1)[1].strip()
                     elif line.startswith("lineage ="):
-                        lineage = line.split("=", 1)[1].strip()
                         glotto["lineage"] = [
-                            x.strip() for x in lineage.split(",")
+                            x.strip()
+                            for x in line.split("=", 1)[1].split(",")
                         ]
         except OSError as e:
             log.warning("Could not read %s: %s", md_path, e)

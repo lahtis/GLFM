@@ -80,10 +80,10 @@ def _invalid(message: str) -> OperationalError:
 def _script_properties(item: dict) -> dict:
     """Return the properties of a script. An unknown one is empty or None."""
     return {
-        "direction": DIRECTIONS.get(item.get("rtl"), ""),
-        "has_case": ANSWERS.get(item.get("hasCase")),
-        "needs_ime": ANSWERS.get(item.get("ime")),
-        "breaks_between_letters": ANSWERS.get(item.get("lbLetters")),
+        "direction": DIRECTIONS.get(item.get("rtl", ""), ""),
+        "has_case": ANSWERS.get(item.get("hasCase", "")),
+        "needs_ime": ANSWERS.get(item.get("ime", "")),
+        "breaks_between_letters": ANSWERS.get(item.get("lbLetters", "")),
     }
 
 
@@ -109,7 +109,7 @@ def _own_name(data: dict, locale: str) -> str:
     """Return the name of the language of the locale in the locale itself."""
     names = data["main"][locale]["localeDisplayNames"].get("languages", {})
     language = locale.split("-")[0]
-    name = names.get(language, "")
+    name: str = names.get(language, "")
     # CLDR can give the code in place of an unknown name.
     return "" if name == language else name
 
@@ -280,7 +280,7 @@ def load_cldr_parts(config: dict, force: bool = False) -> dict:
     return parts
 
 
-def _script_of(locale: str, likely: dict) -> str:
+def _script_of(locale: str, likely: dict[str, str]) -> str:
     """Return the script that a CLDR locale is written in."""
     subtags = locale.split("-")
     for tag in (locale, likely.get(locale, ""), likely.get(subtags[0], "")):

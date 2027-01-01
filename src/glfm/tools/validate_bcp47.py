@@ -93,8 +93,8 @@ def main() -> int:
 
     if errors:
         print("BCP-47 validation FAILED")
-        for e in errors:
-            print("  ", e)
+        for error in errors:
+            print("  ", error)
         return 1
 
     print("BCP-47 validation OK")

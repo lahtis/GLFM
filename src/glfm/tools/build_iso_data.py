@@ -291,7 +291,7 @@ def _read_source_url(config: dict, key: str) -> str:
     """Read a source URL from config, or raise OperationalError."""
     sources = config.get("sources", {})
     entry = sources.get(key, {})
-    url = entry.get("url")
+    url: str = entry.get("url", "")
     if not url:
         raise OperationalError(
             f"Config: sources.{key}.url is missing. "

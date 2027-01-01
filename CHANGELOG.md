@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Type hints:** `mypy src/glfm` reports no errors. The behavior does not change.
 - **User-Agent:** `glfm download` sends the `http.user_agent` setting. It used to send the
   default of Python. All programs have the same default, `GLFM/` and the version, and
   two tools no longer have an old version of their own in the code.

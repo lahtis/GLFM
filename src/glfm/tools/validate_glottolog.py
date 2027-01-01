@@ -171,8 +171,8 @@ def main() -> int:
             log.error("%s", exc)
             return 1
         print(f"Glottolog validation FAILED, see {args.errors}")
-        for e in errors[:10]:
-            print("  ", e)
+        for error in errors[:10]:
+            print("  ", error)
         if len(errors) > 10:
             print(f"  ... and {len(errors) - 10} more")
         return 1

@@ -50,7 +50,7 @@ DEFAULT_MATRIX_CHUNK_SIZE = 128
 # --- Distance bases mapping (metadata only) ---
 # Tells which sources each DISTANCE_TYPE uses.
 # This does NOT affect computation — metadata only.
-_DISTANCE_BASES_MAP = {
+_DISTANCE_BASES_MAP: dict[str, list[str]] = {
     # Family
     "fam": ["Glottolog"],
     "geo": ["Glottolog"],
@@ -185,7 +185,8 @@ def _atomic_write_json(
 def load_json(path: Path) -> dict:
     try:
         with path.open("r", encoding="utf-8") as f:
-            return json.load(f)
+            data: dict = json.load(f)
+            return data
     except json.JSONDecodeError as e:
         raise DataError(
             f"Invalid JSON in {path}: {e}",

@@ -35,14 +35,14 @@ def is_living_written_language(lang_data: dict) -> bool:
         return False
     ltype = lang_data.get("language_type", "")
     if ltype:
-        return ltype == "L"
+        return bool(ltype == "L")
     return True
 
 
 def _neighbor_distance(n: dict, default: float = 1.0) -> float:
     for key in DISTANCE_KEYS:
         if key in n and n[key] is not None:
-            return n[key]
+            return float(n[key])
     return default
 
 
@@ -151,8 +151,8 @@ def build_consumer_dataset(
     )
 
     limited: dict = {}
-    skip_reasons = Counter()
-    notes = Counter()
+    skip_reasons: Counter[str] = Counter()
+    notes: Counter[str] = Counter()
     missing_family = 0
 
     for code, data in full_data.items():

@@ -17,6 +17,7 @@ import sys
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import IO, TextIO, cast
 
 from glfm.errors import ConfigError, DataError, GlfmError, OperationalError
 from glfm.paths import get_data_dir, get_wiktextract_path
@@ -129,17 +130,17 @@ def setup_logging(log_dir: Path) -> Path:
             for s in self.streams:
                 s.flush()
 
-    sys.stdout = Tee(sys.stdout, log_file)
-    sys.stderr = Tee(sys.stderr, log_file)
+    sys.stdout = cast(TextIO, Tee(sys.stdout, log_file))
+    sys.stderr = cast(TextIO, Tee(sys.stderr, log_file))
     return log_path
 
 
-def _copy_output(process: subprocess.Popen) -> None:
+def _copy_output(output: IO[str]) -> None:
     """Write the output of a step to sys.stdout, which also writes the log.
 
     If writing fails, the pipe is closed, so that the step does not wait.
     """
-    with process.stdout as lines:
+    with output as lines:
         for line in lines:
             sys.stdout.write(line)
 
@@ -177,7 +178,7 @@ def run_step(
         return False
 
     output = threading.Thread(
-        target=_copy_output, args=(process,), daemon=True
+        target=_copy_output, args=(process.stdout,), daemon=True
     )
     output.start()
 

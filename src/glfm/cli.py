@@ -11,7 +11,9 @@
 import argparse
 import importlib
 import sys
+from email.message import Message
 from importlib import metadata
+from typing import cast
 
 from glfm._version import __version__
 
@@ -38,7 +40,8 @@ def about() -> str:
     lines = [f"GLFM - Global Language Family Mapper {__version__}"]
     rows = []
     try:
-        package = metadata.metadata("glfm")
+        # PackageMetadata does not tell about get() before Python 3.12.
+        package = cast(Message, metadata.metadata("glfm"))
     except metadata.PackageNotFoundError:
         pass
     else:
@@ -103,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args and args[0] in COMMANDS:
         module = importlib.import_module(COMMANDS[args[0]][0])
-        return module.main(args[1:], prog=f"glfm {args[0]}")
+        return int(module.main(args[1:], prog=f"glfm {args[0]}"))
 
     parser = _build_parser()
     if not args:

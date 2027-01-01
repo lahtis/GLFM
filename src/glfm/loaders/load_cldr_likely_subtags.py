@@ -189,7 +189,7 @@ def _load_cldr(config: dict, name: str) -> dict:
             source="cldr",
         ) from e
 
-    data = raw.get("supplemental", {}).get(name, {})
+    data: dict = raw.get("supplemental", {}).get(name, {})
     if not data:
         raise DataError(
             f"CLDR file {local_file} does not contain {name} data",

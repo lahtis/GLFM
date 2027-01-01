@@ -43,8 +43,6 @@ None at the moment.
 
 ## Cleanup
 
-- **Type hints:** `mypy src/glfm` reports errors, which seem to be about the hints and
-  not about the behavior.
 - **`ruff`:** the code has not been checked with the rules in `pyproject.toml`.
 
 ## Accepted limitations

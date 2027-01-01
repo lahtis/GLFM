@@ -91,7 +91,8 @@ def _get_source_config(config: dict, key: str) -> dict:
             source=key,
             kind="invalid_response",
         )
-    return sources[key]
+    source: dict = sources[key]
+    return source
 
 
 def safe_download(

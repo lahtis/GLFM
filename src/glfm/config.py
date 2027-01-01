@@ -16,6 +16,7 @@ import logging
 import os
 import tomllib
 from pathlib import Path
+from typing import Any
 
 from glfm.utils.safe_http_common import GLFM_USER_AGENT
 
@@ -44,7 +45,7 @@ log = logging.getLogger(__name__)
 CONFIG_VERSION = 13
 
 # Default configuration — overridden by config.toml and env vars
-DEFAULT_CONFIG = {
+DEFAULT_CONFIG: dict[str, Any] = {
     "config_version": CONFIG_VERSION,
     "sources": {
         "iso_639_3": {
@@ -335,7 +336,7 @@ def get_config_path() -> Path:
     return Path.home() / ".config" / "glfm" / "config.toml"
 
 
-def _check_config_version(version: object, config_path: Path) -> None:
+def _check_config_version(version: Any, config_path: Path) -> None:
     """Warn if config.toml is not of the structure of DEFAULT_CONFIG."""
     if version is None:
         _warn(
@@ -361,7 +362,7 @@ def _check_config_version(version: object, config_path: Path) -> None:
         )
 
 
-def _find_problem(value: object, default: object) -> str:
+def _find_problem(value: Any, default: object) -> str:
     """Tell why the value cannot replace the default, or return ""."""
     # In Python, bool is a kind of int.
     number = (

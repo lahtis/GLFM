@@ -1,3 +1,13 @@
+glfm (3.0.0) noble; urgency=medium
+
+  * Keep the datasets in ~/.local/share/glfm.
+  * Merge all data of the languages into the datasets.
+  * Put the validation report of each dataset inside it.
+  * Leave the data of lang2vec, and the unwritten and sign languages, out of
+    the consumer dataset. Add the written constructed languages.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Fri, 01 Jan 2027 17:38:46 +0200
+
 glfm (2.1.0) noble; urgency=medium
 
   * Fetch the addresses of the newest data from the repository.

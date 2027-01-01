@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.0] — 2027-01-01
+
 ### Added
 
 - The validation report of the consumer dataset tells what was left out of it: the languages by

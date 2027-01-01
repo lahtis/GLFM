@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Package of the files of the languages:** the new `package` step of the pipeline packs the
+  nine files that are not in the datasets, such as the alphabets and the fallback chains, to
+  `language_files.zip`. The `files` step checks it. `glfm download` does not change.
 - **Longer fallback chains:** `related_languages.json` has the new field `region_language`, the
   main language of the region from CLDR. The list of relatives also gets relatives with a code
   of two letters to its end, if the nearest ones have fewer than

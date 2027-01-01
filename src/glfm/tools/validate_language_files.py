@@ -33,6 +33,10 @@ from glfm.show import (
     RELATED_FILENAME,
     WRITING_FILENAME,
 )
+from glfm.tools.build_language_package import (
+    PACKAGE_FILENAME,
+    find_package_errors,
+)
 from glfm.tools.validate_datasets import RESEARCH_FILENAME
 
 log = logging.getLogger(__name__)
@@ -198,6 +202,10 @@ def validate_files(data_dir: Path) -> list[str]:
         )
     if RELATED_FILENAME in files:
         errors += _find_unknown_relatives(files[RELATED_FILENAME], languages)
+    if (data_dir / PACKAGE_FILENAME).exists():
+        errors += find_package_errors(data_dir)
+    else:
+        print(f"{NOT_CHECKED} {data_dir / PACKAGE_FILENAME} does not exist")
     return errors
 
 

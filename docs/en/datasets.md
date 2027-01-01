@@ -105,6 +105,32 @@ for nb in fin["nearest_languages"]:
     print(f"{nb['lang']}: {nb['distance']:.4f}")
 ```
 
+## Files of the languages
+
+The alphabets, formats, [fallback chains](language-tags.md#fallback) and some other data are
+not in the datasets but in files of their own. The `package` step of the pipeline packs them
+to one file, `language_files.zip` in the data directory:
+
+| File | Contents |
+| :---- | :---- |
+| `writing_status.json` | [Written and unwritten languages](language-tags.md#written-and-unwritten-languages) |
+| `language_formats.json` | [Text directions and date formats](language-tags.md#text-direction-and-date-formats) |
+| `region_formats.json` | [Formats of the regions](language-tags.md#formats-of-the-regions) |
+| `language_names.json` | [Own names of the languages](language-tags.md#own-names-of-the-languages) |
+| `plural_rules.json` | [Plural rules](language-tags.md#plural-rules) |
+| `punctuation.json` | [Quotation and punctuation marks](language-tags.md#quotation-and-punctuation-marks) |
+| `alphabets.json` | [Alphabets](language-tags.md#alphabets) |
+| `scripts.json` | Properties of the scripts |
+| `related_languages.json` | [Related languages](nearest-languages.md#related-languages) |
+
+The package has the files as they are. It is made only if all of them exist, and otherwise
+the old package is kept. If you build one of the files again, build the package too:
+```bash
+glfm pipeline --only package files report
+```
+The step prints the size and the SHA-256 sum of the package. The sum changes only if the data
+or the program that packs the files changes. `glfm download` does not fetch the package.
+
 ---
 
 [Back to the table of contents](README.md)

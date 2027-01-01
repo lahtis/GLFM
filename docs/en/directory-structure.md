@@ -45,6 +45,7 @@ GLFM/
 │           ├── build_language_formats.py # Files of formats, names, plurals, marks, letters and scripts
 │           ├── build_writing_status.py # Written and unwritten languages
 │           ├── build_related_languages.py # Nearest relatives
+│           ├── build_language_package.py # Package of the files of the languages
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -68,6 +69,7 @@ directory, not in the repo:
 ├── alphabets.json                 # Letters of the languages
 ├── writing_status.json            # Written and unwritten languages
 ├── related_languages.json         # Nearest relatives of the languages
+├── language_files.zip             # The files of the languages above and scripts.json
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages

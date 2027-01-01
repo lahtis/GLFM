@@ -149,6 +149,15 @@ def test_missing_files_are_told_but_not_errors(run, capsys):
     assert "alphabets.json" in text
 
 
+def test_package_is_checked_if_it_exists(run, tmp_path, capsys):
+    run()
+    assert "language_files.zip does not exist" in capsys.readouterr().out
+    (tmp_path / "language_files.zip").write_bytes(b"broken")
+    errors = run()
+    assert len(errors) == 1
+    assert "language_files.zip" in errors[0]
+
+
 @pytest.mark.parametrize("content", ["{", "[]"])
 def test_broken_file_is_an_error(run, content):
     assert len(run(lambda files: files.update(

@@ -42,6 +42,9 @@ def test_pos_statistics_are_computed_before_the_build(monkeypatch, tmp_path):
     assert ran.index("generate") < ran.index("writing") < ran.index("build")
     # The relatives are read from the database, and validated after that.
     assert ran.index("build") < ran.index("related") < ran.index("files")
+    # The package has the files of these steps, and it is validated.
+    for step in ("writing", "formats", "related"):
+        assert ran.index(step) < ran.index("package") < ran.index("files")
 
 
 def test_pos_statistics_are_left_out_by_default(monkeypatch, tmp_path):

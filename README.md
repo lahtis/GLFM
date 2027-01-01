@@ -526,8 +526,8 @@ pip install "glfm[data]"
 ```bash
 git clone https://codeberg.org/lahtis/GLFM.git
 cd GLFM
-python3 -m venv venv
-source venv/bin/activate    # Linux/macOS
+python3 -m venv .venv
+source .venv/bin/activate    # Linux/macOS
 # venv\Scripts\activate     # Windows
 
 # Install package in editable mode

@@ -24,6 +24,7 @@ from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_iso_639 import load_iso_639_5
 from glfm.logs import configure_logging
 from glfm.paths import get_bundled_data_dir, get_data_dir
+from glfm.tools.validate_language_files import NOT_CHECKED
 
 log = logging.getLogger(__name__)
 
@@ -33,7 +34,27 @@ VALIDATORS = {
     "bcp47": TOOLS / "validate_bcp47.py",
     "fallbacks": TOOLS / "validate_fallbacks.py",
     "iso": TOOLS / "validate_iso_consistency.py",
+    "pos_stats": TOOLS / "validate_pos_stats.py",
     "glottolog": TOOLS / "validate_glottolog.py",
+    "datasets": TOOLS / "validate_datasets.py",
+    "language_files": TOOLS / "validate_language_files.py",
+}
+
+# The titles of the validators in the reports
+TITLES = {
+    "bcp47": "BCP‑47",
+    "fallbacks": "Fallback",
+    "iso": "ISO",
+    "pos_stats": "POS statistics",
+    "glottolog": "Glottolog",
+    "datasets": "Datasets",
+    "language_files": "Language files",
+}
+# What these validators print when there are no errors
+OK_MARKERS = {
+    "pos_stats": "POS stats validation OK",
+    "datasets": "Datasets validation OK",
+    "language_files": "Language files validation OK",
 }
 
 
@@ -216,9 +237,12 @@ def generate_report() -> None:
             results["glottolog"]["stderr"].splitlines()
             if results["glottolog"]["stderr"] else []
         ),
-        "returncodes": {
-            k: v["returncode"] for k, v in results.items()
-        },
+    }
+    for key, marker in OK_MARKERS.items():
+        errors_json[key] = _validator_errors(results[key], [marker])
+        errors_json[f"{key}_stderr"] = results[key]["stderr"].splitlines()
+    errors_json["returncodes"] = {
+        key: result["returncode"] for key, result in results.items()
     }
 
     lang_count = 0
@@ -258,7 +282,13 @@ def generate_report() -> None:
     _atomic_write_json(validation_errors_json, errors_json)
 
     def status(key: str) -> str:
-        return "OK" if not errors_json[key] else "Errors found"
+        if errors_json[key]:
+            return "Errors found"
+        # A file that was not checked is not known to be good.
+        missing = (
+            results[key]["stdout"].count(NOT_CHECKED) if key in results else 0
+        )
+        return f"OK, but files not checked: {missing}" if missing else "OK"
 
     md = f"""# Unified Pipeline Report
 **Generated:** {timestamp}
@@ -269,7 +299,10 @@ def generate_report() -> None:
 - Fallback validation: {status("fallbacks")}
 - ISO validation: {status("iso")}
 - ISO 639-5 registry check: {status("iso639_5_codes")}
+- POS statistics validation: {status("pos_stats")}
 - Glottolog validation: {status("glottolog")}
+- Datasets validation: {status("datasets")}
+- Language files validation: {status("language_files")}
 - Glottolog source: **{glottolog_source.get("source", "unknown")}**
 - Glottolog source records: **{glottolog_source.get("record_count", "unknown")}**; source lineages: **{glottolog_source.get("lineage_count", "unknown")}**
 - ISO 639-5 assignment: **{audit_summary["iso639_5_assigned"]}/{lang_count}** ({audit_summary["iso639_5_coverage_percent"]}%)
@@ -280,12 +313,7 @@ def generate_report() -> None:
         md += f"\n**{uralic_warning}**\n"
 
     md += "\n---\n"
-    for key, title in [
-        ("bcp47", "BCP‑47"),
-        ("fallbacks", "Fallback"),
-        ("iso", "ISO"),
-        ("glottolog", "Glottolog"),
-    ]:
+    for key, title in TITLES.items():
         out = results[key]["stdout"] or "No output"
         err = results[key]["stderr"]
         md += f"\n## {title} Validation Output\n{out}\n"
@@ -320,7 +348,8 @@ def generate_report() -> None:
     errors_html += render_errors(
         "ISO 639-5 Registry Errors", errors_json["iso639_5_codes"]
     )
-    errors_html += render_errors("Glottolog Errors", errors_json["glottolog"])
+    for key in ("pos_stats", "glottolog", "datasets", "language_files"):
+        errors_html += render_errors(f"{TITLES[key]} Errors", errors_json[key])
 
     html_content = f"""<!DOCTYPE html>
 <html>
@@ -347,7 +376,10 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
   <li>Fallback validation: <span class="{'ok' if not errors_json['fallbacks'] else 'err'}">{status('fallbacks')}</span></li>
   <li>ISO validation: <span class="{'ok' if not errors_json['iso'] else 'err'}">{status('iso')}</span></li>
   <li>ISO 639-5 registry check: <span class="{'ok' if not errors_json['iso639_5_codes'] else 'err'}">{status('iso639_5_codes')}</span></li>
+  <li>POS statistics validation: <span class="{'ok' if not errors_json['pos_stats'] else 'err'}">{status('pos_stats')}</span></li>
   <li>Glottolog validation: <span class="{'ok' if not errors_json['glottolog'] else 'err'}">{status('glottolog')}</span></li>
+  <li>Datasets validation: <span class="{'ok' if not errors_json['datasets'] else 'err'}">{status('datasets')}</span></li>
+  <li>Language files validation: <span class="{'ok' if not errors_json['language_files'] else 'err'}">{status('language_files')}</span></li>
   <li>Glottolog source: <strong>{html.escape(str(glottolog_source.get('source', 'unknown')))}</strong>; source records: <strong>{glottolog_source.get('record_count', 'unknown')}</strong></li>
   <li>ISO 639-5 assignment: <strong>{audit_summary['iso639_5_assigned']}/{lang_count}</strong> ({audit_summary['iso639_5_coverage_percent']}%); registry codes: <strong>{audit_summary['iso639_5_registry_codes']}</strong></li>
   <li>Glottocode records: <strong>{audit_summary['glottocode_records']}/{lang_count}</strong>; lineages: <strong>{audit_summary['lineage_records']}/{lang_count}</strong></li>
@@ -359,12 +391,7 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
             f"{html.escape(uralic_warning)}</p>\n"
         )
 
-    for key, title in [
-        ("bcp47", "BCP‑47"),
-        ("fallbacks", "Fallback"),
-        ("iso", "ISO"),
-        ("glottolog", "Glottolog"),
-    ]:
+    for key, title in TITLES.items():
         out = results[key]["stdout"] or "No output"
         err = results[key]["stderr"]
         html_content += (
@@ -392,7 +419,8 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
     print(f"BCP-47: {status('bcp47')}")
     print(f"Fallback: {status('fallbacks')}")
     print(f"ISO: {status('iso')}")
-    print(f"Glottolog: {status('glottolog')}")
+    for key in ("pos_stats", "glottolog", "datasets", "language_files"):
+        print(f"{TITLES[key]}: {status(key)}")
     print(
         "ISO 639-5: "
         f"{audit_summary['iso639_5_assigned']}/{lang_count} "

@@ -19,6 +19,8 @@ generate ISO → build glottolog → build writing status → build unified → 
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
 | pos | `glfm.tools.validate_pos_stats` | Validate POS statistics |
 | glotto | `glfm.tools.validate_glottolog` | Validate Glottolog |
+| datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
+| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks and alphabets |
 | report | `glfm.tools.generate_report` | Generate reports |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
@@ -27,7 +29,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | Type | Steps | If the step fails |
 | :---- | :---- | :---- |
 | required | generate, glottolog, build, compute, consumer | The pipeline stops |
-| validator | bcp47, fallbacks, iso, pos, glotto, report | The pipeline goes on, and ends with an error |
+| validator | bcp47, fallbacks, iso, pos, glotto, datasets, files, report | The pipeline goes on, and ends with an error |
 | optional | pos_stats, formats, writing, viz | The pipeline goes on |
 
 Each step runs as a process of its own. All steps except compute and pos_stats

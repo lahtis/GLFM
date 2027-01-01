@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **More validation:** the new steps `datasets` and `files` of the pipeline check the datasets,
+  the nearest languages, the packed files, the writing status, formats, names, plural rules,
+  marks and alphabets. The report has the results of every validator, also of the POS
+  statistics, and tells if a file was not checked.
 - **Data of macrolanguages:** languages that CLDR has only with the code of their macrolanguage,
   such as Standard Estonian (`ekk`), get the date and time formats, plural rules, marks and
   alphabets of it, if CLDR has them in the script of the language. The build step takes a script that is

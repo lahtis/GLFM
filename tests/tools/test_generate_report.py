@@ -2,7 +2,9 @@
 
 import json
 
+from glfm.run_full_pipeline import STEPS
 from glfm.tools import generate_report as report
+from glfm.tools.validate_language_files import NOT_CHECKED
 
 
 def test_reports_include_iso639_5_and_glottolog_audits(
@@ -47,7 +49,11 @@ def test_reports_include_iso639_5_and_glottolog_audits(
             "validate_fallbacks.py": "All fallback chains are valid.",
             "validate_iso_consistency.py": "All ISO codes are valid.",
             "validate_glottolog.py": "Glottolog validation OK",
+            "validate_pos_stats.py": "POS stats validation OK",
+            "validate_datasets.py": "Datasets validation OK",
         }
+        if script.name == "validate_language_files.py":
+            return "Language files validation FAILED\n  aaa: <made up>", "", 1
         return success[script.name], "", 0
 
     monkeypatch.setattr(report, "run_validation", fake_validation)
@@ -69,3 +75,43 @@ def test_reports_include_iso639_5_and_glottolog_audits(
     assert errors["audit_summary"]["iso639_5_registry_codes"] == 1
     assert errors["audit_summary"]["lineage_records"] == 1
     assert errors["audit_summary"]["glottolog_source"]["source"] == "wikidata_fallback"
+    # Every validator is in the report.
+    for name in ("POS statistics", "Glottolog", "Datasets"):
+        assert f"- {name} validation: OK" in markdown
+        assert f"{name} validation: <span class=\"ok\">OK" in html
+    assert "- Language files validation: Errors found" in markdown
+    assert "aaa: &lt;made up&gt;" in html
+    assert errors["datasets"] == errors["pos_stats"] == []
+    assert "  aaa: <made up>" in errors["language_files"]
+    assert errors["returncodes"]["language_files"] == 1
+
+
+def test_report_tells_that_a_file_was_not_checked(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(report, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(report, "load_iso_639_5", dict)
+
+    def fake_validation(script, timeout=120):
+        if script.name != "validate_language_files.py":
+            return "", "", 0
+        return (
+            f"{NOT_CHECKED} alphabets.json does not exist\n"
+            "Language files validation OK"
+        ), "", 0
+
+    monkeypatch.setattr(report, "run_validation", fake_validation)
+    report.generate_report()
+    text = (tmp_path / "validation" / "validation_report.md").read_text("utf-8")
+    assert "- Language files validation: OK, but files not checked: 1\n" in text
+    assert "- Datasets validation: OK\n" in text
+    assert "alphabets.json does not exist" in text
+
+
+def test_every_validator_of_the_pipeline_is_in_the_report() -> None:
+    modules = {
+        module.rpartition(".")[2] for _, _, module, kind in STEPS
+        if kind == "validator"
+    }
+    assert {path.stem for path in report.VALIDATORS.values()} == (
+        modules - {"generate_report"}
+    )
+    assert report.TITLES.keys() == report.VALIDATORS.keys()

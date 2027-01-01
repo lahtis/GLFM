@@ -36,9 +36,11 @@ __all__ = [
     "generate_iso_files",
     # Validators
     "validate_bcp47",
+    "validate_datasets",
     "validate_fallbacks",
     "validate_glottolog",
     "validate_iso_consistency",
+    "validate_language_files",
     "validate_pos_stats",
     # Reports / viz
     "generate_report",

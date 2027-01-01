@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Checkpoint:** an interrupted nearest-language run that continues with another
+  `--max-neighbors` starts from the beginning. It used to keep the lists of the
+  old length. Checkpoints of older versions are not used.
 - **`glfm.download`:** the files are saved to `paths.data_dir`, where the other
   programs read them, and not always to `data/` in the cache directory. If you
   have changed `paths.data_dir` or `paths.data_subdir`, the files are downloaded

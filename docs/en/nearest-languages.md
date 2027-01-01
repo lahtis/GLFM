@@ -80,9 +80,10 @@ smaller values save progress more often. Both options are also available
 when running `glfm.tools.compute_nearest_languages` directly.
 
 The checkpoint is `nearest_languages.checkpoint.json` in the data directory. It
-is used only with the same version of GLFM and the same `distance_type`, and it
-is removed when the computation is ready. Remove it yourself if you change
-`--max-neighbors` or the languages after an interrupted run.
+is used only with the same version of GLFM, the same `distance_type` and the same
+number of neighbors; otherwise the computation starts from the beginning. The
+checkpoint is removed when the computation is ready. Remove it yourself if the
+languages or `decimals` change after an interrupted run.
 
 ## Distance types and their use cases
 

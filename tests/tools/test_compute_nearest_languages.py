@@ -120,3 +120,25 @@ def test_languages_without_shared_features_are_not_neighbors(
         {"lang": "bbb", "distance": 0.125, "distance_6": 0.125}
     ]
     assert [item["lang"] for item in result["ccc"]] == ["bbb"]
+
+
+@pytest.mark.parametrize(("first", "second"), [(1, 2), (2, 1)])
+def test_checkpoint_with_another_number_of_neighbors_is_not_used(
+    tmp_path: Path, monkeypatch, first: int, second: int
+) -> None:
+    monkeypatch.setattr(compute, "_require_lang2vec", lambda: FakeLang2Vec)
+
+    def build(max_neighbors: int) -> dict:
+        return compute.build_nearest_map(
+            _data(),
+            max_neighbors=max_neighbors,
+            distance_type="syntax_knn",
+            decimals=(4, 6),
+            checkpoint_interval=1,
+            matrix_chunk_size=1,
+            checkpoint_path=tmp_path / "checkpoint.json",
+        )
+
+    build(first)
+    result = build(second)
+    assert {len(neighbors) for neighbors in result.values()} == {second}

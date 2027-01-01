@@ -377,7 +377,7 @@ class CheckpointManager:
     def __init__(self, path: Path):
         self.path = path
 
-    def load(self, distance_type: str):
+    def load(self, distance_type: str, max_neighbors: int):
         if not self.path.exists():
             return None
         try:
@@ -391,6 +391,9 @@ class CheckpointManager:
             return None
         if data.get("distance_type") != distance_type:
             return None
+        # The stored lists are already cut to this length.
+        if data.get("max_neighbors") != max_neighbors:
+            return None
         if data.get("glfm_version") != _glfm_version():
             return None
         return data
@@ -398,12 +401,14 @@ class CheckpointManager:
     def save(
         self,
         distance_type: str,
+        max_neighbors: int,
         completed: List[str],
         results: Dict[str, list],
     ) -> None:
         data = {
             "version": 1,
             "distance_type": distance_type,
+            "max_neighbors": max_neighbors,
             "distance_source": DISTANCE_SOURCE,
             "glfm_version": _glfm_version(),
             "completed": completed,
@@ -447,7 +452,7 @@ def build_nearest_map(
     )
 
     checkpoint = CheckpointManager(checkpoint_path)
-    state = checkpoint.load(distance_type)
+    state = checkpoint.load(distance_type, max_neighbors)
 
     completed_list: List[str] = []
     results: Dict[str, list] = {}
@@ -549,10 +554,12 @@ def build_nearest_map(
                     (processed / len(lang_ids)) * 100,
                 )
                 checkpoint.save(
-                    distance_type, completed_list, results
+                    distance_type, max_neighbors, completed_list, results
                 )
 
-    checkpoint.save(distance_type, completed_list, results)
+    checkpoint.save(
+        distance_type, max_neighbors, completed_list, results
+    )
     log.info(
         "Completed processing nearest languages for %d languages.",
         processed,

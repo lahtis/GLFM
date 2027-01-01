@@ -15,7 +15,8 @@ Neither of them knows all languages, and they do not always agree. The status
 is therefore given only if one of them knows it and the other does not deny it.
 
 The field `written` of unified_languages.json has another meaning: it tells that
-the script of the language is known, and it does not change.
+the script of the language is known. The build step reads `main_script` from
+this file for the languages whose script the other sources do not know.
 """
 
 import argparse
@@ -25,14 +26,16 @@ import logging
 import zipfile
 import zlib
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import PurePosixPath
 
 from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
+from glfm.loaders.load_iso_639 import load_iso_639
 from glfm.logic.decide_default_script import _is_valid_script
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
-from glfm.show import WRITING_FILENAME, find_dataset, load_dataset
+from glfm.show import WRITING_FILENAME
 from glfm.tools.build_language_formats import _download, _write_atomically
 
 log = logging.getLogger(__name__)
@@ -83,9 +86,12 @@ def read_langtags(data: bytes) -> dict[str, bool]:
     return result
 
 
-def _scripts(language: dict) -> list[str]:
-    """Return the scripts of a language that Google knows to be in use."""
-    scripts = []
+def _scripts(language: dict) -> dict[str, bool]:
+    """Return the scripts of a language that Google knows to be in use.
+
+    The value tells whether Google marks the script as a main one.
+    """
+    scripts: dict[str, bool] = {}
     for item in language.get("language_script_locale", []):
         script = item.get("script", {})
         if script.get("source") == ASSUMED or (
@@ -95,14 +101,22 @@ def _scripts(language: dict) -> list[str]:
             continue
         code = script.get("iso_15924_code", "").capitalize()
         # An unknown script is xxxx.
-        if code != "Xxxx" and _is_valid_script(code) and code not in scripts:
-            scripts.append(code)
+        if code != "Xxxx" and _is_valid_script(code):
+            # The mark can be missing in some of the countries.
+            scripts[code] = (
+                scripts.get(code, False) or script.get("is_canonical") is True
+            )
     return scripts
 
 
-def read_linguameta(package: bytes, max_bytes: int) -> dict[str, list[str]]:
-    """Return the scripts of each language. The list can be empty."""
-    result: dict[str, list[str]] = {}
+def read_linguameta(
+    package: bytes, max_bytes: int
+) -> dict[str, dict[str, bool]]:
+    """Return the scripts of each language, and whether they are main ones.
+
+    A language can also have no scripts.
+    """
+    result: dict[str, dict[str, bool]] = {}
     try:
         with zipfile.ZipFile(io.BytesIO(package)) as archive:
             files = [
@@ -117,8 +131,9 @@ def read_linguameta(package: bytes, max_bytes: int) -> dict[str, list[str]]:
                 language = json.loads(archive.read(item))
                 # Some languages do not have an ISO 639-3 code.
                 if code := language.get("iso_639_3_code"):
-                    found = result.setdefault(code, [])
-                    found += [s for s in _scripts(language) if s not in found]
+                    found = result.setdefault(code, {})
+                    for script, is_main in _scripts(language).items():
+                        found[script] = found.get(script, False) or is_main
     except (
         zipfile.BadZipFile, zlib.error, EOFError, ValueError, TypeError,
         AttributeError, NotImplementedError, RuntimeError,
@@ -129,14 +144,27 @@ def read_linguameta(package: bytes, max_bytes: int) -> dict[str, list[str]]:
     return result
 
 
+def _main_script(scripts: dict[str, bool]) -> str:
+    """Return the main script, or an empty string if it is not known.
+
+    If Google marks many scripts as main ones, the first of them is used.
+    """
+    marked = [script for script, is_main in scripts.items() if is_main]
+    if marked:
+        return marked[0]
+    return next(iter(scripts)) if len(scripts) == 1 else ""
+
+
 def build_writing_status(
-    languages: dict, sil: dict[str, bool], google: dict[str, list[str]]
+    languages: Iterable[str],
+    sil: dict[str, bool],
+    google: dict[str, dict[str, bool]],
 ) -> dict[str, dict]:
     """Return the status and the data of both sources for each language."""
     result = {}
     for code in languages:
         unwritten = sil.get(code)
-        scripts = google.get(code, [])
+        scripts = google.get(code, {})
         if scripts:
             status = "" if unwritten else "written"
         else:
@@ -144,7 +172,8 @@ def build_writing_status(
         result[code] = {
             "writing_status": status,
             "sil_unwritten": unwritten,
-            "scripts_in_use": scripts,
+            "scripts_in_use": list(scripts),
+            "main_script": _main_script(scripts),
         }
     return result
 
@@ -162,7 +191,7 @@ def main() -> int:
     path = get_data_dir() / WRITING_FILENAME
     try:
         config = load_config()
-        languages = load_dataset(find_dataset())
+        languages = load_iso_639()
         files = {}
         for source in (SIL, GOOGLE):
             settings = config["sources"][source]

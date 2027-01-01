@@ -30,6 +30,7 @@ from glfm.loaders.load_uralic_languages import load_uralic_languages
 from glfm.loaders.load_wiktionary_languages import (
     load_wiktionary_languages,
 )
+from glfm.loaders.load_writing_status import load_writing_status
 from glfm.loaders.load_written_languages import load_written_languages
 from glfm.logic.assign_iso639_5 import assign_iso639_5
 from glfm.logic.build_bcp47 import build_bcp47
@@ -63,6 +64,8 @@ def build_unified(config: dict) -> dict[str, Any]:
     glottolog = load_glottolog()
     pos_stats = load_pos_stats()
     overrides = load_override_scripts()
+    scripts_in_use = load_writing_status()
+    filled = 0
 
     if not uralic_set:
         log.warning(
@@ -102,6 +105,11 @@ def build_unified(config: dict) -> dict[str, Any]:
         script = decide_default_script(
             lang_id, w, cldr, w_written, iso_info, overrides
         )
+        # Only a missing script is filled in, so the others do not change.
+        in_use = [] if script else scripts_in_use.get(lang_id, [])
+        if in_use:
+            script = in_use[0]
+            filled += 1
         region = decide_default_region(lang_id, w, cldr, iso_info)
 
         # --- Written status is determined SOLELY by verified script ---
@@ -112,6 +120,7 @@ def build_unified(config: dict) -> dict[str, Any]:
             script if is_written_flag else "",
             w_written.get("scripts") or [],
             cldr_scripts.get(resolve_cldr_key(lang_id, iso_info), []),
+            in_use,
         )
 
         # --- BCP-47 ---
@@ -172,6 +181,7 @@ def build_unified(config: dict) -> dict[str, Any]:
 
         unified[lang_id] = lang_dict
 
+    log.info("Filled in the missing script of %d languages", filled)
     mapped_iso5 = sum(bool(entry["iso639_5"]) for entry in unified.values())
     log.info(
         "Assigned ISO 639-5 family/group codes to %d/%d languages",

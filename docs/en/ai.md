@@ -62,7 +62,7 @@ them from memory.
 | `written_scripts` | All scripts of the language, the default first |
 | `plural_locale`, `plural_rules` | Plural rules of CLDR. Only if `plural_rules.json` exists |
 | `punctuation_locale`, `quotation_marks`, `punctuation_marks` | Marks of CLDR. Only if `punctuation.json` exists |
-| `writing_status`, `sil_unwritten`, `scripts_in_use` | Whether the language is [written](language-tags.md#written-and-unwritten-languages). An empty status is not known. Only if `writing_status.json` exists |
+| `writing_status`, `sil_unwritten`, `scripts_in_use`, `main_script` | Whether the language is [written](language-tags.md#written-and-unwritten-languages), and its scripts. An empty status is not known. Only if `writing_status.json` exists |
 | `alphabet_locale`, `letters`, `other_letters`, `index_letters` | Letters of CLDR, separated by spaces. Only if `alphabets.json` exists |
 | `native_name` | Name in the language itself. Only if `language_names.json` exists |
 | `text_direction` | `ltr` or `rtl`. Only if `language_formats.json` exists |

@@ -264,16 +264,16 @@ assigned a code to 5,311 of 7,928 languages.
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build unified → build formats → build writing status → compute nearest → build consumer → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → compute nearest → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
+| writing | `glfm.tools.build_writing_status` | Tell which languages are written and in which scripts, from the data of SIL and Google (optional) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
-| writing | `glfm.tools.build_writing_status` | Tell which languages are written, from the data of SIL and Google (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |

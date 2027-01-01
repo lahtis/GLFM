@@ -38,6 +38,8 @@ def test_pos_statistics_are_computed_before_the_build(monkeypatch, tmp_path):
     # The ISO modules are needed first, and build reads the statistics.
     assert ran.index("generate") < ran.index("pos_stats") < ran.index("build")
     assert ran.index("build") < ran.index("pos")
+    # The build step reads the scripts from the writing status.
+    assert ran.index("generate") < ran.index("writing") < ran.index("build")
 
 
 def test_pos_statistics_are_left_out_by_default(monkeypatch, tmp_path):

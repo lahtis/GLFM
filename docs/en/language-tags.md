@@ -9,6 +9,11 @@ language. The first source that gives a value is used.
 2. `written_languages.json`
 3. CLDR likely subtags
 4. `wiktionary_languages.json`
+5. `main_script` of [`writing_status.json`](#written-and-unwritten-languages), if the status is `written`
+
+The last source only fills in scripts that the others do not have. CLDR often knows only a
+macrolanguage, such as Albanian (`sqi`), and not its languages, such as Tosk Albanian (`als`).
+If the file is missing, a warning tells that the scripts are not filled in.
 
 A script is an ISO 15924 code, such as `Latn`. Special codes, such as `Zxxx`, are
 not used. If no source gives a script, `default_script` is empty and `written` is
@@ -19,8 +24,9 @@ false.
 `written_scripts` has the default script first, and then the scripts of
 `written_languages.json` and CLDR language data. The secondary scripts of CLDR come
 last. They are less common, historical or used only for a special purpose: Chinese, for
-example, has `Latn` and `Bopo`, which show the pronunciation. A language without a
-default script has no scripts here either.
+example, has `Latn` and `Bopo`, which show the pronunciation. If the default script was
+filled in from `writing_status.json`, the other `scripts_in_use` are here too. A language
+without a default script has no scripts here either.
 
 ## Default region
 
@@ -296,7 +302,8 @@ The pipeline does this in the writing step.
   "cic": {
     "writing_status": "",
     "sil_unwritten": true,
-    "scripts_in_use": ["Latn"]
+    "scripts_in_use": ["Latn"],
+    "main_script": "Latn"
   }
 }
 ```
@@ -309,6 +316,8 @@ The pipeline does this in the writing step.
   Scripts that Google has only assumed from the country are left out, and so are those
   that are only historical or for transliteration. Many scripts come from Wiktionary.
   The list is empty if Google does not know the script.
+- `main_script` is the script that Google marks as the main one, or the only script. If many
+  scripts have the mark, it is the first of them. It is empty if there is no mark.
 
 | `writing_status` | When |
 | :---- | :---- |
@@ -317,8 +326,9 @@ The pipeline does this in the writing step.
 | empty | The sources disagree, as in the example, or neither of them knows |
 
 Languages with the status `unwritten` are left out of the
-[consumer dataset](datasets.md#consumer-dataset-top-20-neighbors). The research dataset and its
-nearest languages do not depend on this file.
+[consumer dataset](datasets.md#consumer-dataset-top-20-neighbors). The research dataset has
+them too. The build step takes the missing scripts of the languages with the status `written`
+from this file.
 
 ## Optional source files
 

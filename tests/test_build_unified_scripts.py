@@ -16,7 +16,7 @@ def unified(monkeypatch):
     sources = {
         "load_iso_639": {
             "aaa": iso("aaa", "aa"), "bbb": iso("bbb"), "ccc": iso("ccc"),
-            "ddd": iso("ddd"),
+            "ddd": iso("ddd"), "eee": iso("eee"),
         },
         "load_iso_639_5": {},
         "load_wiktionary_languages": {},
@@ -25,6 +25,10 @@ def unified(monkeypatch):
         "load_pos_stats": {},
         "load_uralic_languages": {"zzz"},
         "load_override_scripts": {},
+        # The scripts of aaa and bbb are known, so these are not used.
+        "load_writing_status": {
+            "aaa": ["Grek"], "bbb": ["Hebr"], "eee": ["Cyrl", "Latn"],
+        },
     }
     for name, data in sources.items():
         monkeypatch.setattr(builder, name, lambda data=data: data)
@@ -54,6 +58,20 @@ def test_other_fields_do_not_change(unified):
     assert unified["ccc"]["written_scripts"] == []
     assert unified["aaa"]["bcp47"] == "aa-Latn-XA"
     assert validate(unified)[1] == []
+
+
+def test_missing_script_is_filled_in(unified):
+    assert unified["eee"]["default_script"] == "Cyrl"
+    assert unified["eee"]["written_scripts"] == ["Cyrl", "Latn"]
+    assert unified["eee"]["written"] is True
+    # The region is not known, so it is not in the tag.
+    assert unified["eee"]["bcp47"] == "eee-Cyrl"
+
+
+def test_known_script_is_not_replaced(unified):
+    assert unified["aaa"]["written_scripts"] == ["Latn", "Cyrl", "Arab"]
+    assert unified["bbb"]["default_script"] == "Arab"
+    assert "Hebr" not in unified["bbb"]["written_scripts"]
 
 
 def test_show_lists_the_other_scripts(unified):

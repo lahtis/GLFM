@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Missing scripts:** the build step fills in the script of the languages that are written
+  according to `writing_status.json` but have no script in the other sources. Known scripts
+  do not change. The languages get `written`, `default_script`, `written_scripts` and the
+  script in `bcp47`, and they can be nearest languages of others. The `writing` step is now
+  before the `build` step, and `writing_status.json` has the new field `main_script`.
 - **Faster POS statistics:** `glfm.tools.build_pos_stats` counts the lines in many
   processes. The result does not change. The number of processes is `pos_stats.workers`
   in the settings or `--workers`. A broken dump is always told to be broken.

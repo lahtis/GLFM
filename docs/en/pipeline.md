@@ -2,16 +2,16 @@
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build unified → build formats → build writing status → compute nearest → build consumer → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → compute nearest → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources and write their codes to `iso_639_*_generated.json` |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
+| writing | `glfm.tools.build_writing_status` | Tell which languages are written and in which scripts, from the data of SIL and Google (optional) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
-| writing | `glfm.tools.build_writing_status` | Tell which languages are written, from the data of SIL and Google (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -83,7 +83,8 @@ again when its address changes. If it fails, the old `language_formats.json`,
 `punctuation.json`, `alphabets.json` and `scripts.json` are kept and the pipeline goes on.
 
 The writing step downloads both of its sources every time. If one of them fails, the old
-`writing_status.json` is kept and the pipeline goes on.
+`writing_status.json` is kept and the pipeline goes on. The build step reads the file to
+[fill in missing scripts](language-tags.md#default-script), so the writing step is before it.
 
 ## Backups
 

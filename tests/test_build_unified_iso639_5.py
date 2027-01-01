@@ -37,6 +37,7 @@ def test_build_unified_assigns_iso639_5_code(monkeypatch) -> None:
     monkeypatch.setattr(builder, "load_pos_stats", lambda: {})
     monkeypatch.setattr(builder, "load_uralic_languages", lambda: set())
     monkeypatch.setattr(builder, "load_override_scripts", lambda: {})
+    monkeypatch.setattr(builder, "load_writing_status", lambda: {})
 
     result = builder.build_unified({})
 

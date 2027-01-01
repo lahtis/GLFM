@@ -11,6 +11,7 @@ import pytest
 
 from glfm import cli, show
 from glfm.errors import OperationalError
+from glfm.loaders import load_writing_status as loader
 from glfm.tools import build_language_formats as formats
 from glfm.tools import build_writing_status as builder
 
@@ -67,28 +68,38 @@ GOOGLE = _package(
     # Two files of the same language
     _language("ggg", ("arab", "X", "is_canonical", "is_historical")),
     _language("ggg", ("latn", "X"), ("arab", "X"), ("zxxx", "X")),
+    # The main script is not the first one, and not marked in all countries.
+    _language("iii", ("arab", "X"), ("latn", "X"), ("latn", "X", "is_canonical")),
+    _language("jjj", ("hans", "X", "is_canonical"), ("hant", "X", "is_canonical")),
+    # Two scripts without a mark, and only one script
+    _language("kkk", ("arab", "X"), ("latn", "X")),
+    _language("lll", ("arab", "X")),
     {"bcp_47_code": "no-code", "language_script_locale": []},
 )
 
 
-def _status(status, unwritten, *scripts):
+def _status(status, unwritten, *scripts, main=""):
     return {
         "writing_status": status, "sil_unwritten": unwritten,
-        "scripts_in_use": list(scripts),
+        "scripts_in_use": list(scripts), "main_script": main,
     }
 
 
 EXPECTED = {
-    "aaa": _status("written", False, "Cyrl", "Latn"),
+    "aaa": _status("written", False, "Cyrl", "Latn", main="Cyrl"),
     # The sources do not agree.
-    "bbb": _status("", True, "Latn"),
+    "bbb": _status("", True, "Latn", main="Latn"),
     "ccc": _status("unwritten", True),
     # A missing mark does not tell that the language is written.
     "ddd": _status("", False),
     "eee": _status("", False),
     "fff": _status("unwritten", True),
-    "ggg": _status("written", None, "Arab", "Latn"),
+    "ggg": _status("written", None, "Arab", "Latn", main="Arab"),
     "hhh": _status("", None),
+    "iii": _status("written", None, "Arab", "Latn", main="Latn"),
+    "jjj": _status("written", None, "Hans", "Hant", main="Hans"),
+    "kkk": _status("written", None, "Arab", "Latn"),
+    "lll": _status("written", None, "Arab", main="Arab"),
 }
 
 
@@ -120,6 +131,7 @@ def answers(monkeypatch, tmp_path):
     monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
     monkeypatch.setattr(formats, "safe_urlopen", fake_urlopen)
     monkeypatch.setattr(builder, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(builder, "load_iso_639", lambda: languages)
     monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
     monkeypatch.setattr(sys, "argv", ["build_writing_status"])
     return queue
@@ -129,7 +141,7 @@ def test_file_is_written_and_shown(answers, tmp_path, capsys):
     answers += [SIL, GOOGLE]
     assert builder.main() == 0
     text = capsys.readouterr().out
-    for line in ("Languages: 8", "Written: 2", "Unwritten: 2",
+    for line in ("Languages: 12", "Written: 6", "Unwritten: 2",
                  "The sources disagree: 1", "Not known: 3"):
         assert line in text.splitlines()
     saved = json.loads((tmp_path / "writing_status.json").read_text())
@@ -178,3 +190,30 @@ def test_old_file_is_kept_if_a_source_is_broken(answers, tmp_path, broken):
     answers += broken
     assert builder.main() == 1
     assert path.read_text() == "{}"
+
+
+def test_loader_has_written_languages_with_the_main_script_first(
+    monkeypatch, tmp_path, caplog
+):
+    monkeypatch.setattr(loader, "get_data_dir", lambda: tmp_path)
+    (tmp_path / "writing_status.json").write_text(json.dumps(EXPECTED))
+    assert loader.load_writing_status() == {
+        "aaa": ["Cyrl", "Latn"], "ggg": ["Arab", "Latn"],
+        "iii": ["Latn", "Arab"], "jjj": ["Hans", "Hant"], "lll": ["Arab"],
+    }
+    assert caplog.text == ""
+
+
+@pytest.mark.parametrize("text", [
+    None, "{", "[1]", '{"aaa": 1}',
+    # A file without the main scripts, from an older version
+    '{"aaa": {"writing_status": "written", "scripts_in_use": ["Latn"]}}',
+])
+def test_loader_warns_if_the_file_cannot_be_used(
+    monkeypatch, tmp_path, caplog, text
+):
+    monkeypatch.setattr(loader, "get_data_dir", lambda: tmp_path)
+    if text is not None:
+        (tmp_path / "writing_status.json").write_text(text)
+    assert loader.load_writing_status() == {}
+    assert "glfm.tools.build_writing_status" in caplog.text

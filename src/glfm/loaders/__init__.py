@@ -21,5 +21,6 @@ __all__ = [
     "load_pos_stats",
     "load_uralic_languages",
     "load_wiktionary_languages",
+    "load_writing_status",
     "load_written_languages",
 ]

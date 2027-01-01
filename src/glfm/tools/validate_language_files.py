@@ -87,6 +87,8 @@ def _check_default_locale(locale_field: str, field: str) -> Callable[[dict], str
 
 
 def _check_related(entry: dict) -> str:
+    if not isinstance(entry["region_language"], str):
+        return "region_language is not text"
     related = entry["related_languages"]
     if related and not entry["lineage_of"]:
         return "relatives without a lineage"
@@ -157,8 +159,7 @@ def _find_unknown_relatives(related: dict, languages: dict) -> list[str]:
     for code, entry in related.items():
         try:
             names = [item["lang"] for item in entry["related_languages"]]
-            if entry["lineage_of"]:
-                names.append(entry["lineage_of"])
+            names += filter(None, (entry["lineage_of"], entry["region_language"]))
             unknown = sorted({name for name in names if name not in languages})
             if code in names[:len(entry["related_languages"])]:
                 errors.append(f"{RELATED_FILENAME}: {code} is its own relative")

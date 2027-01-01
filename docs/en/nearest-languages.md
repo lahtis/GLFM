@@ -169,7 +169,8 @@ This example is made up:
     "related_languages": [
       {"lang": "bbb", "group": "abcd1234", "shared_groups": 3, "distance_km": 120},
       {"lang": "ccc", "group": "efgh1234", "shared_groups": 2, "distance_km": 15}
-    ]
+    ],
+    "region_language": "ddd"
   }
 }
 ```
@@ -185,7 +186,12 @@ This example is made up:
 - `lineage_of` is the language whose place in the tree was used. It is usually the language
   itself. Glottolog does not have most of the macrolanguages, so they get the place of the language
   that CLDR uses for them, such as Standard Estonian (`ekk`) for Estonian (`est`). It is
-  empty if no place is known.
+  empty if the language is in no group of the tree.
+- `region_language` is the main language of the region of the language, for example Spanish
+  for the languages of Mexico. It is the most likely language of `default_region` in CLDR.
+  CLDR gives English for the regions that it has no rule for, such as Australia. There is
+  only one language for a region, and it can be the language itself. It is empty if the
+  region is not known or is the whole world.
 
 Only living written languages are relatives of others, as in the consumer dataset. A
 language without relatives in the tree, such as Basque, has an empty list. The order tells
@@ -193,7 +199,10 @@ about the history of the languages, and not how well their speakers understand e
 
 The groups in the setting `related.ignored_groups` do not make languages relatives. They are
 the groups of Glottolog that only tell that the languages are sign languages. The smaller
-groups inside them do count. `related.max_languages` is the largest number of relatives.
+groups inside them do count. `related.max_languages` is the number of the nearest relatives. If fewer than
+`related.two_letter_languages` of them have a code of two letters (`iso639_1`), the nearest
+of the other relatives with such a code are added to the end, so the list can be a little
+longer. Some families have no such languages.
 
 ---
 

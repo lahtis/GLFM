@@ -33,7 +33,7 @@ FILES = {
     "related_languages.json": {"lineage_of": "aaa", "related_languages": [
         {"lang": "bbb", "group": "g", "shared_groups": 2, "distance_km": 0},
         {"lang": "ccc", "group": "g", "shared_groups": 2, "distance_km": None},
-    ]},
+    ], "region_language": "ccc"},
 }
 # A language that nothing is known of
 EMPTY = {
@@ -49,7 +49,9 @@ EMPTY = {
     "plural_rules.json": {"plural_locale": "", "plural_rules": {}},
     "punctuation.json": {"punctuation_locale": "", "punctuation": {}},
     "alphabets.json": {"alphabet_locale": "", "alphabets": {}},
-    "related_languages.json": {"lineage_of": "", "related_languages": []},
+    "related_languages.json": {
+        "lineage_of": "", "related_languages": [], "region_language": "",
+    },
 }
 
 
@@ -107,6 +109,9 @@ def test_good_files_have_no_errors(run, capsys):
     ("punctuation.json", {"punctuation": {"aa": {}}}, "no data in aa"),
     ("alphabets.json", {"alphabets": None}, "wrong structure"),
     ("related_languages.json", {"lineage_of": ""}, "without a lineage"),
+    ("related_languages.json", {"region_language": "zzz"},
+     "not in the database: zzz"),
+    ("related_languages.json", {"region_language": None}, "not text"),
     ("related_languages.json", {"lineage_of": "zzz"}, "not in the database: zzz"),
     ("related_languages.json", {"related_languages": None}, "wrong structure"),
     ("related_languages.json", {"related_languages": [RELATIVE, RELATIVE]},

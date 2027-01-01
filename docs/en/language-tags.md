@@ -43,11 +43,18 @@ is left out of the tag.
 
 ## Fallback
 
-The fallback chain of a language is the list `related_languages` in
-[`related_languages.json`](nearest-languages.md#related-languages). Go through it from the
-beginning, and use the first language that your program has. For Karelian, the chain begins
-with Ludian, Livvi, Veps, Ingrian and Finnish (Glottolog 5.4). If the program has none of
-them, or the list is empty, use the default language of the program.
+The fallback chain of a language is in
+[`related_languages.json`](nearest-languages.md#related-languages) and has these parts:
+
+1. The nearest relatives, in `related_languages`.
+2. At the end of the same list, some relatives that have a code of two letters, if the
+   nearest ones have too few of them. Programs support these languages more often.
+3. The main language of the region, in `region_language`. It is usually not a relative, but
+   a language that the readers are likely to know.
+
+Go through the chain from the beginning, and use the first language that your program has.
+For Karelian, it begins with Ludian, Livvi, Veps, Ingrian and Finnish (Glottolog 5.4), and
+ends with Russian (CLDR 48). If the program has none of them, use its default language.
 
 The field `fallback` of the datasets is older and has only one language. It is the
 `parent` of the language in `wiktionary_languages.json`. No step makes that file, and

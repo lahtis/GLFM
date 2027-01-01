@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Longer fallback chains:** `related_languages.json` has the new field `region_language`, the
+  main language of the region from CLDR. The list of relatives also gets relatives with a code
+  of two letters to its end, if the nearest ones have fewer than
+  `related.two_letter_languages` of them. `config_version` is now 19.
 - **Related languages:** the new `related` step of the pipeline writes
   `related_languages.json`, the nearest relatives of each language from the family tree and
   the coordinates of Glottolog. It does not need lang2vec. `glfm show` shows the relatives,

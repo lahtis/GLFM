@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 18
+config_version = 19
 
 [sources.iso_639_3]
 
@@ -118,6 +118,7 @@ setting each:
 | `GLFM_NEAREST_CHECKPOINT_INTERVAL` | `nearest.checkpoint_interval` |
 | `GLFM_NEAREST_MATRIX_CHUNK_SIZE` | `nearest.matrix_chunk_size` |
 | `GLFM_RELATED_MAX_LANGUAGES` | `related.max_languages` |
+| `GLFM_RELATED_TWO_LETTER_LANGUAGES` | `related.two_letter_languages` |
 | `GLFM_RELATED_IGNORED_GROUPS` | `related.ignored_groups` |
 | `GLFM_POS_STATS_WORKERS` | `pos_stats.workers` |
 | `GLFM_BACKUPS_KEEP` | `backups.keep` |

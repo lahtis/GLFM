@@ -47,7 +47,7 @@ log = logging.getLogger(__name__)
 #   15 — added sources.langtags and sources.linguameta
 #   16 — added pos_stats
 #   17 — added sources.cldr.aliases_url
-CONFIG_VERSION = 18
+CONFIG_VERSION = 19
 
 # Addresses and sums of the published datasets. The file is in the package.
 DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
@@ -223,6 +223,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "related": {
         # Relatives of each language in related_languages.json
         "max_languages": 20,
+        # At least this many of them have a code of two letters, if the family
+        # has so many. The missing ones are added to the end.
+        "two_letter_languages": 3,
         # Groups of Glottolog that tell the kind of the languages, and not that
         # they are relatives. Separated by spaces. By default: Sign Language,
         # L1 Sign Language, Auxiliary Sign Systems and Pidgin Sign Language.
@@ -306,6 +309,7 @@ ENV_MAP = {
         "nearest", "matrix_chunk_size"
     ),
     "GLFM_RELATED_MAX_LANGUAGES": ("related", "max_languages"),
+    "GLFM_RELATED_TWO_LETTER_LANGUAGES": ("related", "two_letter_languages"),
     "GLFM_RELATED_IGNORED_GROUPS": ("related", "ignored_groups"),
     "GLFM_POS_STATS_WORKERS": ("pos_stats", "workers"),
     "GLFM_BACKUPS_KEEP": ("backups", "keep"),

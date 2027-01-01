@@ -284,6 +284,9 @@ def format_language(
     if related:
         lines.append("  Related languages:")
         lines += [f"    {_name(languages, item['lang'])}" for item in related]
+    region_language = formats.get("region_language")
+    if region_language and region_language != code:
+        lines.append(f"  Region language: {_name(languages, region_language)}")
     return "\n".join(lines)
 
 

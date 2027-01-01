@@ -73,6 +73,7 @@ them from memory.
 | `language_type` | `L` living, `E` extinct, `H` historical, `A` ancient, `C` constructed, `S` special |
 | `nearest_languages` | Languages with the most similar structure, the nearest first. They can be unrelated |
 | `lineage_of`, `related_languages` | [Nearest relatives](nearest-languages.md#related-languages), the nearest first. Only if `related_languages.json` exists |
+| `region_language` | Main language of the region, which is usually not a relative. Only if `related_languages.json` exists |
 
 All fields are in [Data structure](data-structure.md), and the errors and exit codes in
 [Output for programs and AI](cli.md#output-for-programs-and-ai).

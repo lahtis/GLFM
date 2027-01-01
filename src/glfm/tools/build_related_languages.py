@@ -10,7 +10,12 @@
 
 The relatives come from the family tree and the coordinates of Glottolog, which
 are in the unified database. The languages that share the most groups of the
-tree come first, and of these the one that is the nearest on the map.
+tree come first, and of these the one that is the nearest on the map. After the
+nearest ones come some relatives that have a code of two letters, because
+programs support them more often.
+
+The main language of the region comes from CLDR. It is in a field of its own,
+because it is usually not a relative.
 
 Nothing is guessed: a language without relatives in the tree, such as Basque,
 gets an empty list, also if it has neighbors on the map.
@@ -27,7 +32,10 @@ from pathlib import Path
 from glfm.config import load_config
 from glfm.error_lists import read_json_object
 from glfm.errors import DataError, OperationalError
-from glfm.loaders.load_cldr_likely_subtags import load_cldr_macrolanguages
+from glfm.loaders.load_cldr_likely_subtags import (
+    load_cldr_likely_subtags,
+    load_cldr_macrolanguages,
+)
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.show import RELATED_FILENAME, WRITING_FILENAME
@@ -57,6 +65,37 @@ def distance_km(a: Place, b: Place) -> float:
     return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(min(h, 1.0)))
 
 
+def _codes_by_short(languages: dict) -> dict[str, str]:
+    """Return the ISO 639-3 code of each ISO 639-1 code."""
+    return {
+        entry["iso639_1"]: code
+        for code, entry in languages.items() if entry.get("iso639_1")
+    }
+
+
+def find_region_languages(
+    languages: dict, likely_subtags: dict[str, str]
+) -> dict[str, str]:
+    """Return the main language of the region of each language.
+
+    CLDR has a rule such as und-MX -> es-Latn-MX for the regions. The rule und is
+    for the regions that have no rule of their own. A region with a number, such
+    as 001, the world, has no main language.
+    """
+    by_short = _codes_by_short(languages)
+    result = {}
+    for code, entry in languages.items():
+        region = entry.get("default_region") or ""
+        if not region.isalpha():
+            continue
+        tag = likely_subtags.get(f"und-{region}") or likely_subtags.get("und", "")
+        main_language = tag.split("-")[0]
+        main_language = by_short.get(main_language, main_language)
+        if main_language in languages:
+            result[code] = main_language
+    return result
+
+
 def find_representatives(
     languages: dict, macrolanguages: dict[str, str]
 ) -> dict[str, str]:
@@ -66,10 +105,7 @@ def find_representatives(
     data of a macrolanguage is for, such as Standard Estonian for Estonian. If
     there are many of them, none is chosen. Other languages are their own.
     """
-    by_short = {
-        entry["iso639_1"]: code
-        for code, entry in languages.items() if entry.get("iso639_1")
-    }
+    by_short = _codes_by_short(languages)
     members = defaultdict(list)
     for code, macro in macrolanguages.items():
         members[by_short.get(macro, macro)].append(code)
@@ -90,20 +126,26 @@ def find_representatives(
 def build_related_languages(
     languages: dict,
     macrolanguages: dict[str, str],
+    likely_subtags: dict[str, str],
     unwritten: set[str],
     max_languages: int,
+    two_letter_languages: int,
     ignored_groups: Iterable[str] = (),
 ) -> dict[str, dict]:
-    """Return the nearest relatives of every language.
+    """Return the nearest relatives and the region language of every language.
 
+    If the nearest relatives have fewer than two_letter_languages languages with
+    a code of two letters, the nearest of the other ones are added to the end.
     Only living written languages are relatives, as in the consumer dataset.
     The ignored groups do not make languages relatives.
     """
     ignored = set(ignored_groups)
+    region_languages = find_region_languages(languages, likely_subtags)
     sources = find_representatives(languages, macrolanguages)
     lineages: dict[str, list[str]] = {}
     places: dict[str, Place] = {}
     members = defaultdict(list)
+    two_letter_members = defaultdict(list)
     for code, source in sources.items():
         facts = languages[source]["glottolog"]
         # The smallest group is first, and the family is last.
@@ -114,6 +156,8 @@ def build_related_languages(
         if is_living_written_language(languages[code]) and code not in unwritten:
             for group in lineages[code]:
                 members[group].append(code)
+                if languages[code].get("iso639_1"):
+                    two_letter_members[group].append(code)
 
     def by_distance(code: str, others: list[str]) -> list[tuple[float, str]]:
         # The languages whose place is not known are last.
@@ -130,24 +174,32 @@ def build_related_languages(
     for code in languages:
         lineage = lineages.get(code, [])
         found: list[dict] = []
+        two_letter = 0
         seen = {code}
         for depth, group in enumerate(lineage):
-            if len(found) >= max_languages:
+            full = len(found) >= max_languages
+            if full and two_letter >= two_letter_languages:
                 break
-            new = [other for other in members[group] if other not in seen]
+            pool = (two_letter_members if full else members)[group]
+            new = [other for other in pool if other not in seen]
             seen.update(new)
-            found += [
-                {
+            for km, other in by_distance(code, new):
+                has_two_letters = bool(languages[other].get("iso639_1"))
+                if len(found) >= max_languages and not (
+                    has_two_letters and two_letter < two_letter_languages
+                ):
+                    continue
+                two_letter += has_two_letters
+                found.append({
                     "lang": other,
                     "group": group,
                     "shared_groups": len(lineage) - depth,
                     "distance_km": None if km == math.inf else round(km),
-                }
-                for km, other in by_distance(code, new)
-            ]
+                })
         result[code] = {
             "lineage_of": sources.get(code, ""),
-            "related_languages": found[:max_languages],
+            "related_languages": found,
+            "region_language": region_languages.get(code, ""),
         }
     return result
 
@@ -171,8 +223,10 @@ def main() -> int:
             result = build_related_languages(
                 read_json_object(data_dir / UNIFIED_FILENAME),
                 load_cldr_macrolanguages(config),
+                load_cldr_likely_subtags(config),
                 load_unwritten(data_dir / WRITING_FILENAME),
                 settings["max_languages"],
+                settings["two_letter_languages"],
                 settings["ignored_groups"].split(),
             )
         except (KeyError, TypeError, ValueError, AttributeError) as exc:
@@ -194,6 +248,8 @@ def main() -> int:
     print(f"Languages: {len(result)}")
     print(f"With relatives: {related}")
     print(f"Without relatives: {len(result) - related}")
+    regions = sum(bool(item["region_language"]) for item in result.values())
+    print(f"With a region language: {regions}")
     return 0
 
 

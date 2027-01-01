@@ -175,12 +175,16 @@ def test_show_json(dataset, capsys):
 def test_show_has_the_relatives_if_the_file_exists(dataset, capsys):
     related = [{"lang": "bbb", "group": "g"}, {"lang": "ccc", "group": "g"}]
     (dataset / "related_languages.json").write_text(json.dumps(
-        {"aaa": {"lineage_of": "aaa", "related_languages": related}}
+        {"aaa": {
+            "lineage_of": "aaa", "related_languages": related,
+            "region_language": "ddd",
+        }}
     ))
     cli.main(["show", "aaa"])
     text = capsys.readouterr().out
     assert text.endswith(
         "  Related languages:\n    Beta Two (bbb)\n    Same (ccc)\n"
+        "  Region language: Same (ddd)\n"
     )
     cli.main(["show", "aaa", "--json", "-n", "1"])
     shown = json.loads(capsys.readouterr().out)

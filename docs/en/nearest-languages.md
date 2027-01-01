@@ -2,10 +2,15 @@
 
 - **Nearest Language Neighbors:** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
 
+The distance is the share of the lang2vec features that differ between two
+languages: 0 means that all features are the same.
+
 ## Distance fields
 
 - `distance_type` is the distance method used (`syntax_knn` by default).
   See [Distance types](#distance-types-and-their-use-cases) for available methods and their use cases.
+  Languages that are not written get no neighbors: they have
+  `distance_type` `fam` and no `distance_decimals`.
 - `distance_source` is the upstream source of the distance computation (`lang2vec / URIEL`).
 - `distance_bases` lists the data sources used for the distance calculation.
   The value depends on `distance_type` (see [`distance_bases`](#distance_bases)).
@@ -16,7 +21,7 @@
   Each entry contains `lang`, `distance` (4 decimals), and `distance_6` (6 decimals).
 - Choose the research neighbor count with `--max-neighbors N` when running
   the full pipeline or the compute command. The default is 100; the consumer
-  dataset keeps at most its configured top-20 entries. You can also set
+  dataset keeps at most 20 of them. You can also set
   `max_neighbors` under `[nearest]` in `config.toml`.
 - The computation still compares every eligible language pair to find the
   nearest neighbors. `max_neighbors` controls how many results are stored;
@@ -36,6 +41,23 @@ direct compute run, use:
 python3 -m glfm.tools.compute_nearest_languages --max-neighbors 50
 ```
 
+In the full pipeline, the consumer dataset always has at most 20 neighbors. To
+build another one, use `-k`, which also changes the name of the file:
+```bash
+python3 -m glfm.tools.build_consumer_dataset -k 10    # languages_top10.json.gz
+```
+
+## Choose the distance type
+
+Set `distance_type` under `[nearest]` in `config.toml`, or use the option of the
+compute command. The full pipeline has no option for it.
+```bash
+python3 -m glfm.tools.compute_nearest_languages --distance-type fam
+```
+The command replaces `unified_languages.json` and first copies the old file to
+`backups/`. Use `--output` to write to another file and `--no-backup` to leave
+out the copy.
+
 ## Memory use and checkpoints
 
 Nearest-language computation requires the `data` extra. It calculates
@@ -51,6 +73,11 @@ distance-matrix memory. `--checkpoint-interval` defaults to 1000 languages;
 smaller values save progress more often. Both options are also available
 when running `glfm.tools.compute_nearest_languages` directly.
 
+The checkpoint is `nearest_languages.checkpoint.json` in the data directory. It
+is used only with the same version of GLFM and the same `distance_type`, and it
+is removed when the computation is ready. Remove it yourself if you change
+`--max-neighbors` or the languages after an interrupted run.
+
 ## Distance types and their use cases
 
 GLFM provides nearest-language data using different distance types.
@@ -62,14 +89,18 @@ The `distance_type` field in each language entry tells which one was used.
 | `syntax_knn` | Syntactic similarity (WALS, SSWL, Ethnologue) | NLP transfer learning, typological comparison | Does not reflect cultural or geographic proximity |
 | `phonology_knn` | Phonological similarity (WALS, PHOIBLE) | Speech technology, pronunciation modeling | Limited to languages in PHOIBLE |
 | `inventory_knn` | Sound inventory (PHOIBLE) | Phoneme-level NLP | Limited coverage |
-| `geo` | Geographic distance (Glottolog) | Localization, regional grouping | Not a linguistic measure |
-| `learned` | Learned embeddings (Malaviya et al.) | General-purpose similarity | Requires more computation |
+| `geo` | Geographic distance (Glottolog) | Localization, regional grouping | Not a linguistic measure; not computed correctly yet, see below |
+| `learned` | Learned embeddings (Malaviya et al.) | General-purpose similarity | Requires more computation; not computed correctly yet, see below |
+
+> `geo`, `learned` and the `*_average` types have feature values other than 0
+> and 1, and the formula of GLFM is right only for 0 and 1. Do not use them
+> until this is fixed. See the [roadmap](roadmap.md).
 
 **Recommendation by use case:**
 
-- **Localization:** Use `fam` or `geo` for cultural/regional proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
-- **RSS:** Use `fallback` chains (already provided). `nearest_languages` is supplementary.
-- **NLP:** Use `syntax_knn` or `learned` for transfer learning and multilingual models.
+- **Localization:** Use `fam` for cultural proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
+- **RSS:** Use `fallback` when it is another language than the language itself. `nearest_languages` is supplementary.
+- **NLP:** Use `syntax_knn` for transfer learning and multilingual models.
 
 ## `distance_bases`
 
@@ -79,6 +110,7 @@ The value depends on `distance_type`:
 | `distance_type` | `distance_bases` |
 |---|---|
 | `fam` | `["Glottolog"]` |
+| `geo` | `["Glottolog"]` |
 | `syntax_knn` | `["WALS", "SSWL", "Ethnologue"]` |
 | `phonology_knn` | `["WALS", "PHOIBLE", "Ethnologue"]` |
 | `inventory_knn` | `["PHOIBLE", "Ethnologue"]` |
@@ -90,15 +122,18 @@ The value depends on `distance_type`:
 URIEL (the underlying database) covers 3,709 of the 7,205 written languages in GLFM.
 Languages not in URIEL receive an empty `nearest_languages` list.
 
-As of the current release:
+In the data of version 1.2.0:
 - 7,205 written languages total
 - 3,709 have URIEL feature vectors
-- 3,030 living written languages have 0 neighbors, because:
-  - the language is not in URIEL (3,496 written languages total are missing from URIEL), OR
-  - all neighbors were filtered out by `build_consumer_dataset.py` (e.g. neighbors are dead or unwritten).
+- 3,496 written languages are missing from URIEL
+- 3,030 of them are living languages, which have 0 neighbors in the consumer dataset
+
+`build_consumer_dataset.py` also leaves out neighbors that are dead or
+unwritten, so a language can have fewer than 20 neighbors.
   
-This is a known limitation. If you need nearest-language data for a language not in URIEL,
-consider using Glottolog-based family distance (`fam`) as a fallback.
+This is a known limitation, and it applies to every `distance_type`, also to `fam`.
+If you need related languages for a language that is not in URIEL, compare the
+`family` and `glottolog.lineage` fields.
 
 ## `distance_6`
 

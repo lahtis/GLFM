@@ -38,12 +38,14 @@ localization, and NLP workflows.
 | [Quick start](docs/en/quick-start.md) | Install, get the data and read it in Python |
 | [Consumer and research datasets](docs/en/datasets.md) | Download and read the prebuilt datasets |
 | [Data structure](docs/en/data-structure.md) | Fields of `unified_languages.json` |
+| [Language tags, scripts and fallbacks](docs/en/language-tags.md) | How scripts, regions, tags and fallbacks are chosen |
 | [ISO 639-5 assignment](docs/en/iso-639-5.md) | How family and group codes are assigned |
 | [Nearest languages](docs/en/nearest-languages.md) | Distance types, fields, memory use and coverage |
 | [POS statistics](docs/en/pos-statistics.md) | Optional statistics from Wiktextract |
 | [Data sources](docs/en/data-sources.md) | Sources and acknowledgments |
 | [Pipeline overview](docs/en/pipeline.md) | Steps and modules |
 | [Command line](docs/en/cli.md) | Options of the full pipeline |
+| [Tools](docs/en/tools.md) | Query tool and helper programs |
 | [Validation and reports](docs/en/validation.md) | Checks and reports |
 | [Configuration](docs/en/configuration.md) | `config.toml` and environment variables |
 | [Directory structure](docs/en/directory-structure.md) | Where the files are |
@@ -78,20 +80,20 @@ GLFM/
 ├── VENDORED.md 
 ├── docs/
 │   └── en/                        # Documentation
-├── output/                        # Pipeline outputs (.gitignore)
-│   ├── unified/                   # unified_languages.json, languages_top20.json.gz
-│   ├── validation/                # validation_report.md/html, errors
-│   └── logs/
+├── research.py                    # Query tool for the datasets
+├── tests/
 ├── src/
 │   └── glfm/
 │       ├── __init__.py
 │       ├── _version.py
 │       ├── paths.py               # Cache and data paths
 │       ├── config.py              # Configuration
+│       ├── errors.py              # Error classes
 │       ├── download.py            # Data downloading
 │       ├── build_unified.py       # Unified database builder
 │       ├── run_full_pipeline.py   # Full pipeline
 │       ├── data/                  # Internal data (packaged)
+│       │   ├── iso639_5_glottolog_map.json
 │       │   ├── override_scripts.json
 │       │   └── uralic_languages.json
 │       ├── utils/                 # Vendored safe HTTP layer
@@ -103,11 +105,28 @@ GLFM/
 │           └── download_wiktextract.py   # Wiktextract download (~3 GB)
 ```
 
-> Note: Downloadable data (`iso_639_*.py`, `glottolog.json`, `cldr/`) lives in the cache (`~/.cache/glfm/data/`), not in the repo. Bundled data (`override_scripts.json`, `uralic_languages.json`) is shipped with the package (`src/glfm/data/`).
+The downloaded data and everything that the pipeline produces are in the data
+directory, not in the repo:
+```text
+~/.cache/glfm/data/
+├── unified_languages.json(.gz)    # Research dataset
+├── languages_top20.json(.gz)      # Consumer dataset
+├── iso_639_*.py, .tab, .tsv       # ISO 639 sources
+├── glottolog.json                 # Glottolog metadata
+├── glottolog_source.json          # Where the Glottolog metadata came from
+├── cldr/likelySubtags.json.gz     # CLDR
+├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
+├── pos_stats.json                 # POS statistics (optional)
+├── backups/                       # Copies made before the compute step
+├── validation/                    # validation_report.md/html, errors
+└── logs/                          # One log for each run of the pipeline
+```
+
+> Note: Bundled data (`iso639_5_glottolog_map.json`, `override_scripts.json`, `uralic_languages.json`) is shipped with the package (`src/glfm/data/`).
 
 > `download` is **not** part of the default pipeline.
 > - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
-> - POS statistics are optional; use `--with-pos` (requires ~3 GB raw data).
+> - POS statistics are optional; use `--with-pos` (downloads ~3 GB of raw data if it is missing).
 
 ---
 
@@ -153,10 +172,13 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
 
 
 - `bcp47` is automatically generated: `lang[-Script][-Region]`.
-- `fallback` is the default fallback language.
+- `fallback` is the default fallback language. It is the language itself when
+  the sources give no parent language.
 - `uralicNLP` is true if the language belongs to the Uralic/Finno-Ugric family.
-- `written_scripts` lists all known writing scripts.
-- `language_type` is SIL Language Type (L = Living, E = Extinct, H = Historical, A = Ancient, C = Constructed).
+- `written` is true if the sources give the language a script.
+- `written_scripts` contains the default script, or is empty if the language
+  has no known script. It does not list the other scripts of the language.
+- `language_type` is SIL Language Type (L = Living, E = Extinct, H = Historical, A = Ancient, C = Constructed, S = Special).
   Note: `L` follows ISO 639-3 classification; some languages classified as `L` may have no native speakers (e.g. Yokuts).
 - `family` is the Glottolog top-level family name (e.g. "Uralic"), not an ISO 639-5 code.
 - `glottocode` is Glottolog language code (e.g. "finn1318").
@@ -183,6 +205,8 @@ assigned a code to 5,311 of 7,928 languages.
 
 - `distance_type` is the distance method used (`syntax_knn` by default).
   See the table below for available methods and their use cases.
+  Languages that are not written get no neighbors: they have
+  `distance_type` `fam` and no `distance_decimals`.
 - `distance_source` is the upstream source of the distance computation (`lang2vec / URIEL`).
 - `distance_bases` lists the data sources used for the distance calculation.
   The value depends on `distance_type` (see the table below).
@@ -193,7 +217,7 @@ assigned a code to 5,311 of 7,928 languages.
   Each entry contains `lang`, `distance` (4 decimals), and `distance_6` (6 decimals).
 - Choose the research neighbor count with `--max-neighbors N` when running
   the full pipeline or the compute command. The default is 100; the consumer
-  dataset keeps at most its configured top-20 entries. You can also set
+  dataset keeps at most 20 of them. You can also set
   `max_neighbors` under `[nearest]` in `config.toml`.
 - The computation still compares every eligible language pair to find the
   nearest neighbors. `max_neighbors` controls how many results are stored;
@@ -213,9 +237,10 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue (Wikidata fallback) |
-| build | `glfm.build_unified` | Build unified database |
+| build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
+| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
@@ -242,7 +267,7 @@ direct compute run, use:
 ```bash
 python3 -m glfm.tools.compute_nearest_languages --max-neighbors 50
 ```
-### Include POS statistics (requires ~3 GB raw Wiktextract data)
+### Include POS statistics (downloads ~3 GB of raw Wiktextract data if it is missing)
 ```bash
 python3 -m glfm.run_full_pipeline --with-pos
 ```
@@ -255,6 +280,8 @@ python3 -m glfm.run_full_pipeline --list --with-pos
 ```bash
 python3 -m glfm.run_full_pipeline --skip compute
 ```
+The build step writes the datasets anew with empty `nearest_languages` lists.
+Without the compute step they stay empty.
 ### Run only selected steps
 ```bash
 python3 -m glfm.run_full_pipeline --only build bcp47
@@ -273,6 +300,7 @@ Defaults are built into the package. Users can add overrides in
 environment variables:
 
 - `~/.config/glfm/config.toml`  
+- `GLFM_CONFIG`: the path of another configuration file
 - Environment variables: `GLFM_CACHE_DIR`, `GLFM_DATA_DIR`, `GLFM_ISO_639_3_URL`, etc.
 
 Example:
@@ -307,6 +335,9 @@ data_dir = ""        # empty  =  ~/.cache/glfm/data
 cache_dir = ""       # empty  =  ~/.cache/glfm
 ```
 
+The `config.toml` in the repository shows the defaults. GLFM does not read it
+by itself: copy it to the path above, or set `GLFM_CONFIG` to its path.
+
 - **Download hashes:** SHA-256 verification is off by default. If an old
   config causes a hash mismatch, clear `sha256` under `[download.consumer]`
   or `[download.research]`. See the [changelog](CHANGELOG.md#notes).
@@ -326,14 +357,16 @@ require the optional `data` extra.
 
 Option A: Download pre-built data (recommended)
 ```bash
-python3 -m glfm.download                    # consumer (654.4 kB)
-python3 -m glfm.download --tier research    # research (1.9 MB)
+python3 -m glfm.download                    # consumer (1,104.3 kB in version 1.2.0)
+python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.2.0)
 ```
 Option B: Generate data from sources (slow, requires network)
 ```bash
 pip install "glfm[data]"
-python3 -m glfm.run_full_pipeline --only generate glottolog
+python3 -m glfm.run_full_pipeline
 ```
+To download only the ISO 639 and Glottolog sources, without building the
+datasets, use `--only generate glottolog`.
 
 
 ### 3. (Optional) Generate or rebuild the datasets
@@ -395,10 +428,9 @@ import gzip
 import json
 from pathlib import Path
 
-# Option A: read from cache (after `glfm.download --tier research`)
+# Both `glfm.download --tier research` and `glfm.run_full_pipeline`
+# write the file here
 cache = Path.home() / ".cache" / "glfm" / "data"
-# Option B: read from pipeline output (after `glfm.run_full_pipeline`)
-# output = Path("output/unified")
 
 with gzip.open(cache / "unified_languages.json.gz", "rt") as f:
     languages = json.load(f)
@@ -427,10 +459,14 @@ python3 -m glfm.tools.download_wiktextract
 python3 -m glfm.tools.build_pos_stats
 ```
     
-3. Run the pipeline with POS data included:
+3. Run the pipeline. The build step adds `pos_stats.json` to the datasets:
 ```bash
-python3 -m glfm.run_full_pipeline --with-pos
+python3 -m glfm.run_full_pipeline
 ```
+
+`--with-pos` does steps 1 and 2 as a part of the pipeline, but only after the
+datasets are built. Run the pipeline again after it to get the new statistics
+into the datasets.
 
 Without POS data, `pos_stats` is an empty `{}` for each language.
 
@@ -442,7 +478,7 @@ Without POS data, `pos_stats` is an empty `{}` for each language.
 
 - **Python 3.11+** (tested through Python 3.14.7)
 - **Core dependencies:** none (pure stdlib)  
-- **Data extra:** `numpy`, `requests`, `msgpack`, `graphviz`, `lang2vec`
+- **Data extra:** `numpy`, `requests`, `msgpack`, `graphviz`, `lang2vec`, `setuptools<80.9`
 - **Development extra:** `pytest`, `pytest-cov`, `ruff`, `mypy`, `build`, `twine`
 
 ## Installation
@@ -497,14 +533,18 @@ The `distance_type` field in each language entry tells which one was used.
 | `syntax_knn` | Syntactic similarity (WALS, SSWL, Ethnologue) | NLP transfer learning, typological comparison | Does not reflect cultural or geographic proximity |
 | `phonology_knn` | Phonological similarity (WALS, PHOIBLE) | Speech technology, pronunciation modeling | Limited to languages in PHOIBLE |
 | `inventory_knn` | Sound inventory (PHOIBLE) | Phoneme-level NLP | Limited coverage |
-| `geo` | Geographic distance (Glottolog) | Localization, regional grouping | Not a linguistic measure |
-| `learned` | Learned embeddings (Malaviya et al.) | General-purpose similarity | Requires more computation |
+| `geo` | Geographic distance (Glottolog) | Localization, regional grouping | Not a linguistic measure; not computed correctly yet, see below |
+| `learned` | Learned embeddings (Malaviya et al.) | General-purpose similarity | Requires more computation; not computed correctly yet, see below |
+
+> `geo`, `learned` and the `*_average` types have feature values other than 0
+> and 1, and the formula of GLFM is right only for 0 and 1. Do not use them
+> until this is fixed. See the [roadmap](docs/en/roadmap.md).
 
 **Recommendation by use case:**
 
-- **Localization:** Use `fam` or `geo` for cultural/regional proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
-- **RSS:** Use `fallback` chains (already provided). `nearest_languages` is supplementary.
-- **NLP:** Use `syntax_knn` or `learned` for transfer learning and multilingual models.
+- **Localization:** Use `fam` for cultural proximity. `syntax_knn` may mislead (e.g. Estonian ranks 8th for Finnish).
+- **RSS:** Use `fallback` when it is another language than the language itself. `nearest_languages` is supplementary.
+- **NLP:** Use `syntax_knn` for transfer learning and multilingual models.
 
 ---
 
@@ -516,6 +556,7 @@ The value depends on `distance_type`:
 | `distance_type` | `distance_bases` |
 |---|---|
 | `fam` | `["Glottolog"]` |
+| `geo` | `["Glottolog"]` |
 | `syntax_knn` | `["WALS", "SSWL", "Ethnologue"]` |
 | `phonology_knn` | `["WALS", "PHOIBLE", "Ethnologue"]` |
 | `inventory_knn` | `["PHOIBLE", "Ethnologue"]` |
@@ -529,15 +570,18 @@ The value depends on `distance_type`:
 URIEL (the underlying database) covers 3,709 of the 7,205 written languages in GLFM.
 Languages not in URIEL receive an empty `nearest_languages` list.
 
-As of the current release:
+In the data of version 1.2.0:
 - 7,205 written languages total
 - 3,709 have URIEL feature vectors
-- 3,030 living written languages have 0 neighbors, because:
-  - the language is not in URIEL (3,496 written languages total are missing from URIEL), OR
-  - all neighbors were filtered out by `build_consumer_dataset.py` (e.g. neighbors are dead or unwritten).
+- 3,496 written languages are missing from URIEL
+- 3,030 of them are living languages, which have 0 neighbors in the consumer dataset
+
+`build_consumer_dataset.py` also leaves out neighbors that are dead or
+unwritten, so a language can have fewer than 20 neighbors.
   
-This is a known limitation. If you need nearest-language data for a language not in URIEL,
-consider using Glottolog-based family distance (`fam`) as a fallback.
+This is a known limitation, and it applies to every `distance_type`, also to `fam`.
+If you need related languages for a language that is not in URIEL, compare the
+`family` and `glottolog.lineage` fields.
 
 ---
 

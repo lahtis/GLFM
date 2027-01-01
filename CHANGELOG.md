@@ -9,8 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Documentation:** compared with the code and corrected, in the README too.
+  - The pipeline writes to the data directory, not to `output/`.
+  - `--with-pos` downloads the dump if it is missing, but the statistics get
+    into the datasets only on the next run.
+  - `written_scripts` contains only the default script.
+  - `geo`, `learned` and the `*_average` distances are not computed correctly,
+    and `fam` does not help with languages that are not in URIEL.
+  - The download sizes are those of version 1.2.0.
+  - The bugs that were found are in `docs/en/roadmap.md`.
+
 ### Added
 
+- **Documentation:** `docs/en/language-tags.md` and `docs/en/tools.md`, all
+  environment variables, the step types and the checks of the validators.
 - **Roadmap:** `docs/en/roadmap.md` lists the plans and the known bugs. The
   source distribution includes `VENDORED.md`, which the roadmap links to.
 - **Documentation in `docs/en/`:** the contents of the README are now also in

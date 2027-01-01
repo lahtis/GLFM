@@ -8,9 +8,10 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue (Wikidata fallback) |
-| build | `glfm.build_unified` | Build unified database |
+| build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
+| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
@@ -19,9 +20,20 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | report | `glfm.tools.generate_report` | Generate reports |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
+## Step types
+
+| Type | Steps | If the step fails |
+| :---- | :---- | :---- |
+| required | generate, glottolog, build, compute, consumer | The pipeline stops |
+| validator | bcp47, fallbacks, iso, pos, glotto, report | The pipeline goes on, and ends with an error |
+| optional | pos_stats, viz | The pipeline goes on |
+
+Each step runs as a process of its own. All steps except compute and pos_stats
+have a time limit. The log of each run is in `logs/` in the data directory.
+
 > `download` is **not** part of the default pipeline.
 > - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
-> - POS statistics are optional; use `--with-pos` (requires ~3 GB raw data).
+> - POS statistics are optional; use `--with-pos` (downloads ~3 GB of raw data if it is missing).
 
 See [Command line](cli.md) for the options and
 [Validation and reports](validation.md) for the checks.

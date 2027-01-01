@@ -11,12 +11,39 @@ These steps of the [pipeline](pipeline.md) check the data and report on it:
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
-| pos | `glfm.tools.validate_pos_stats` | Validate POS statistics |
+| pos | `glfm.tools.validate_pos_stats` | Validate POS statistics (not in the report) |
 | glotto | `glfm.tools.validate_glottolog` | Validate Glottolog |
 | report | `glfm.tools.generate_report` | Generate reports |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
-The reports are written to `output/validation/`.
+The files are written to `validation/` in the data directory, by default
+`~/.cache/glfm/data/validation/`:
+
+| File | Contents |
+| :---- | :---- |
+| `validation_report.md`, `validation_report.html` | The report |
+| `validation_errors.json` | The errors and coverage figures of the report |
+| `iso_errors.json`, `fallback_errors.json`, `glottolog_errors.json`, `pos_stats_errors.json` | The errors of one validator, written only if there are errors |
+| `fallback_graph.dot` | The fallback graph, written only if a language has another language as its fallback |
+
+## What is checked
+
+- **BCP-47:** the form of the tag, and that it has no `UNKNOWN` or `001`.
+- **Fallbacks:** every language has a fallback that exists, and the chains have
+  no loops.
+- **ISO:** the form of the codes, and that `iso639_5` is in the ISO 639-5 list.
+- **POS statistics:** the counts are whole numbers and not negative.
+- **Glottolog:** the macroarea, coordinates, Glottocodes and lineage.
+
+A validator can also be run alone. It ends with exit code 1 if it finds errors:
+```bash
+python3 -m glfm.tools.validate_bcp47 --input unified_languages.json
+```
+
+To draw the fallback graph, install [Graphviz](https://graphviz.org/):
+```bash
+dot -Tsvg ~/.cache/glfm/data/validation/fallback_graph.dot -o fallback_graph.svg
+```
 
 ---
 

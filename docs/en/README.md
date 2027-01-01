@@ -22,6 +22,7 @@ localization, and NLP workflows.
 | :---- | :---- |
 | [Consumer and research datasets](datasets.md) | Download and read the prebuilt datasets |
 | [Data structure](data-structure.md) | Fields of `unified_languages.json` |
+| [Language tags, scripts and fallbacks](language-tags.md) | How scripts, regions, tags and fallbacks are chosen |
 | [ISO 639-5 assignment](iso-639-5.md) | How family and group codes are assigned |
 | [Nearest languages](nearest-languages.md) | Distance types, fields, memory use and coverage |
 | [POS statistics](pos-statistics.md) | Optional statistics from Wiktextract |
@@ -33,6 +34,7 @@ localization, and NLP workflows.
 | :---- | :---- |
 | [Pipeline overview](pipeline.md) | Steps and modules |
 | [Command line](cli.md) | Options of the full pipeline |
+| [Tools](tools.md) | Query tool and helper programs |
 | [Validation and reports](validation.md) | Checks and reports |
 | [Configuration](configuration.md) | `config.toml` and environment variables |
 | [Directory structure](directory-structure.md) | Where the files are |

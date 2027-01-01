@@ -9,20 +9,20 @@ GLFM/
 ├── VENDORED.md 
 ├── docs/
 │   └── en/                        # Documentation
-├── output/                        # Pipeline outputs (.gitignore)
-│   ├── unified/                   # unified_languages.json, languages_top20.json.gz
-│   ├── validation/                # validation_report.md/html, errors
-│   └── logs/
+├── research.py                    # Query tool for the datasets
+├── tests/
 ├── src/
 │   └── glfm/
 │       ├── __init__.py
 │       ├── _version.py
 │       ├── paths.py               # Cache and data paths
 │       ├── config.py              # Configuration
+│       ├── errors.py              # Error classes
 │       ├── download.py            # Data downloading
 │       ├── build_unified.py       # Unified database builder
 │       ├── run_full_pipeline.py   # Full pipeline
 │       ├── data/                  # Internal data (packaged)
+│       │   ├── iso639_5_glottolog_map.json
 │       │   ├── override_scripts.json
 │       │   └── uralic_languages.json
 │       ├── utils/                 # Vendored safe HTTP layer
@@ -34,11 +34,28 @@ GLFM/
 │           └── download_wiktextract.py   # Wiktextract download (~3 GB)
 ```
 
-> Note: Downloadable data (`iso_639_*.py`, `glottolog.json`, `cldr/`) lives in the cache (`~/.cache/glfm/data/`), not in the repo. Bundled data (`override_scripts.json`, `uralic_languages.json`) is shipped with the package (`src/glfm/data/`).
+The downloaded data and everything that the pipeline produces are in the data
+directory, not in the repo:
+```text
+~/.cache/glfm/data/
+├── unified_languages.json(.gz)    # Research dataset
+├── languages_top20.json(.gz)      # Consumer dataset
+├── iso_639_*.py, .tab, .tsv       # ISO 639 sources
+├── glottolog.json                 # Glottolog metadata
+├── glottolog_source.json          # Where the Glottolog metadata came from
+├── cldr/likelySubtags.json.gz     # CLDR
+├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
+├── pos_stats.json                 # POS statistics (optional)
+├── backups/                       # Copies made before the compute step
+├── validation/                    # validation_report.md/html, errors
+└── logs/                          # One log for each run of the pipeline
+```
+
+> Note: Bundled data (`iso639_5_glottolog_map.json`, `override_scripts.json`, `uralic_languages.json`) is shipped with the package (`src/glfm/data/`).
 
 > `download` is **not** part of the default pipeline.
 > - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
-> - POS statistics are optional; use `--with-pos` (requires ~3 GB raw data).
+> - POS statistics are optional; use `--with-pos` (downloads ~3 GB of raw data if it is missing).
 
 ---
 

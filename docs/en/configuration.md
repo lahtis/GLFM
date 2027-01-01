@@ -5,6 +5,7 @@ Defaults are built into the package. Users can add overrides in
 environment variables:
 
 - `~/.config/glfm/config.toml`  
+- `GLFM_CONFIG`: the path of another configuration file
 - Environment variables: `GLFM_CACHE_DIR`, `GLFM_DATA_DIR`, `GLFM_ISO_639_3_URL`, etc.
 
 Example:
@@ -39,9 +40,76 @@ data_dir = ""        # empty  =  ~/.cache/glfm/data
 cache_dir = ""       # empty  =  ~/.cache/glfm
 ```
 
+The `config.toml` in the repository shows the defaults. GLFM does not read it
+by itself: copy it to the path above, or set `GLFM_CONFIG` to its path.
+
 - **Download hashes:** SHA-256 verification is off by default. If an old
   config causes a hash mismatch, clear `sha256` under `[download.consumer]`
   or `[download.research]`. See the [changelog](../../CHANGELOG.md#notes).
+
+## Order of the settings
+
+1. The defaults in `src/glfm/config.py`.
+2. The configuration file: `GLFM_CONFIG`, or else
+   `$XDG_CONFIG_HOME/glfm/config.toml`, or else `~/.config/glfm/config.toml`.
+   It needs only the settings that you want to change.
+3. The environment variables. An empty variable has no effect.
+
+A configuration file that cannot be read causes a warning, and the defaults are
+used. An older `config_version` also causes a warning.
+
+## Environment variables
+
+`GLFM_CONFIG` is the path of the configuration file. The others replace one
+setting each:
+
+| Variable | Setting |
+| :---- | :---- |
+| `GLFM_ISO_639_3_URL` | `sources.iso_639_3.url` |
+| `GLFM_ISO_639_2_URL` | `sources.iso_639_2.url` |
+| `GLFM_ISO_639_1_URL` | `sources.iso_639_1.url` |
+| `GLFM_ISO_639_3_NAMES_URL` | `sources.iso_639_3_names.url` |
+| `GLFM_ISO_639_3_MACRO_URL` | `sources.iso_639_3_macrolanguages.url` |
+| `GLFM_ISO_639_5_URL` | `sources.iso_639_5.url` |
+| `GLFM_CLDR_VERSION` | `sources.cldr.version` |
+| `GLFM_CLDR_URL` | `sources.cldr.url` |
+| `GLFM_WIKIDATA_ENDPOINT` | `sources.wikidata.endpoint` |
+| `GLFM_GLOTTOLOG_TREE_URL` | `sources.glottolog.tree_url` |
+| `GLFM_GLOTTOLOG_CSV_URL` | `sources.glottolog.csv_url` |
+| `GLFM_WIKTEXTTRACT_URL` | `sources.wiktextract.url` |
+| `GLFM_WIKTEXTTRACT_FILENAME` | `sources.wiktextract.filename` |
+| `GLFM_WIKTEXTTRACT_TIMEOUT` | `sources.wiktextract.timeout` |
+| `GLFM_CONSUMER_URL` | `download.consumer.url` |
+| `GLFM_CONSUMER_SHA256` | `download.consumer.sha256` |
+| `GLFM_CONSUMER_TIMEOUT` | `download.consumer.timeout` |
+| `GLFM_RESEARCH_URL` | `download.research.url` |
+| `GLFM_RESEARCH_SHA256` | `download.research.sha256` |
+| `GLFM_RESEARCH_TIMEOUT` | `download.research.timeout` |
+| `GLFM_NEAREST_DISTANCE_TYPE` | `nearest.distance_type` |
+| `GLFM_NEAREST_MAX_NEIGHBORS` | `nearest.max_neighbors` |
+| `GLFM_NEAREST_DECIMALS` | `nearest.decimals` |
+| `GLFM_NEAREST_CHECKPOINT_INTERVAL` | `nearest.checkpoint_interval` |
+| `GLFM_NEAREST_MATRIX_CHUNK_SIZE` | `nearest.matrix_chunk_size` |
+| `GLFM_USER_AGENT` | `http.user_agent` |
+| `GLFM_HTTP_TIMEOUT` | `http.timeout` |
+| `GLFM_CACHE_DIR` | `paths.cache_dir` |
+| `GLFM_DATA_DIR` | `paths.data_dir` |
+| `GLFM_LOG_LEVEL` | `logging.level` |
+
+- `GLFM_NEAREST_DECIMALS` is a list, for example `4,6`.
+- The names of the Wiktextract variables are spelled `WIKTEXTTRACT`.
+- `sources.cldr.version` is only written to the log. To change the version of
+  CLDR, change `sources.cldr.url` too, and download the file again:
+  `python3 -m glfm.loaders.load_cldr_likely_subtags --force`.
+- `sources.iso_639_1` and `sources.iso_639_2` are used only by
+  `glfm.tools.build_iso_data`. The pipeline takes these codes from
+  `sources.iso_639_3`.
+
+## Directories
+
+The cache directory is `paths.cache_dir`, or else `$XDG_CACHE_HOME/glfm`, or else
+`~/.cache/glfm`. The data directory is `paths.data_dir`, or else `data/` in the
+cache directory.
 
 ---
 

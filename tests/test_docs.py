@@ -5,6 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from glfm.config import ENV_MAP
+from glfm.run_full_pipeline import POS_STEP, STEPS
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs" / "en"
 PAGES = sorted(DOCS.glob("**/*.md"))
@@ -50,3 +53,15 @@ def test_table_of_contents_lists_every_page(index):
     linked = {target for target, _ in _local_links(index)}
     assert PAGES
     assert [page for page in PAGES if page not in linked and page != index] == []
+
+
+def test_every_environment_variable_is_documented():
+    text = (DOCS / "configuration.md").read_text(encoding="utf-8")
+    for variable, setting in ENV_MAP.items():
+        assert f"| `{variable}` | `{'.'.join(setting)}` |" in text
+
+
+def test_every_pipeline_step_is_documented():
+    text = (DOCS / "pipeline.md").read_text(encoding="utf-8")
+    for key, _title, module, _kind in [*STEPS, POS_STEP]:
+        assert f"| {key} | `{module}` |" in text

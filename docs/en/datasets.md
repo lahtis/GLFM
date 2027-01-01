@@ -5,8 +5,8 @@
 Downloading a prebuilt dataset does not require the optional `data` extra.
 
 ```bash
-python3 -m glfm.download                    # consumer (654.4 kB)
-python3 -m glfm.download --tier research    # research (1.9 MB)
+python3 -m glfm.download                    # consumer (1,104.3 kB in version 1.2.0)
+python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.2.0)
 ```
 
 > `download` is **not** part of the default pipeline.
@@ -16,7 +16,32 @@ python3 -m glfm.download --tier research    # research (1.9 MB)
   config causes a hash mismatch, clear `sha256` under `[download.consumer]`
   or `[download.research]`. See the [changelog](../../CHANGELOG.md#notes).
 
+The `glfm-download` command does the same as `python3 -m glfm.download`.
+
+- An existing file is not downloaded again. Use `--force` to replace it.
+- The mirrors under `[download.<tier>.mirrors]` are tried when the first
+  address fails.
+- The files are saved to `data/` in the cache directory, compressed as they are.
+
+To download from Python:
+
+```python
+from glfm.download import download_data
+from glfm.errors import OperationalError
+
+try:
+    directory = download_data(tier="consumer")
+except OperationalError as error:
+    print(error, error.retryable)
+```
+
+`download_data` returns the directory of the file. `retryable` tells whether it
+makes sense to try again later.
+
 ## Consumer dataset (top-20 neighbors)
+
+The consumer dataset contains only living written languages, and only such
+languages are their neighbors.
 
 ```python
 import gzip
@@ -40,15 +65,20 @@ for nb in fin["nearest_languages"]:
 
 ## Research dataset (up to 100 neighbors)
 
+The research dataset contains all languages of ISO 639-3, also extinct,
+historical and constructed ones.
+
+To look at one language from a clone of the repository, use
+[`research.py`](tools.md#query-a-language).
+
 ```python
 import gzip
 import json
 from pathlib import Path
 
-# Option A: read from cache (after `glfm.download --tier research`)
+# Both `glfm.download --tier research` and `glfm.run_full_pipeline`
+# write the file here
 cache = Path.home() / ".cache" / "glfm" / "data"
-# Option B: read from pipeline output (after `glfm.run_full_pipeline`)
-# output = Path("output/unified")
 
 with gzip.open(cache / "unified_languages.json.gz", "rt") as f:
     languages = json.load(f)

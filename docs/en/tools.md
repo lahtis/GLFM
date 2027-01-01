@@ -1,0 +1,40 @@
+# Tools
+
+These programs are not steps of the [pipeline](pipeline.md). Each of them shows its
+options with `--help`.
+
+## Query a language
+
+`research.py` is in the root of the repository and is not in the PyPI package. It
+prints the data of one language from a downloaded or built dataset. The language is
+given as an ISO 639-3 code.
+```bash
+python3 research.py fin                                 # research dataset
+python3 research.py fin --tier consumer --neighbors 5
+python3 research.py fin --json                          # on one line
+```
+
+## Helper programs
+
+| Module | Description |
+| :---- | :---- |
+| `glfm.tools.all_language_tests` | Check that the scripts, regions and tags agree, and write a compact list of the languages |
+| `glfm.tools.run_full_pipeline_test` | Run the build step and some of the validators as a quick test |
+| `glfm.tools.convert_to_msgpack` | Convert a dataset to MessagePack (requires the `data` extra) |
+| `glfm.tools.compress_stdlib` | Compare the sizes of gzipped JSON and gzipped Pickle |
+| `glfm.tools.build_iso_data` | Write the ISO 639-1, 639-2 and 639-3 codes as JSON files, which the pipeline does not use |
+| `glfm.logic.build_extinct_json` | Write a list of extinct, ancient and historical languages |
+| `glfm.loaders.load_cldr_likely_subtags` | Download the CLDR data; `--force` replaces the old file |
+
+Give the input file to `all_language_tests`, `convert_to_msgpack` and
+`compress_stdlib`, because their default paths are wrong (see the
+[roadmap](roadmap.md)). For example:
+```bash
+python3 -m glfm.tools.convert_to_msgpack \
+  --input ~/.cache/glfm/data/languages_top20.json \
+  --output languages_top20.msgpack
+```
+
+---
+
+[Back to the table of contents](README.md)

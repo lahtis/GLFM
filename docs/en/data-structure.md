@@ -40,10 +40,13 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
 
 
 - `bcp47` is automatically generated: `lang[-Script][-Region]`.
-- `fallback` is the default fallback language.
+- `fallback` is the default fallback language. It is the language itself when
+  the sources give no parent language.
 - `uralicNLP` is true if the language belongs to the Uralic/Finno-Ugric family.
-- `written_scripts` lists all known writing scripts.
-- `language_type` is SIL Language Type (L = Living, E = Extinct, H = Historical, A = Ancient, C = Constructed).
+- `written` is true if the sources give the language a script.
+- `written_scripts` contains the default script, or is empty if the language
+  has no known script. It does not list the other scripts of the language.
+- `language_type` is SIL Language Type (L = Living, E = Extinct, H = Historical, A = Ancient, C = Constructed, S = Special).
   Note: `L` follows ISO 639-3 classification; some languages classified as `L` may have no native speakers (e.g. Yokuts).
 - `family` is the Glottolog top-level family name (e.g. "Uralic"), not an ISO 639-5 code.
 - `glottocode` is Glottolog language code (e.g. "finn1318").
@@ -51,7 +54,16 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
   maps to one (e.g. `urj` for Uralic); it is empty when the data has no
   unambiguous match.
 
-See also [ISO 639-5 family and group assignment](iso-639-5.md) and the
+- `official_name` is the name in `wiktionary_languages.json`, or else `name`.
+- `glottolog` contains the Glottolog metadata: `glottocode`, `iso639_3`,
+  `family`, `macroarea`, `latitude`, `longitude`, `lineage`, `lineage_names`
+  and `status`. `lineage` goes from the nearest group up to the family.
+- `pos_stats` contains the number of Wiktionary entries for each part of speech.
+  See [POS statistics](pos-statistics.md).
+
+An unknown fact is an empty string, an empty list, an empty object or `null`.
+
+See also [Language tags, scripts and fallbacks](language-tags.md), [ISO 639-5 family and group assignment](iso-639-5.md) and the
 [distance fields](nearest-languages.md#distance-fields).
 
 ---

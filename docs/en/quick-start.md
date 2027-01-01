@@ -12,14 +12,16 @@ require the optional `data` extra.
 
 Option A: Download pre-built data (recommended)
 ```bash
-python3 -m glfm.download                    # consumer (654.4 kB)
-python3 -m glfm.download --tier research    # research (1.9 MB)
+python3 -m glfm.download                    # consumer (1,104.3 kB in version 1.2.0)
+python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.2.0)
 ```
 Option B: Generate data from sources (slow, requires network)
 ```bash
 pip install "glfm[data]"
-python3 -m glfm.run_full_pipeline --only generate glottolog
+python3 -m glfm.run_full_pipeline
 ```
+To download only the ISO 639 and Glottolog sources, without building the
+datasets, use `--only generate glottolog`.
 
 ## 3. (Optional) Generate or rebuild the datasets
 

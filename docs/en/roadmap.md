@@ -30,7 +30,8 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
   no step that produces it.
 - **`lang2vec` needs an old `setuptools`:** it imports `pkg_resources`, which
   newer versions of `setuptools` have deprecated and removed. The `data` extra
-  therefore limits the version of `setuptools`.
+  therefore limits the version of `setuptools`. The limit is permanent, because
+  `lang2vec` is not being developed further. Do not remove it.
 - **DNS rebinding:** `glfm.utils.safe_http` resolves the host name once for
   the check and again for the connection. This is accepted as long as the
   addresses come from a trusted `config.toml`. See

@@ -37,7 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Documentation:** `docs/en/language-tags.md` and `docs/en/tools.md`, all
   environment variables, the step types and the checks of the validators.
-- **Roadmap:** `docs/en/roadmap.md` lists the plans and the known bugs. The
+- **Roadmap:** `docs/en/roadmap.md` lists the plans and the known bugs, and
+  tells that the `setuptools<80.9` limit of the `data` extra is permanent. The
   source distribution includes `VENDORED.md`, which the roadmap links to.
 - **Documentation in `docs/en/`:** the contents of the README are now also in
   a file of their own for each feature, with a table of contents in

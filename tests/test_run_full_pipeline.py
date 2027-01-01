@@ -65,7 +65,7 @@ def test_wiktextract_dump_has_the_name_in_the_settings(monkeypatch, tmp_path):
     used = []
     monkeypatch.setattr(
         build_pos_stats, "build_pos_stats",
-        lambda input_path, _output: used.append(input_path),
+        lambda input_path, _output, _workers: used.append(input_path),
     )
     monkeypatch.setattr(sys, "argv", ["build_pos_stats"])
     assert build_pos_stats.main() == 0

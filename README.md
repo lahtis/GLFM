@@ -362,7 +362,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 15
+config_version = 16
 
 [sources.iso_639_3]
 

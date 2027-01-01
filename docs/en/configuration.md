@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 15
+config_version = 16
 
 [sources.iso_639_3]
 
@@ -116,6 +116,7 @@ setting each:
 | `GLFM_NEAREST_DECIMALS` | `nearest.decimals` |
 | `GLFM_NEAREST_CHECKPOINT_INTERVAL` | `nearest.checkpoint_interval` |
 | `GLFM_NEAREST_MATRIX_CHUNK_SIZE` | `nearest.matrix_chunk_size` |
+| `GLFM_POS_STATS_WORKERS` | `pos_stats.workers` |
 | `GLFM_BACKUPS_KEEP` | `backups.keep` |
 | `GLFM_SHOW_NEIGHBORS` | `show.neighbors` |
 | `GLFM_SHOW_MATCHES` | `show.matches` |
@@ -129,6 +130,8 @@ setting each:
   affect the results and summaries that the programs print.
 - `GLFM_NEAREST_DECIMALS` is a list, for example `4,6`.
 - The names of the Wiktextract variables are spelled `WIKTEXTTRACT`.
+- `pos_stats.workers` is the number of processes that count the
+  [POS statistics](pos-statistics.md#number-of-processes).
 - `backups.keep` is the number of [backups](pipeline.md#backups) that are kept. `0` keeps
   all of them.
 - `http.user_agent` is sent with every download. The default is `GLFM/`, the version and

@@ -5,9 +5,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Plans
 
-- **Parallel POS statistics:** `glfm.tools.build_pos_stats` reads the
-  Wiktextract dump in a single thread. Divide the work between processes, for
-  example with `multiprocessing.Pool`.
 - **Fallback chains (large, later):** the fallback of a language is its `parent`
   in `wiktionary_languages.json`, but no step produces that file. In the data of
   version 1.2.0, every language is therefore its own fallback, and the fallback

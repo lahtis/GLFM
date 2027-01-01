@@ -13,15 +13,32 @@
 #
 # This module does NOT use the network — it reads a local .jsonl.gz file.
 #
+# One process unpacks the file, because a gzip file can be read only from the
+# beginning. It gives blocks of whole lines to worker processes, which count
+# them. The order of the blocks does not affect the sums.
+#
 
 import argparse
 import gzip
 import json
 import logging
+import multiprocessing
 import os
-from collections import defaultdict
+import signal
+import threading
+import zlib
+from collections import Counter
+from collections.abc import Iterator
+from concurrent.futures import (
+    FIRST_COMPLETED,
+    Future,
+    ProcessPoolExecutor,
+    wait,
+)
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
+from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir, get_wiktextract_path
@@ -66,9 +83,96 @@ def _atomic_write_json(path: Path, data: dict) -> None:
         ) from e
 
 
-def build_pos_stats(input_path: Path, output_path: Path) -> dict:
+def _count_lines(block: bytes) -> tuple[Counter, int, int]:
+    """Count the (language, part of speech) pairs of a block of whole lines.
+
+    Returns the counts, the number of lines and the number of broken lines.
+    """
+    counts: Counter[tuple[str, str]] = Counter()
+    errors = 0
+    lines = block.split(b"\n")
+    if not lines[-1]:
+        lines.pop()
+    for line in lines:
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            errors += 1
+            continue
+        if not isinstance(entry, dict):
+            errors += 1
+            continue
+        lang = _get_lang_code(entry)
+        pos = entry.get("pos")
+        if lang and pos and isinstance(pos, str):
+            counts[lang, pos] += 1
+    return counts, len(lines), errors
+
+
+def _read_blocks(path: Path, size: int) -> Iterator[bytes]:
+    """Yield the unpacked file in blocks that end at the end of a line."""
+    with gzip.open(path, "rb") as f:
+        while block := f.read(size):
+            yield block + f.readline()
+
+
+def _start_worker() -> None:
+    """Let the main process decide when the worker stops."""
+    # Ctrl+C goes to all processes, and the main one tells about it.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    parent = multiprocessing.parent_process()
+    if parent is None:
+        return
+
+    def stop_with_parent() -> None:
+        # If the main process is killed, the worker would wait forever.
+        parent.join()
+        os._exit(1)
+
+    threading.Thread(target=stop_with_parent, daemon=True).start()
+
+
+def _count_blocks(
+    blocks: Iterator[bytes], workers: int
+) -> Iterator[tuple[Counter, int, int]]:
+    """Yield the counts of every block, in any order."""
+    if workers == 1:
+        yield from map(_count_lines, blocks)
+        return
+    pool = ProcessPoolExecutor(workers, initializer=_start_worker)
+    try:
+        waiting: set[Future] = set()
+        for block in blocks:
+            waiting.add(pool.submit(_count_lines, block))
+            # Only some blocks are in the memory at the same time.
+            if len(waiting) >= 2 * workers:
+                done, waiting = wait(waiting, return_when=FIRST_COMPLETED)
+                for future in done:
+                    yield future.result()
+        for future in waiting:
+            yield future.result()
+    finally:
+        pool.shutdown(cancel_futures=True)
+
+
+def choose_workers(wanted: int) -> int:
+    """Return the number of processes. 0 means all cores of the computer."""
+    try:
+        # The cores that this process may use, for example in a container
+        cores = len(os.sched_getaffinity(0))
+    except AttributeError:  # Not on macOS or Windows
+        cores = os.cpu_count() or 1
+    return min(wanted, cores) if wanted else cores
+
+
+def build_pos_stats(
+    input_path: Path, output_path: Path, workers: int | None = None
+) -> dict:
     """
     Compute POS statistics from raw Wiktextract data.
+
+    workers is the number of processes that count the lines, by default
+    pos_stats.workers of the settings. The result does not depend on it.
 
     Returns:
         {"fi": {"noun": 12345, "verb": 6789, ...}, ...}
@@ -81,53 +185,48 @@ def build_pos_stats(input_path: Path, output_path: Path) -> dict:
             kind="transport",
         )
 
-    pos_counts: dict[str, dict[str, int]] = defaultdict(
-        lambda: defaultdict(int)
+    settings = load_config()["pos_stats"]
+    workers = choose_workers(
+        settings["workers"] if workers is None else workers
     )
+    block_size = max(1, settings["block_size_mb"]) * 1024 * 1024
+
+    totals: Counter[tuple[str, str]] = Counter()
     processed = 0
-    used = 0
     errors = 0
 
-    log.info("Reading: %s", input_path)
+    log.info("Reading: %s (processes: %d)", input_path, workers)
     try:
-        with gzip.open(input_path, "rt", encoding="utf-8") as f:
-            for line in f:
-                processed += 1
-                if processed % 1_000_000 == 0:
-                    log.info("  %s lines processed...", f"{processed:,}")
-
-                try:
-                    entry = json.loads(line)
-                except json.JSONDecodeError:
-                    errors += 1
-                    continue
-
-                if not isinstance(entry, dict):
-                    errors += 1
-                    continue
-
-                lang = _get_lang_code(entry)
-                pos = entry.get("pos")
-                if lang and pos:
-                    pos_counts[lang][pos] += 1
-                    used += 1
+        blocks = _read_blocks(input_path, block_size)
+        for counts, lines, broken in _count_blocks(blocks, workers):
+            totals.update(counts)
+            errors += broken
+            if (processed + lines) // 1_000_000 > processed // 1_000_000:
+                log.info("  %s lines processed...", f"{processed + lines:,}")
+            processed += lines
+    except (EOFError, gzip.BadGzipFile, zlib.error) as e:
+        raise DataError(
+            f"Corrupt gzip in {input_path}: {e}",
+            source="wiktextract",
+        ) from e
+    except BrokenProcessPool as e:
+        raise OperationalError(
+            f"A process that counted the lines was stopped: {e} If the memory "
+            f"ran out, use a smaller pos_stats.workers or --workers",
+            source="wiktextract",
+            kind="transport",
+        ) from e
     except OSError as e:
         raise OperationalError(
             f"Could not read {input_path}: {e}",
             source="wiktextract",
             kind="transport",
         ) from e
-    except (EOFError, gzip.BadGzipFile) as e:
-        raise DataError(
-            f"Corrupt gzip in {input_path}: {e}",
-            source="wiktextract",
-        ) from e
 
-    # defaultdict -> plain dict
-    result = {
-        lang: dict(counts)
-        for lang, counts in pos_counts.items()
-    }
+    used = totals.total()
+    result: dict[str, dict[str, int]] = {}
+    for (lang, pos), count in totals.items():
+        result.setdefault(lang, {})[pos] = count
 
     log.info(
         "Processed %s lines, %d errors",
@@ -165,10 +264,19 @@ def main() -> int:
         "--output", type=Path, default=default_output,
         help=f"Output file (default: {default_output})",
     )
+    parser.add_argument(
+        "--workers", type=int, default=None,
+        help=(
+            "Number of processes that count the lines. 1 uses only one "
+            "core, and 0 all of them (default: pos_stats.workers in config)"
+        ),
+    )
     args = parser.parse_args()
+    if args.workers is not None and args.workers < 0:
+        parser.error("--workers must be at least 0")
 
     try:
-        build_pos_stats(args.input, args.output)
+        build_pos_stats(args.input, args.output, args.workers)
     except OperationalError as exc:
         log.error("Source error: %s", exc)
         if exc.retryable:

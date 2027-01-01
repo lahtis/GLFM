@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Faster POS statistics:** `glfm.tools.build_pos_stats` counts the lines in many
+  processes. The result does not change. The number of processes is `pos_stats.workers`
+  in the settings or `--workers`. A broken dump is always told to be broken.
+  `config_version` is now 16.
 - **Written and unwritten languages:** the new `writing` step of the pipeline writes
   `writing_status.json` from langtags of SIL and LinguaMeta of Google. `glfm show` shows
   the status. The field `written` of `unified_languages.json` does not change.

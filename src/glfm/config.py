@@ -45,7 +45,8 @@ log = logging.getLogger(__name__)
 #   13 — added sources.iso_639_3.fallback_url
 #   14 — added download_conf
 #   15 — added sources.langtags and sources.linguameta
-CONFIG_VERSION = 15
+#   16 — added pos_stats
+CONFIG_VERSION = 16
 
 # Addresses and sums of the published datasets. The file is in the package.
 DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
@@ -213,6 +214,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "checkpoint_interval": 1000,
         "matrix_chunk_size": 128,
     },
+    "pos_stats": {
+        # At most this many processes. 0 means all cores.
+        "workers": 8,
+        "block_size_mb": 8,
+    },
     "backups": {
         "keep": 10,
     },
@@ -284,6 +290,7 @@ ENV_MAP = {
     "GLFM_NEAREST_MATRIX_CHUNK_SIZE": (
         "nearest", "matrix_chunk_size"
     ),
+    "GLFM_POS_STATS_WORKERS": ("pos_stats", "workers"),
     "GLFM_BACKUPS_KEEP": ("backups", "keep"),
     "GLFM_SHOW_NEIGHBORS": ("show", "neighbors"),
     "GLFM_SHOW_MATCHES": ("show", "matches"),

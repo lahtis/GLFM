@@ -32,10 +32,6 @@ empty. The items are in the order in which to add them.
   - whether it needs an input method (`ime`)
   - whether lines can break between letters (`lbLetters`). This is not the same as
     having no spaces between words: it is `NO` for Tibetan.
-- **All scripts of a language:** `written_scripts` has only the default script, so Serbian
-  has no Latin and Uzbek has no Cyrillic or Arabic. `languageData.json` has the others,
-  and tells which are secondary. Filling `written_scripts` changes its meaning, which
-  other programs read, so it is a breaking change. The alternative is a new file.
 - **Names of the languages in the languages themselves:** the names are only in English.
   The source is `languages.json` of each locale.
 - **Plural rules:** which form of a word goes with a number, from `plurals.json`. The

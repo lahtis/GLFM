@@ -51,8 +51,9 @@ directory, not in the repo:
 ├── glottolog.json                 # Glottolog metadata
 ├── glottolog_source.json          # Where the Glottolog metadata came from
 ├── language_formats.json          # Text directions and date formats
-├── cldr/likelySubtags.json.gz     # CLDR
-├── cldr/likelySubtags.source.json # Version and address of the CLDR file
+├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
+├── cldr/languageData.json.gz      # CLDR: all scripts of the languages
+├── cldr/*.source.json             # Versions and addresses of the CLDR files
 ├── cldr/package_parts.*           # Needed parts of the CLDR package, and its address
 ├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
 ├── pos_stats.json                 # POS statistics (optional)

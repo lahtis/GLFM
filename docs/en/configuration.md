@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 10
+config_version = 11
 
 [sources.iso_639_3]
 
@@ -77,6 +77,7 @@ setting each:
 | `GLFM_ISO_639_5_URL` | `sources.iso_639_5.url` |
 | `GLFM_CLDR_VERSION` | `sources.cldr.version` |
 | `GLFM_CLDR_URL` | `sources.cldr.url` |
+| `GLFM_CLDR_LANGUAGE_DATA_URL` | `sources.cldr.language_data_url` |
 | `GLFM_CLDR_PACKAGE_URL` | `sources.cldr_package.url` |
 | `GLFM_CLDR_PACKAGE_SHA256` | `sources.cldr_package.sha256` |
 | `GLFM_WIKIDATA_ENDPOINT` | `sources.wikidata.endpoint` |
@@ -108,9 +109,9 @@ setting each:
   affect the results and summaries that the programs print.
 - `GLFM_NEAREST_DECIMALS` is a list, for example `4,6`.
 - The names of the Wiktextract variables are spelled `WIKTEXTTRACT`.
-- To change the version of CLDR, change both `sources.cldr.version` and
-  `sources.cldr.url`, because the version is not added to the address. The next
-  build step downloads the file again when either of them has changed. If the download
+- To change the version of CLDR, change `sources.cldr.version`, `url` and
+  `language_data_url`, because the version is not added to the addresses. The next
+  build step downloads a file again when the version or its address has changed. If the download
   fails, the step stops and the old file is kept.
 - `sources.cldr_package` is used only for `language_formats.json`. When you change its
   `url`, change `sha256` too. An empty `sha256` is not checked. `max_size_mb` limits

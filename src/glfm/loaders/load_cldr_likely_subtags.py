@@ -8,7 +8,7 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Fetch and read CLDR likelySubtags data.
+# Fetch and read CLDR likelySubtags and languageData.
 # URL and version are read from config (glfm.config / config.toml / env).
 #
 
@@ -30,7 +30,7 @@ from glfm.utils.safe_http_common import SafeHTTPError
 
 log = logging.getLogger(__name__)
 
-# CLDR likelySubtags is small (<1 MB compressed).
+# The files are small (<1 MB compressed).
 MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 
 
@@ -56,44 +56,52 @@ def _safe_http_to_operational(
     )
 
 
-def _get_cldr_config(config: dict) -> dict:
+# The files that are read, and the settings that have their addresses
+URL_SETTINGS = {
+    "likelySubtags": "url",
+    "languageData": "language_data_url",
+}
+
+
+def _get_cldr_config(config: dict, name: str) -> dict:
     """Return CLDR config from a loaded config dict."""
     cldr = config.get("sources", {}).get("cldr", {})
-    if not cldr.get("url"):
+    url_setting = URL_SETTINGS[name]
+    if not cldr.get(url_setting):
         raise OperationalError(
-            "Config: sources.cldr.url is missing. "
-            "Check config.toml or GLFM_CLDR_URL.",
+            f"Config: sources.cldr.{url_setting} is missing. "
+            f"Check config.toml and the GLFM_CLDR_* variables.",
             source="cldr",
             kind="invalid_response",
         )
     http = config.get("http", {})
     return {
         "version": cldr.get("version", "unknown"),
-        "url": cldr["url"],
+        "url": cldr[url_setting],
         "user_agent": http["user_agent"],
         "timeout": http.get("timeout", 60),
     }
 
 
-def _cldr_local_file() -> Path:
-    """Return the CLDR file path (data/cldr/likelySubtags.json.gz)."""
-    return get_data_dir() / "cldr" / "likelySubtags.json.gz"
+def _cldr_local_file(name: str) -> Path:
+    """Return the CLDR file path, e.g. data/cldr/likelySubtags.json.gz."""
+    return get_data_dir() / "cldr" / f"{name}.json.gz"
 
 
-def _cldr_record_file() -> Path:
+def _cldr_record_file(name: str) -> Path:
     """Return the path of the record that tells the source of the file."""
-    return get_data_dir() / "cldr" / "likelySubtags.source.json"
+    return get_data_dir() / "cldr" / f"{name}.source.json"
 
 
-def _check_cldr_data(data: bytes) -> None:
-    """Raise OperationalError if the data has no likelySubtags."""
+def _check_cldr_data(data: bytes, name: str = "likelySubtags") -> None:
+    """Raise OperationalError if the data does not have the named part."""
     try:
-        subtags = json.loads(data)["supplemental"]["likelySubtags"]
+        part = json.loads(data)["supplemental"][name]
     except (ValueError, KeyError, TypeError):
-        subtags = None
-    if not isinstance(subtags, dict) or not subtags:
+        part = None
+    if not isinstance(part, dict) or not part:
         raise OperationalError(
-            "The downloaded file has no likelySubtags data.",
+            f"The downloaded file has no {name} data.",
             source="cldr",
             kind="invalid_response",
         )
@@ -102,8 +110,9 @@ def _check_cldr_data(data: bytes) -> None:
 def fetch_cldr_likely_subtags(
     config: dict,
     force: bool = False,
+    name: str = "likelySubtags",
 ) -> Path:
-    """Fetch CLDR likelySubtags.json and save it gzipped.
+    """Fetch a CLDR file, by default likelySubtags.json, and save it gzipped.
 
     URL and version are read from config. The file is downloaded if it is
     missing or if the URL or the version has changed. If the download fails,
@@ -111,10 +120,10 @@ def fetch_cldr_likely_subtags(
 
     Returns the path to the saved file.
     """
-    cldr = _get_cldr_config(config)
-    local_file = _cldr_local_file()
+    cldr = _get_cldr_config(config, name)
+    local_file = _cldr_local_file(name)
 
-    record_file = _cldr_record_file()
+    record_file = _cldr_record_file(name)
     record = {"version": cldr["version"], "url": cldr["url"]}
 
     if (
@@ -139,7 +148,7 @@ def fetch_cldr_likely_subtags(
             data = read_complete_response(resp, MAX_DOWNLOAD_BYTES)
     except SafeHTTPError as exc:
         raise _safe_http_to_operational(exc, source="cldr") from exc
-    _check_cldr_data(data)
+    _check_cldr_data(data, name)
 
     try:
         local_file.parent.mkdir(parents=True, exist_ok=True)
@@ -163,38 +172,59 @@ def fetch_cldr_likely_subtags(
     return local_file
 
 
-def load_cldr_likely_subtags(config: dict) -> dict:
-    """Read bundled CLDR likelySubtags data.
-
-    Returns a dict of the form: {"fi": "fi-Latn-FI", ...}
-    (CLDR 48+ uses hyphens, not underscores.)
+def _load_cldr(config: dict, name: str) -> dict:
+    """Read a CLDR file.
 
     Does NOT hit the network if the file exists and is from the URL and
     the version in the config (see fetch_cldr_likely_subtags).
     """
-    local_file = fetch_cldr_likely_subtags(config)
+    local_file = fetch_cldr_likely_subtags(config, name=name)
 
     try:
         with gzip.open(local_file, "rt", encoding="utf-8") as f:
             raw = json.load(f)
-    except (OSError, json.JSONDecodeError) as e:
+    except (OSError, EOFError, ValueError) as e:
         raise DataError(
             f"Could not read {local_file}: {e}",
             source="cldr",
         ) from e
 
-    subtags = raw.get("supplemental", {}).get("likelySubtags", {})
-    if not subtags:
+    data = raw.get("supplemental", {}).get(name, {})
+    if not data:
         raise DataError(
-            f"CLDR file {local_file} does not contain "
-            f"likelySubtags data",
+            f"CLDR file {local_file} does not contain {name} data",
             source="cldr",
         )
 
-    log.info(
-        "Loaded %d CLDR likelySubtags rules", len(subtags)
-    )
-    return subtags
+    log.info("Loaded %d CLDR %s rules", len(data), name)
+    return data
+
+
+def load_cldr_likely_subtags(config: dict) -> dict:
+    """Read CLDR likelySubtags data.
+
+    Returns a dict of the form: {"fi": "fi-Latn-FI", ...}
+    (CLDR 48+ uses hyphens, not underscores.)
+    """
+    return _load_cldr(config, "likelySubtags")
+
+
+def load_cldr_language_scripts(config: dict) -> dict[str, list[str]]:
+    """Read the scripts of each language from CLDR languageData.
+
+    The secondary scripts, such as historical ones, come last. Returns a
+    dict of the form: {"az": ["Latn", "Arab", "Cyrl"], ...}
+    """
+    data = _load_cldr(config, "languageData")
+    scripts: dict[str, list[str]] = {}
+    for suffix in ("", "-alt-secondary"):
+        for key, item in data.items():
+            language, dash, rest = key.partition("-")
+            if dash + rest == suffix:
+                scripts.setdefault(language, []).extend(
+                    item.get("_scripts", [])
+                )
+    return scripts
 
 
 def main() -> int:
@@ -202,7 +232,7 @@ def main() -> int:
         format="%(levelname)s %(message)s",
     )
     parser = argparse.ArgumentParser(
-        description="Fetch CLDR likelySubtags.json gzipped.",
+        description="Fetch the CLDR files of the build step gzipped.",
     )
     parser.add_argument(
         "--force", action="store_true",
@@ -212,9 +242,10 @@ def main() -> int:
 
     try:
         config = load_config()
-        path = fetch_cldr_likely_subtags(
-            config, force=args.force
-        )
+        paths = [
+            fetch_cldr_likely_subtags(config, force=args.force, name=name)
+            for name in URL_SETTINGS
+        ]
     except OperationalError as exc:
         log.error("Source error: %s", exc)
         if exc.retryable:
@@ -224,7 +255,8 @@ def main() -> int:
         log.error("Data error: %s", exc)
         return 1
 
-    print(f"Done: {path}")
+    for path in paths:
+        print(f"Done: {path}")
     return 0
 
 

@@ -85,6 +85,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking: `written_scripts` has all scripts of the language.** The default script
+  is the first, and the others are from CLDR. Before, the list had only the default
+  script. Use `default_script`, or the first item, to get one script. `glfm show`
+  lists the other scripts too. The new setting is `sources.cldr.language_data_url`, and
+  `config_version` is 11.
 - **Breaking: `research.py` is in the package.** Run it with
   `python3 -m glfm.tools.research` instead of `python3 research.py`. Its options and
   output do not change.

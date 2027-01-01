@@ -14,6 +14,14 @@ A script is an ISO 15924 code, such as `Latn`. Special codes, such as `Zxxx`, ar
 not used. If no source gives a script, `default_script` is empty and `written` is
 false.
 
+## All scripts
+
+`written_scripts` has the default script first, and then the scripts of
+`written_languages.json` and CLDR language data. The secondary scripts of CLDR come
+last. They are less common, historical or used only for a special purpose: Chinese, for
+example, has `Latn` and `Bopo`, which show the pronunciation. A language without a
+default script has no scripts here either.
+
 ## Default region
 
 1. CLDR likely subtags

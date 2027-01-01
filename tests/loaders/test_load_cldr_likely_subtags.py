@@ -88,3 +88,27 @@ def test_force_downloads_the_file_again(answers):
     loader.fetch_cldr_likely_subtags(_config())
     loader.fetch_cldr_likely_subtags(_config(), force=True)
     assert loader.load_cldr_likely_subtags(_config()) == {"aa": "new"}
+
+
+def test_scripts_of_the_languages(answers, tmp_path):
+    config = _config()
+    config["sources"]["cldr"]["language_data_url"] = "https://example.com/l"
+    answers.append(json.dumps({"supplemental": {"languageData": {
+        "aa-alt-secondary": {"_scripts": ["Arab"]},
+        "aa": {"_scripts": ["Latn", "Cyrl"]},
+        "bb-alt-secondary": {"_scripts": ["Grek"]},
+        "cc": {"_territories": ["XA"]},
+    }}}).encode())
+    expected = {"aa": ["Latn", "Cyrl", "Arab"], "bb": ["Grek"], "cc": []}
+    assert loader.load_cldr_language_scripts(config) == expected
+    # The second time does not use the network.
+    assert loader.load_cldr_language_scripts(config) == expected
+    assert (tmp_path / "cldr" / "languageData.source.json").exists()
+
+
+def test_file_of_the_wrong_kind_is_not_accepted(answers):
+    config = _config()
+    config["sources"]["cldr"]["language_data_url"] = "https://example.com/l"
+    answers.append(_cldr("old"))
+    with pytest.raises(OperationalError, match="languageData"):
+        loader.load_cldr_language_scripts(config)

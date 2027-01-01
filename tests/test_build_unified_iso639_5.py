@@ -24,6 +24,9 @@ def test_build_unified_assigns_iso639_5_code(monkeypatch) -> None:
         lambda: {"urj": {"name": "Uralic languages"}},
     )
     monkeypatch.setattr(builder, "load_cldr_likely_subtags", lambda _config: {})
+    monkeypatch.setattr(
+        builder, "load_cldr_language_scripts", lambda _config: {}
+    )
     monkeypatch.setattr(builder, "load_wiktionary_languages", lambda: {})
     monkeypatch.setattr(builder, "load_written_languages", lambda: {})
     monkeypatch.setattr(

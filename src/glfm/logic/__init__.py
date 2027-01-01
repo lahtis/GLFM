@@ -15,6 +15,7 @@ Decision logic for scripts, regions, fallbacks, and BCP-47.
 
 __all__ = [
     "build_bcp47",
+    "collect_scripts",
     "decide_default_region",
     "decide_default_script",
     "decide_fallback",

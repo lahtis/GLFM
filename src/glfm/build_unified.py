@@ -20,6 +20,7 @@ from glfm.backups import make_backup
 from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_cldr_likely_subtags import (
+    load_cldr_language_scripts,
     load_cldr_likely_subtags,
 )
 from glfm.loaders.load_glottolog import load_glottolog
@@ -33,11 +34,13 @@ from glfm.loaders.load_wiktionary_languages import (
 from glfm.loaders.load_written_languages import load_written_languages
 from glfm.logic.assign_iso639_5 import assign_iso639_5
 from glfm.logic.build_bcp47 import build_bcp47
+from glfm.logic.collect_scripts import collect_scripts
 from glfm.logic.decide_default_region import decide_default_region
 from glfm.logic.decide_default_script import decide_default_script
 from glfm.logic.decide_fallback import decide_fallback
 from glfm.logic.is_uralic import is_uralic
 from glfm.logic.set_uralic_langs import set_uralic_langs
+from glfm.logic.resolve_cldr_key import resolve_cldr_key
 from glfm.logs import configure_logging
 from glfm.models.language import Language
 from glfm.paths import get_data_dir
@@ -59,6 +62,7 @@ def build_unified(config: dict) -> Dict[str, Any]:
     iso = load_iso_639()
     iso639_5_groups = load_iso_639_5()
     cldr = load_cldr_likely_subtags(config)
+    cldr_scripts = load_cldr_language_scripts(config)
     wikt = load_wiktionary_languages()
     written = load_written_languages()
     uralic_set = load_uralic_languages()
@@ -110,7 +114,11 @@ def build_unified(config: dict) -> Dict[str, Any]:
         is_written_flag = bool(
             script and script.upper() != "UNKNOWN"
         )
-        scripts = [script] if is_written_flag else []
+        scripts = collect_scripts(
+            script if is_written_flag else "",
+            w_written.get("scripts") or [],
+            cldr_scripts.get(resolve_cldr_key(lang_id, iso_info), []),
+        )
 
         # --- BCP-47 ---
         bcp47 = build_bcp47(

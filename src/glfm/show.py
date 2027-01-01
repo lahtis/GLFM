@@ -175,6 +175,10 @@ def format_language(
     )
     language_type = entry.get("language_type", "")
     fallback = entry.get("fallback")
+    script = entry.get("default_script") or ""
+    others = [s for s in entry.get("written_scripts") or [] if s != script]
+    if script and others:
+        script += f" (also {', '.join(others)})"
     formats = formats or {}
     direction = formats.get("text_direction", "")
     dates = formats.get("date_formats") or {}
@@ -182,7 +186,7 @@ def format_language(
         ("Tag", entry.get("bcp47")),
         ("ISO 639", ", ".join(value for value in codes if value)),
         ("Type", LANGUAGE_TYPES.get(language_type, language_type)),
-        ("Script", entry.get("default_script")),
+        ("Script", script),
         ("Direction", DIRECTION_NAMES.get(direction, direction)),
         ("Region", entry.get("default_region")),
         ("Date", " | ".join(

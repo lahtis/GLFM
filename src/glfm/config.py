@@ -38,7 +38,8 @@ log = logging.getLogger(__name__)
 #   8 — added show.neighbors
 #   9 — added show.matches
 #   10 — added sources.cldr_package
-CONFIG_VERSION = 10
+#   11 — added sources.cldr.language_data_url
+CONFIG_VERSION = 11
 
 # Default configuration — overridden by config.toml and env vars
 DEFAULT_CONFIG = {
@@ -83,6 +84,11 @@ DEFAULT_CONFIG = {
                 "https://raw.githubusercontent.com/unicode-org/"
                 "cldr-json/48.0.0/cldr-json/cldr-core/supplemental/"
                 "likelySubtags.json"
+            ),
+            "language_data_url": (
+                "https://raw.githubusercontent.com/unicode-org/"
+                "cldr-json/48.0.0/cldr-json/cldr-core/supplemental/"
+                "languageData.json"
             ),
         },
         "cldr_package": {
@@ -197,6 +203,9 @@ ENV_MAP = {
     "GLFM_ISO_639_5_URL": ("sources", "iso_639_5", "url"),
     "GLFM_CLDR_VERSION": ("sources", "cldr", "version"),
     "GLFM_CLDR_URL": ("sources", "cldr", "url"),
+    "GLFM_CLDR_LANGUAGE_DATA_URL": (
+        "sources", "cldr", "language_data_url"
+    ),
     "GLFM_CLDR_PACKAGE_URL": ("sources", "cldr_package", "url"),
     "GLFM_CLDR_PACKAGE_SHA256": ("sources", "cldr_package", "sha256"),
     "GLFM_WIKIDATA_ENDPOINT": ("sources", "wikidata", "endpoint"),

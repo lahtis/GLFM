@@ -44,8 +44,9 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
   the sources give no parent language.
 - `uralicNLP` is true if the language belongs to the Uralic/Finno-Ugric family.
 - `written` is true if the sources give the language a script.
-- `written_scripts` contains the default script, or is empty if the language
-  has no known script. It does not list the other scripts of the language.
+- `written_scripts` contains all scripts of the language that the sources give. The
+  default script is the first, and the less common and historical ones are the last.
+  It is empty if the language has no default script.
 - `language_type` is SIL Language Type (L = Living, E = Extinct, H = Historical, A = Ancient, C = Constructed, S = Special).
   Note: `L` follows ISO 639-3 classification; some languages classified as `L` may have no native speakers (e.g. Yokuts).
 - `family` is the Glottolog top-level family name (e.g. "Uralic"), not an ISO 639-5 code.

@@ -73,8 +73,6 @@ def validate(unified: dict) -> tuple[list[dict], list[dict]]:
             })
 
         # --- Test 2: conflict between written flag and script list ---
-        # (the earlier "default_script in written_scripts" check was
-        #  circular because written_scripts is built from default_script)
         if written and not ws:
             errors.append({
                 "id": lang_id,
@@ -85,6 +83,13 @@ def validate(unified: dict) -> tuple[list[dict], list[dict]]:
             errors.append({
                 "id": lang_id,
                 "type": "not_written_but_has_scripts",
+                "value": ws,
+            })
+
+        if ws and ws[0] != ds:
+            errors.append({
+                "id": lang_id,
+                "type": "default_script_is_not_first",
                 "value": ws,
             })
 

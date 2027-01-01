@@ -4,7 +4,7 @@
 # config_version tracks the structure of DEFAULT_CONFIG in config.py.
 # Bump it when the structure changes (not on every package release).
 
-config_version = 10
+config_version = 11
 
 [sources.iso_639_3]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
@@ -27,6 +27,8 @@ url = "https://id.loc.gov/vocabulary/iso639-5.tsv"
 [sources.cldr]
 version = "48.0.0"
 url = "https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cldr-json/cldr-core/supplemental/likelySubtags.json"
+# All scripts of the languages
+language_data_url = "https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cldr-json/cldr-core/supplemental/languageData.json"
 
 [sources.cldr_package]
 # Text directions and date formats (82.5 MB in version 48.0.0)

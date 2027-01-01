@@ -35,6 +35,45 @@ there is none, the fallback is the language itself.
 
 `uralicNLP` is true for the languages in `src/glfm/data/uralic_languages.json`.
 
+## Text direction and date formats
+
+The formats step writes them to `language_formats.json` in the data directory, and not
+to the datasets. Each key is an ISO 639-3 code:
+```json
+{
+  "fin": {
+    "text_direction": "ltr",
+    "date_locale": "fi",
+    "date_formats": {
+      "full": "cccc d. MMMM y",
+      "long": "d. MMMM y",
+      "medium": "d.M.y",
+      "short": "d.M.y"
+    },
+    "date_numbers": {}
+  }
+}
+```
+
+- `text_direction` is `ltr` (left to right) or `rtl` (right to left). It is the
+  direction of `default_script` in CLDR.
+- `date_formats` has the date patterns of CLDR for the Gregorian calendar. The letters
+  are explained in
+  [Unicode date format patterns](https://unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns).
+- `date_locale` is the CLDR locale that the patterns are from. The locale of the default
+  script and region is used if CLDR has it, and otherwise a more general one. A locale
+  in another script is not used.
+- `date_numbers` has the number system of a pattern if it is not the usual one, for
+  example `{"short": "M=romanlow"}` for months in Roman numerals.
+- An unknown fact is empty. A language has no date formats if CLDR gives it only the
+  formats that all languages inherit.
+
+`glfm show` shows these facts if the file exists. To make the file without the rest of
+the pipeline, for example for a downloaded dataset:
+```bash
+python3 -m glfm.tools.build_language_formats
+```
+
 ## Optional source files
 
 `written_languages.json` and `wiktionary_languages.json` are read from the data

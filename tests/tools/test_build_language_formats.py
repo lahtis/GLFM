@@ -1,0 +1,224 @@
+"""Text directions and date formats. The CLDR package is made up."""
+
+import gzip
+import hashlib
+import io
+import json
+import sys
+import zipfile
+from email.message import Message
+
+import pytest
+
+from glfm import cli, show
+from glfm.config import load_config
+from glfm.errors import OperationalError
+from glfm.tools import build_language_formats as builder
+
+ROOT = {"full": "R1", "long": "R2", "medium": "R3", "short": "R4"}
+
+
+def _dates(name):
+    return {length: f"{name} {length}" for length in ROOT}
+
+
+LOCALES = {
+    "und": ROOT,
+    "aa": _dates("aa"),
+    "aa-XB": _dates("aa-XB"),
+    "aa-Arab": _dates("aa-Arab"),
+    "bbb": ROOT,
+    "cc": {**_dates("cc"), "short": {"_value": "d/M", "_numbers": "M=romanlow"}},
+}
+LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
+
+
+def _package(locales=LOCALES, leave_out=()):
+    files = {
+        "cldr-core/scriptMetadata.json": {"scriptMetadata": {
+            "Latn": {"rtl": "NO"}, "Arab": {"rtl": "YES"},
+            "Brai": {"rtl": "UNKNOWN"},
+        }},
+        "cldr-core/supplemental/likelySubtags.json": {
+            "supplemental": {"likelySubtags": LIKELY},
+        },
+        "cldr-dates-full/main/aa/other.json": {},
+    }
+    for locale, formats in locales.items():
+        files[f"cldr-dates-full/main/{locale}/ca-gregorian.json"] = {
+            "main": {locale: {"dates": {"calendars": {"gregorian": {
+                "dateFormats": {**formats, "short-alt-variant": "no"},
+            }}}}}
+        }
+    package = io.BytesIO()
+    with zipfile.ZipFile(package, "w") as archive:
+        for name, data in files.items():
+            if name not in leave_out:
+                archive.writestr(name, json.dumps(data))
+    return package.getvalue()
+
+
+PACKAGE = _package()
+
+
+def _entry(code, short="", script="", region="001"):
+    return {
+        "id": code, "name": code, "iso639_1": short,
+        "default_script": script, "default_region": region,
+    }
+
+
+@pytest.fixture
+def answers(monkeypatch, tmp_path):
+    """Answers of the server. A download without an answer fails the test."""
+    queue = []
+
+    def fake_urlopen(_request, timeout):
+        assert queue, "an unexpected download"
+        body = queue.pop(0)
+        response = io.BytesIO(body)
+        response.headers = Message()
+        response.headers["Content-Length"] = str(len(body))
+        return response
+
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    monkeypatch.setenv(
+        "GLFM_CLDR_PACKAGE_SHA256", hashlib.sha256(PACKAGE).hexdigest()
+    )
+    monkeypatch.setattr(builder, "safe_urlopen", fake_urlopen)
+    monkeypatch.setattr(builder, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(sys, "argv", ["build_language_formats"])
+    return queue
+
+
+@pytest.mark.parametrize(
+    ("entry", "locale"),
+    [
+        (_entry("aaa", "aa", "Latn", "XA"), "aa"),
+        (_entry("aaa", "aa", "Latn", "XB"), "aa-XB"),
+        (_entry("aaa", "aa", "Arab", "XC"), "aa-Arab"),
+        (_entry("aaa", "aa"), "aa"),
+        # Only a locale in another script
+        (_entry("aaa", "aa", "Cyrl", "XB"), ""),
+        (_entry("ccc", "cc", "Arab"), ""),
+        # Only the formats that every locale inherits
+        (_entry("bbb", "", "Latn"), ""),
+        (_entry("zzz", "", "Latn"), ""),
+    ],
+)
+def test_locale_of_a_language(entry, locale):
+    parts = builder.read_package(PACKAGE, 10**6)
+    assert builder.find_locale(entry, parts) == locale
+
+
+def test_formats_of_the_languages():
+    parts = builder.read_package(PACKAGE, 10**6)
+    result = builder.build_language_formats(
+        {
+            "aaa": _entry("aaa", "aa", "Arab"),
+            "ccc": _entry("ccc", "cc", "Latn"),
+            "ddd": _entry("ddd", "", "Brai"),
+        },
+        parts,
+    )
+    assert result["aaa"] == {
+        "text_direction": "rtl", "date_locale": "aa-Arab",
+        "date_formats": _dates("aa-Arab"), "date_numbers": {},
+    }
+    assert result["ccc"]["text_direction"] == "ltr"
+    assert result["ccc"]["date_formats"]["short"] == "d/M"
+    assert result["ccc"]["date_numbers"] == {"short": "M=romanlow"}
+    # Unknown facts are empty.
+    assert result["ddd"] == {
+        "text_direction": "", "date_locale": "",
+        "date_formats": {}, "date_numbers": {},
+    }
+
+
+def _write_dataset(directory):
+    languages = {"aaa": _entry("aaa", "aa", "Arab"), "zzz": _entry("zzz")}
+    (directory / "languages_top20.json.gz").write_bytes(
+        gzip.compress(json.dumps(languages).encode())
+    )
+    return languages
+
+
+def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
+    languages = _write_dataset(tmp_path)
+    # Without the file, nothing is added.
+    cli.main(["show", "aaa", "--json"])
+    assert json.loads(capsys.readouterr().out) == languages["aaa"]
+
+    answers.append(PACKAGE)
+    assert builder.main() == 0
+    capsys.readouterr()
+    assert cli.main(["show", "aaa"]) == 0
+    text = capsys.readouterr().out
+    assert "right to left" in text
+    assert "aa-Arab short | aa-Arab long" in text
+    cli.main(["show", "aaa", "--json"])
+    shown = json.loads(capsys.readouterr().out)
+    assert shown["text_direction"] == "rtl"
+    assert shown["date_formats"] == _dates("aa-Arab")
+    assert shown["name"] == "aaa"
+    cli.main(["show", "zzz"])
+    text = capsys.readouterr().out
+    assert "Direction" not in text and "Date" not in text
+
+    # The package is not downloaded again.
+    assert builder.main() == 0
+
+
+@pytest.mark.parametrize("content", [b"{", b"[]", b"\xff", b'{"aaa": 1}'])
+def test_show_works_with_a_broken_file(answers, tmp_path, capsys, content):
+    _write_dataset(tmp_path)
+    (tmp_path / show.FORMATS_FILENAME).write_bytes(content)
+    assert cli.main(["show", "aaa"]) == 0
+    assert "aaa" in capsys.readouterr().out
+
+
+def test_new_address_is_downloaded(answers, monkeypatch):
+    answers.append(PACKAGE)
+    builder.load_cldr_parts(load_config())
+    new = _package({"und": ROOT, "ee": _dates("ee")})
+    monkeypatch.setenv("GLFM_CLDR_PACKAGE_URL", "https://example.com/new.zip")
+    monkeypatch.setenv(
+        "GLFM_CLDR_PACKAGE_SHA256", hashlib.sha256(new).hexdigest()
+    )
+    answers.append(new)
+    assert list(builder.load_cldr_parts(load_config())["locales"]) == ["ee"]
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        b"<html>",
+        PACKAGE[:-30],
+        _package(leave_out=["cldr-core/scriptMetadata.json"]),
+        _package(leave_out=["cldr-core/supplemental/likelySubtags.json"]),
+        _package({"aa": _dates("aa")}),
+        _package({"und": ROOT}),
+    ],
+)
+def test_broken_package_changes_nothing(answers, tmp_path, monkeypatch, broken):
+    _write_dataset(tmp_path)
+    answers.append(PACKAGE)
+    assert builder.main() == 0
+    files = [path for path in tmp_path.rglob("*") if path.is_file()]
+    old = {path: path.read_bytes() for path in files}
+    monkeypatch.setattr(sys, "argv", ["build_language_formats", "--force"])
+
+    answers.append(broken)
+    assert builder.main() == 1  # The sum is wrong.
+    with pytest.raises(OperationalError):
+        builder.read_package(broken, 10**6)
+    assert {
+        path: path.read_bytes()
+        for path in tmp_path.rglob("*") if path.is_file()
+    } == old
+
+
+def test_too_large_package_is_not_read():
+    with pytest.raises(OperationalError, match="too large"):
+        builder.read_package(PACKAGE, 10)

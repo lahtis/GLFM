@@ -35,6 +35,7 @@ GLFM/
 │       ├── logic/                 # Logic (script, region, fallback, BCP-47)
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
+│           ├── build_language_formats.py # Text directions and date formats
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -49,8 +50,10 @@ directory, not in the repo:
 ├── iso_639_*.py, .tab, .tsv       # ISO 639 sources
 ├── glottolog.json                 # Glottolog metadata
 ├── glottolog_source.json          # Where the Glottolog metadata came from
+├── language_formats.json          # Text directions and date formats
 ├── cldr/likelySubtags.json.gz     # CLDR
 ├── cldr/likelySubtags.source.json # Version and address of the CLDR file
+├── cldr/package_parts.*           # Needed parts of the CLDR package, and its address
 ├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
 ├── pos_stats.json                 # POS statistics (optional)
 ├── backups/                       # Copies of the old database

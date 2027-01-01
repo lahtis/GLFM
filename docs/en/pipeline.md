@@ -2,7 +2,7 @@
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build unified → compute nearest → build consumer → validate → report → visualize
+generate ISO → build glottolog → build unified → build formats → compute nearest → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -10,6 +10,7 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
+| formats | `glfm.tools.build_language_formats` | Build text directions and date formats (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -26,7 +27,7 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | :---- | :---- | :---- |
 | required | generate, glottolog, build, compute, consumer | The pipeline stops |
 | validator | bcp47, fallbacks, iso, pos, glotto, report | The pipeline goes on, and ends with an error |
-| optional | pos_stats, viz | The pipeline goes on |
+| optional | pos_stats, formats, viz | The pipeline goes on |
 
 Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
@@ -47,6 +48,10 @@ It is used only if you ask for it, and its data has no lineages:
 ```bash
 python3 -m glfm.tools.build_glottolog_json --wikidata
 ```
+
+The formats step downloads the CLDR package (82.5 MB in version 48.0.0) only once, and
+again when its address changes. If it fails, the old `language_formats.json` is kept and
+the pipeline goes on.
 
 ## Backups
 

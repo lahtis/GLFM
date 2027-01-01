@@ -1,0 +1,288 @@
+# src/glfm/tools/build_language_formats.py
+#
+# GLFM Project
+# Copyright (c) 2026 Tuomas Lähteenmäki
+#
+# https://codeberg.org/lahtis/GLFM
+# Licensed under the MIT License.
+#
+"""Build language_formats.json: text directions and date formats from CLDR.
+
+The direction is the direction of the default script of the language. The date
+formats are those of the CLDR locale of the language. The CLDR package is
+downloaded only if its address has changed, and only the needed parts are saved.
+"""
+
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import logging
+import os
+import urllib.request
+import zipfile
+import zlib
+from pathlib import Path, PurePosixPath
+
+from glfm.config import load_config
+from glfm.download_records import read_record, write_record
+from glfm.errors import DataError, OperationalError
+from glfm.logs import configure_logging
+from glfm.paths import get_data_dir
+from glfm.responses import read_complete_response
+from glfm.show import FORMATS_FILENAME, find_dataset, load_dataset
+from glfm.utils.safe_http import safe_urlopen
+from glfm.utils.safe_http_common import SafeHTTPError
+
+log = logging.getLogger(__name__)
+
+SOURCE = "cldr_package"
+
+# Increase this when the contents of the saved parts change.
+PARTS_VERSION = 1
+
+# Files of the CLDR package
+SCRIPTS_FILE = ("cldr-core", "scriptMetadata.json")
+LIKELY_FILE = ("cldr-core", "supplemental", "likelySubtags.json")
+DATES_DIRECTORY = ("cldr-dates-full", "main")
+DATES_FILE = "ca-gregorian.json"
+
+# The locale whose data the other locales inherit
+ROOT_LOCALE = "und"
+
+DATE_LENGTHS = ("full", "long", "medium", "short")
+DIRECTIONS = {"YES": "rtl", "NO": "ltr"}
+
+
+def _invalid(message: str) -> OperationalError:
+    return OperationalError(message, source=SOURCE, kind="invalid_response")
+
+
+def _date_formats(data: dict, locale: str) -> dict:
+    """Return the patterns of the locale, and their number systems if any."""
+    calendar = data["main"][locale]["dates"]["calendars"]["gregorian"]
+    patterns, numbers = {}, {}
+    for length in DATE_LENGTHS:
+        value = calendar["dateFormats"].get(length, "")
+        # For example {"_value": "d/M/yy", "_numbers": "M=romanlow"}
+        if isinstance(value, dict):
+            numbers[length] = value.get("_numbers", "")
+            value = value.get("_value", "")
+        if value:
+            patterns[length] = value
+    return {"patterns": patterns, "numbers": numbers}
+
+
+def read_package(package: bytes, max_bytes: int) -> dict:
+    """Return the needed parts of the CLDR package, which is a zip file."""
+    scripts, likely, locales = {}, {}, {}
+    try:
+        with zipfile.ZipFile(io.BytesIO(package)) as archive:
+            files = []
+            for info in archive.infolist():
+                parts = PurePosixPath(info.filename).parts
+                if (
+                    parts in (SCRIPTS_FILE, LIKELY_FILE)
+                    or (parts[:2] == DATES_DIRECTORY
+                        and parts[3:] == (DATES_FILE,))
+                ):
+                    files.append((parts, info))
+            if sum(info.file_size for _parts, info in files) > max_bytes:
+                raise _invalid("The CLDR package is too large.")
+            for parts, info in files:
+                data = json.loads(archive.read(info))
+                if parts == SCRIPTS_FILE:
+                    scripts = {
+                        script: DIRECTIONS[item["rtl"]]
+                        for script, item in data["scriptMetadata"].items()
+                        if item.get("rtl") in DIRECTIONS
+                    }
+                elif parts == LIKELY_FILE:
+                    likely = data["supplemental"]["likelySubtags"]
+                else:
+                    locales[parts[2]] = _date_formats(data, parts[2])
+    except (
+        zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError,
+        RuntimeError, ValueError, KeyError, TypeError, AttributeError,
+    ) as e:
+        raise _invalid(f"The CLDR package cannot be read: {e!r}") from e
+
+    # Without the root locale, the inherited formats would not be noticed.
+    root = locales.pop(ROOT_LOCALE, None)
+    if not (scripts and likely and locales and root):
+        raise _invalid("The CLDR package does not have the needed files.")
+    # A locale that has only the formats of the root has no data of its own.
+    locales = {
+        locale: formats for locale, formats in locales.items()
+        if formats["patterns"] and formats != root
+    }
+    return {"scripts": scripts, "likely": likely, "locales": locales}
+
+
+def _write_atomically(path: Path, data: bytes) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        with open(tmp, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        tmp.replace(path)
+    except OSError as e:
+        raise OperationalError(
+            f"Could not write {path}: {e}",
+            source="filesystem",
+            kind="transport",
+        ) from e
+
+
+def _download(url: str, user_agent: str, timeout: int, max_bytes: int) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent})
+    try:
+        with safe_urlopen(request, timeout=timeout) as response:
+            return read_complete_response(response, max_bytes)
+    except SafeHTTPError as e:
+        retryable = (
+            e.kind in ("timeout", "transport")
+            or e.status_code in (429, 500, 502, 503, 504)
+        )
+        raise OperationalError(
+            str(e),
+            source=SOURCE,
+            kind=e.kind,
+            status_code=e.status_code,
+            temporary=retryable,
+            retryable=retryable,
+        ) from e
+
+
+def load_cldr_parts(config: dict, force: bool = False) -> dict:
+    """Return the parts of the CLDR package, and download it if needed.
+
+    If the download fails, the old file is kept.
+    """
+    settings = config["sources"][SOURCE]
+    expected = settings["sha256"].lower()
+    directory = get_data_dir() / "cldr"
+    path = directory / "package_parts.json.gz"
+    record_path = directory / "package_parts.source.json"
+    record = {
+        "url": settings["url"], "sha256": expected, "parts": PARTS_VERSION,
+    }
+    if not force and path.exists() and read_record(record_path) == record:
+        log.info("CLDR package already read: %s", path)
+        return load_dataset(path)
+
+    log.info("Downloading the CLDR package: %s", settings["url"])
+    max_bytes = settings["max_size_mb"] * 1024 * 1024
+    package = _download(
+        settings["url"], config["http"]["user_agent"],
+        settings["timeout"], max_bytes,
+    )
+    if expected:
+        digest = hashlib.sha256(package).hexdigest()
+        if digest != expected:
+            raise _invalid(
+                f"SHA256 mismatch: got {digest}, expected {expected}. If you "
+                f"changed sources.{SOURCE}.url, change sha256 too."
+            )
+    else:
+        log.warning("No SHA256 configured for the CLDR package.")
+    parts = read_package(package, max_bytes)
+    _write_atomically(path, gzip.compress(json.dumps(parts).encode("utf-8")))
+    try:
+        write_record(record_path, record)
+    except OSError as e:
+        raise OperationalError(
+            f"Could not write {record_path}: {e}",
+            source="filesystem",
+            kind="transport",
+        ) from e
+    return parts
+
+
+def _script_of(locale: str, likely: dict) -> str:
+    """Return the script that a CLDR locale is written in."""
+    subtags = locale.split("-")
+    for tag in (locale, likely.get(locale, ""), likely.get(subtags[0], "")):
+        for subtag in tag.split("-")[1:]:
+            if len(subtag) == 4 and subtag.isalpha():
+                return subtag
+    return ""
+
+
+def find_locale(entry: dict, parts: dict) -> str:
+    """Return the CLDR locale of a language, or an empty string.
+
+    A locale that is written in another script than the language is not used.
+    """
+    language = entry.get("iso639_1") or entry.get("id", "")
+    script = entry.get("default_script", "")
+    region = entry.get("default_region", "")
+    for subtags in (
+        (language, script, region), (language, region), (language, script),
+        (language,),
+    ):
+        locale = "-".join(subtag for subtag in subtags if subtag)
+        if locale in parts["locales"] and (
+            not script or _script_of(locale, parts["likely"]) == script
+        ):
+            return locale
+    return ""
+
+
+def build_language_formats(languages: dict, parts: dict) -> dict:
+    """Return the direction and the date formats of every language."""
+    result = {}
+    for code, entry in languages.items():
+        locale = find_locale(entry, parts)
+        formats = parts["locales"].get(locale, {})
+        result[code] = {
+            "text_direction": parts["scripts"].get(
+                entry.get("default_script", ""), ""
+            ),
+            "date_locale": locale,
+            "date_formats": formats.get("patterns", {}),
+            "date_numbers": formats.get("numbers", {}),
+        }
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Build language_formats.json from CLDR.",
+    )
+    parser.add_argument(
+        "--force", action="store_true",
+        help="Download the CLDR package again",
+    )
+    args = parser.parse_args()
+    configure_logging(format="%(levelname)s %(message)s")
+
+    output = get_data_dir() / FORMATS_FILENAME
+    try:
+        languages = load_dataset(find_dataset())
+        parts = load_cldr_parts(load_config(), force=args.force)
+        result = build_language_formats(languages, parts)
+        _write_atomically(
+            output,
+            json.dumps(result, ensure_ascii=False, indent=2).encode("utf-8"),
+        )
+    except (OperationalError, DataError) as exc:
+        log.error("Language formats were not built: %s", exc)
+        if getattr(exc, "retryable", False):
+            log.error("Error is temporary — try again later.")
+        return 1
+
+    directions = sum(bool(item["text_direction"]) for item in result.values())
+    dates = sum(bool(item["date_formats"]) for item in result.values())
+    print(f"Done: {output}")
+    print(f"Languages: {len(result)}")
+    print(f"With a text direction: {directions}")
+    print(f"With date formats: {dates}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

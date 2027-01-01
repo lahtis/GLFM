@@ -61,6 +61,9 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
 - `pos_stats` contains the number of Wiktionary entries for each part of speech.
   See [POS statistics](pos-statistics.md).
 
+Text directions and date formats are in a file of their own. See
+[Text direction and date formats](language-tags.md#text-direction-and-date-formats).
+
 An unknown fact is an empty string, an empty list, an empty object or `null`.
 
 See also [Language tags, scripts and fallbacks](language-tags.md), [ISO 639-5 family and group assignment](iso-639-5.md) and the

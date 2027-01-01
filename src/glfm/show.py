@@ -27,6 +27,11 @@ log = logging.getLogger(__name__)
 # The dataset with the most languages is used first.
 TIER_ORDER = ("research", "consumer")
 
+# Text directions and date formats, from glfm.tools.build_language_formats
+FORMATS_FILENAME = "language_formats.json"
+
+DIRECTION_NAMES = {"ltr": "left to right", "rtl": "right to left"}
+
 # A language with a script, a region or both: fi-FI, fi_FI, fi-Latn-FI
 TAG_PATTERN = re.compile(
     r"([a-z]{2,3})(?=[-_])(?:[-_][a-z]{4})?(?:[-_](?:[a-z]{2}|[0-9]{3}))?"
@@ -74,6 +79,22 @@ def load_dataset(path: Path) -> dict:
     if not isinstance(data, dict):
         raise DataError(f"Expected a JSON object in {path}", source=path.name)
     return data
+
+
+def load_formats(code: str) -> dict:
+    """Return the text direction and date formats of a language.
+
+    The file is optional. Without it, the result is empty.
+    """
+    path = get_data_dir() / FORMATS_FILENAME
+    if not path.exists():
+        return {}
+    try:
+        formats = json.loads(path.read_text(encoding="utf-8"))
+        return dict(formats.get(code, {}))
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        log.warning("Could not read %s: %s", path, e)
+        return {}
 
 
 def find_languages(languages: dict, query: str) -> list[str]:
@@ -140,7 +161,9 @@ def _name(languages: dict, code: str) -> str:
     return f"{name} ({code})" if name else code
 
 
-def format_language(languages: dict, code: str, neighbors: int) -> str:
+def format_language(
+    languages: dict, code: str, neighbors: int, formats: dict | None = None,
+) -> str:
     """Return a summary of the language. Unknown facts are left out."""
     entry = languages[code]
     family = " / ".join(
@@ -152,12 +175,22 @@ def format_language(languages: dict, code: str, neighbors: int) -> str:
     )
     language_type = entry.get("language_type", "")
     fallback = entry.get("fallback")
+    formats = formats or {}
+    direction = formats.get("text_direction", "")
+    dates = formats.get("date_formats") or {}
     rows = [
         ("Tag", entry.get("bcp47")),
         ("ISO 639", ", ".join(value for value in codes if value)),
         ("Type", LANGUAGE_TYPES.get(language_type, language_type)),
         ("Script", entry.get("default_script")),
+        ("Direction", DIRECTION_NAMES.get(direction, direction)),
         ("Region", entry.get("default_region")),
+        ("Date", " | ".join(
+            dict.fromkeys(
+                dates[length] for length in ("short", "long")
+                if dates.get(length)
+            )
+        )),
         ("Family", family),
         ("Glottocode", entry.get("glottocode")),
         (
@@ -285,7 +318,7 @@ def main(
 
     code = found[0]
     if args.json or all_data:
-        entry = dict(languages[code])
+        entry = {**languages[code], **load_formats(code)}
         if args.neighbors is not None:
             nearest = entry.get("nearest_languages") or []
             entry["nearest_languages"] = nearest[:args.neighbors]
@@ -294,7 +327,7 @@ def main(
         count = (
             default_neighbors if args.neighbors is None else args.neighbors
         )
-        print(format_language(languages, code, count))
+        print(format_language(languages, code, count, load_formats(code)))
     return 0
 
 

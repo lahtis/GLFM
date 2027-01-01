@@ -37,6 +37,8 @@ STEPS = [
      "glfm.tools.build_glottolog_json", "producer"),
     ("build",     "Build unified database",
      "glfm.build_unified", "producer"),
+    ("formats",   "Build text directions and date formats",
+     "glfm.tools.build_language_formats", "optional"),
     ("compute",   "Compute nearest languages",
      "glfm.tools.compute_nearest_languages", "producer"),
     ("consumer",  "Build consumer dataset",
@@ -79,6 +81,7 @@ TIMEOUTS = {
     "generate": 300,
     "glottolog": 300,
     "consumer": 300,
+    "formats": 1800,      # downloads the CLDR package if it has changed
     "pos_stats": None,    # POS computation may take a long time
     "wiktextract": 3600,  # download may take a long time
 }

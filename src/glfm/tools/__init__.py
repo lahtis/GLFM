@@ -27,6 +27,7 @@ __all__ = [
     "build_consumer_dataset",
     "build_glottolog_json",
     "build_iso_data",
+    "build_language_formats",
     "build_pos_stats",
     "compute_nearest_languages",
     "convert_to_msgpack",

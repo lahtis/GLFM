@@ -108,6 +108,7 @@ GLFM/
 │       ├── logic/                 # Logic (script, region, fallback, BCP-47)
 │       ├── models/                # Data models (Language)
 │       └── tools/                 # Validators, reports, helper scripts
+│           ├── build_language_formats.py # Text directions and date formats
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -122,8 +123,10 @@ directory, not in the repo:
 ├── iso_639_*.py, .tab, .tsv       # ISO 639 sources
 ├── glottolog.json                 # Glottolog metadata
 ├── glottolog_source.json          # Where the Glottolog metadata came from
+├── language_formats.json          # Text directions and date formats
 ├── cldr/likelySubtags.json.gz     # CLDR
 ├── cldr/likelySubtags.source.json # Version and address of the CLDR file
+├── cldr/package_parts.*           # Needed parts of the CLDR package, and its address
 ├── raw-wiktextract-data.jsonl.gz  # Wiktextract dump (optional)
 ├── pos_stats.json                 # POS statistics (optional)
 ├── backups/                       # Copies of the old database
@@ -240,7 +243,7 @@ assigned a code to 5,311 of 7,928 languages.
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build unified → compute nearest → build consumer → validate → report → visualize
+generate ISO → build glottolog → build unified → build formats → compute nearest → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -248,6 +251,7 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
+| formats | `glfm.tools.build_language_formats` | Build text directions and date formats (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -332,7 +336,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 9
+config_version = 10
 
 [sources.iso_639_3]
 
@@ -624,7 +628,7 @@ A 6-decimal version of `distance`. Use it for precise sorting
 - **ISO 639-5:** [Library of Congress code list](https://id.loc.gov/vocabulary/iso639-5.html) and [official language coding agency](https://www.loc.gov/standards/iso639-5/).
 - **URIEL / lang2vec:** Typological vector representations.  
 - **ISO 639:** Language code standards (ISO 639-1, 639-2, 639-3, 639-5).  
-- **CLDR / Wiktionary:** Locale display names, scripts.
+- **CLDR / Wiktionary:** Locale display names, scripts, text directions, date formats.
 - **Wiktextract:** Raw Wiktionary extracts for POS statistics (optional).
 
 ---

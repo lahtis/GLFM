@@ -36,7 +36,8 @@ log = logging.getLogger(__name__)
 #   7 — added nearest.matrix_chunk_size
 #   8 — added show.neighbors
 #   9 — added show.matches
-CONFIG_VERSION = 9
+#   10 — added sources.cldr_package
+CONFIG_VERSION = 10
 
 # Default configuration — overridden by config.toml and env vars
 DEFAULT_CONFIG = {
@@ -82,6 +83,19 @@ DEFAULT_CONFIG = {
                 "cldr-json/48.0.0/cldr-json/cldr-core/supplemental/"
                 "likelySubtags.json"
             ),
+        },
+        "cldr_package": {
+            # All data of CLDR, for language_formats.json
+            "url": (
+                "https://github.com/unicode-org/cldr-json/releases/"
+                "download/48.0.0/cldr-48.0.0-json-full.zip"
+            ),
+            "sha256": (
+                "25ab2651a1a874dd62a727d3c213d7c6"
+                "bf0fc269b09d2937f0499b82d99fa58e"
+            ),
+            "timeout": 300,
+            "max_size_mb": 300,
         },
         "wikidata": {
             "endpoint": "https://query.wikidata.org/sparql",
@@ -182,6 +196,8 @@ ENV_MAP = {
     "GLFM_ISO_639_5_URL": ("sources", "iso_639_5", "url"),
     "GLFM_CLDR_VERSION": ("sources", "cldr", "version"),
     "GLFM_CLDR_URL": ("sources", "cldr", "url"),
+    "GLFM_CLDR_PACKAGE_URL": ("sources", "cldr_package", "url"),
+    "GLFM_CLDR_PACKAGE_SHA256": ("sources", "cldr_package", "sha256"),
     "GLFM_WIKIDATA_ENDPOINT": ("sources", "wikidata", "endpoint"),
     "GLFM_GLOTTOLOG_TREE_URL": ("sources", "glottolog", "tree_url"),
     "GLFM_GLOTTOLOG_CSV_URL": ("sources", "glottolog", "csv_url"),

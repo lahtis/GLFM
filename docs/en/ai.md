@@ -59,6 +59,8 @@ them from memory.
 | `bcp47` | Language tag with the default script and region |
 | `name` | English name |
 | `default_script`, `default_region` | ISO 15924 script and the region |
+| `text_direction` | `ltr` or `rtl`. Only if `language_formats.json` exists |
+| `date_formats` | Date patterns of CLDR. Only if `language_formats.json` exists |
 | `family`, `glottocode` | Glottolog family and code |
 | `language_type` | `L` living, `E` extinct, `H` historical, `A` ancient, `C` constructed, `S` special |
 | `nearest_languages` | Nearest languages, the nearest first |

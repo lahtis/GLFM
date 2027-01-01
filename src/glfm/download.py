@@ -79,7 +79,8 @@ def _check_dataset(data: bytes, expected_sha256: str, source: str) -> None:
         digest = hashlib.sha256(data).hexdigest()
         if digest != expected_sha256.lower():
             problem = (
-                f"SHA256 mismatch: got {digest}, expected {expected_sha256}"
+                f"SHA256 mismatch: got {digest}, expected {expected_sha256}. "
+                f"If you changed {source}.url, change sha256 too"
             )
     if not problem:
         try:

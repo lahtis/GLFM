@@ -43,9 +43,11 @@ cache_dir = ""       # empty  =  ~/.cache/glfm
 The `config.toml` in the repository shows the defaults. GLFM does not read it
 by itself: copy it to the path above, or set `GLFM_CONFIG` to its path.
 
-- **Download hashes:** SHA-256 verification is off by default. If an old
-  config causes a hash mismatch, clear `sha256` under `[download.consumer]`
-  or `[download.research]`. See the [changelog](../../CHANGELOG.md#notes).
+- **Download hashes:** the settings have the SHA-256 sums of the published files, and a
+  file with another sum is not saved. If you change the `url` under
+  `[download.consumer]` or `[download.research]`, change `sha256` too, or set it to `""`
+  to leave the sum unchecked. If an old configuration file causes a mismatch, remove
+  its `url`, `sha256` and mirrors.
 
 ## Order of the settings
 

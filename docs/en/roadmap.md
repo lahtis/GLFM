@@ -42,8 +42,6 @@ Not planned:
 
 ## Known bugs
 
-- **No SHA-256 sums:** the settings have no sums for the datasets, so a download is
-  checked only for its length and format. Add the sums of each release.
 - **Old error lists remain:** the validators do not remove their file in
   `validation/` when the errors are gone.
 - **`distance_type` of languages without distances:** the build step writes `fam`, and

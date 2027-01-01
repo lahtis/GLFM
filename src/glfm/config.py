@@ -135,7 +135,10 @@ DEFAULT_CONFIG = {
                 "https://codeberg.org/lahtis/GLFM/releases/download/"
                 "v.1.2.0/languages_top20.json.gz"
             ),
-            "sha256": "",
+            "sha256": (
+                "a28cb08f125ef20e3374ae126e092fea"
+                "8fc39803812d5d16e5fad0e716ab90d8"
+            ),
             "size_kt": 1104.3,
             "timeout": 300,
             "mirrors": {
@@ -150,7 +153,10 @@ DEFAULT_CONFIG = {
                 "https://codeberg.org/lahtis/GLFM/releases/download/"
                 "v.1.2.0/unified_languages.json.gz"
             ),
-            "sha256": "",
+            "sha256": (
+                "0a1b3f1469e5a7cddb226a3610f9050b"
+                "0b828d54e12fcdaeb53712f477679277"
+            ),
             "size_mb": 2.5,
             "timeout": 300,
             "mirrors": {

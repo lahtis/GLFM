@@ -10,6 +10,7 @@ from email.message import Message
 import pytest
 
 from glfm.utils.safe_http_common import SafeHTTPError
+from glfm.config import CONFIG_VERSION, DEFAULT_CONFIG
 from glfm.errors import OperationalError
 
 
@@ -51,11 +52,20 @@ class FakeResponse(io.BytesIO):
         )
 
 
+# The tests have made-up data, so the sums of the real files do not fit it.
+NO_SUM = (
+    f"config_version = {CONFIG_VERSION}\n[download.consumer]\nsha256 = ''\n"
+)
+
+
 @pytest.fixture
 def servers(monkeypatch, tmp_path):
     """Let each test give the answers of the main address and its mirror."""
     answers = []
-    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    settings = tmp_path / "settings" / "config.toml"
+    settings.parent.mkdir()
+    settings.write_text(NO_SUM)
+    monkeypatch.setenv("GLFM_CONFIG", str(settings))
     monkeypatch.delenv("GLFM_CONSUMER_SHA256", raising=False)
     monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path)
     monkeypatch.setattr(
@@ -203,7 +213,10 @@ def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     from glfm.download import download_data
 
     data_dir = tmp_path / "my-data"
-    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    settings = tmp_path / "settings" / "config.toml"
+    settings.parent.mkdir()
+    settings.write_text(NO_SUM)
+    monkeypatch.setenv("GLFM_CONFIG", str(settings))
     monkeypatch.setenv("GLFM_CACHE_DIR", str(tmp_path / "cache"))
     monkeypatch.setenv("GLFM_DATA_DIR", str(data_dir))
     monkeypatch.delenv("GLFM_CONSUMER_SHA256", raising=False)
@@ -238,3 +251,19 @@ def test_help_tells_the_sizes_in_the_settings(monkeypatch, tmp_path, capsys):
         download.main()
     text = " ".join(capsys.readouterr().out.split())
     assert "consumer (12.5 kB) or research (67.5 MB)" in text
+
+
+@pytest.mark.parametrize("tier", ["consumer", "research"])
+def test_default_settings_check_the_published_file(
+    servers, monkeypatch, tmp_path, tier
+):
+    """A usable file that is not the published one is not accepted."""
+    from glfm.download import download_data
+
+    sha256 = DEFAULT_CONFIG["download"][tier]["sha256"]
+    assert len(bytes.fromhex(sha256)) == 32
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    servers += [FakeResponse(DATASET), FakeResponse(DATASET)]
+    with pytest.raises(OperationalError, match="change sha256 too"):
+        download_data(tier=tier)
+    assert not list(tmp_path.glob("*.json.gz"))

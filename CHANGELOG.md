@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **SHA-256 sums of the datasets:** the settings have the sums of the files of version
+  1.2.0, so `glfm download` checks that a file is the published one. Settings that
+  change only the `url` of a dataset must now change `sha256` too, or clear it.
 - **Errors in the settings:** a `config.toml` without `config_version` causes a warning.
   A value of a wrong type, such as `show = 5`, no longer stops the program with a
   traceback: a warning names the setting, and the value is not used. The same applies

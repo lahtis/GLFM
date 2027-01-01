@@ -18,9 +18,8 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
   files, and `load_iso_639.py` and `load_pos_stats.py` run them as code, although they
   have only data. Write and read JSON instead. The data of the languages does not change.
   The old `.py` files are not read after that, so the `generate` step must be run once.
-  The new files get names of their own, because `glfm.tools.build_iso_data`,
-  `glfm.models.iso_639_2` and `glfm.models.iso_639_3` already write `iso_639_1.json`,
-  `iso_639_2.json` or `iso_639_3.json` with another structure. These tools do not change.
+  `glfm.tools.build_iso_data`, `glfm.models.iso_639_2` and `glfm.models.iso_639_3` write
+  JSON files with another structure, so do not use the names of their files.
 - **MCP server (later):** let AI assistants that cannot run commands look up
   language data. Assistants that can run commands use `glfm show --json`.
 

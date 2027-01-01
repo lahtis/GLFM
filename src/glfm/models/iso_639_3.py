@@ -121,9 +121,9 @@ def build_iso_data(tab: Path) -> tuple[dict, dict, dict]:
 def main() -> int:
     data_root = get_data_dir()
     default_tab = data_root / "iso_639_3.tab"
-    default_iso3 = data_root / "iso_639_3.json"
-    default_iso2 = data_root / "iso_639_2.json"
-    default_iso1 = data_root / "iso_639_1.json"
+    default_iso3 = data_root / "iso_639_3_from_sil.json"
+    default_iso2 = data_root / "iso_639_2_from_sil.json"
+    default_iso1 = data_root / "iso_639_1_from_sil.json"
 
     parser = argparse.ArgumentParser(
         description=(

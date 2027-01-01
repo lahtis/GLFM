@@ -7,7 +7,7 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# NOTE: This script produces .json files (data/iso_639_*.json).
+# NOTE: This script produces .json files (data/iso_639_*_downloaded.json).
 # load_iso_639.py reads .py modules (data/iso_639_*.py).
 # These are NOT the same thing. If you don't need the .json files,
 # do not run this script.
@@ -31,6 +31,13 @@ from glfm.utils.safe_http import safe_urlopen
 from glfm.utils.safe_http_common import SafeHTTPError
 
 log = logging.getLogger(__name__)
+
+# The other tools that write ISO codes have other names for their files.
+FILENAMES = {
+    "iso_639_3": "iso_639_3_downloaded.json",
+    "iso_639_2": "iso_639_2_downloaded.json",
+    "iso_639_1": "iso_639_1_downloaded.json",
+}
 
 # Upper bound per download (safety net against runaway responses).
 MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
@@ -140,7 +147,7 @@ def build_iso_639_3(
     timeout: int,
     fallback_url: str = "",
 ) -> None:
-    """Build iso_639_3.json from SIL's .tab file."""
+    """Build the ISO 639-3 file from SIL's .tab file."""
     tmp = data_root / "iso-639-3.tab"
     download(
         url, tmp, user_agent, timeout,
@@ -178,10 +185,10 @@ def build_iso_639_3(
             source="iso_639_3",
         ) from e
 
-    _atomic_write_json(data_root / "iso_639_3.json", iso3)
+    _atomic_write_json(data_root / FILENAMES["iso_639_3"], iso3)
     log.info(
         "Built: %s (%d languages)",
-        data_root / "iso_639_3.json", len(iso3),
+        data_root / FILENAMES["iso_639_3"], len(iso3),
     )
 
 
@@ -191,7 +198,7 @@ def build_iso_639_2(
     user_agent: str,
     timeout: int,
 ) -> None:
-    """Build iso_639_2.json from the Library of Congress list."""
+    """Build the ISO 639-2 file from the Library of Congress list."""
     tmp = data_root / "iso-639-2.txt"
     download(
         url, tmp, user_agent, timeout,
@@ -226,10 +233,10 @@ def build_iso_639_2(
             source="iso_639_2",
         ) from e
 
-    _atomic_write_json(data_root / "iso_639_2.json", iso2)
+    _atomic_write_json(data_root / FILENAMES["iso_639_2"], iso2)
     log.info(
         "Built: %s (%d languages)",
-        data_root / "iso_639_2.json", len(iso2),
+        data_root / FILENAMES["iso_639_2"], len(iso2),
     )
 
 
@@ -239,7 +246,7 @@ def build_iso_639_1(
     user_agent: str,
     timeout: int,
 ) -> None:
-    """Build iso_639_1.json from the DataHub CSV."""
+    """Build the ISO 639-1 file from the DataHub CSV."""
     tmp = data_root / "language-codes.csv"
     download(
         url, tmp, user_agent, timeout,
@@ -279,10 +286,10 @@ def build_iso_639_1(
             source="iso_639_1",
         ) from e
 
-    _atomic_write_json(data_root / "iso_639_1.json", iso1)
+    _atomic_write_json(data_root / FILENAMES["iso_639_1"], iso1)
     log.info(
         "Built: %s (%d languages)",
-        data_root / "iso_639_1.json", len(iso1),
+        data_root / FILENAMES["iso_639_1"], len(iso1),
     )
 
 

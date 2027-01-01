@@ -100,8 +100,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Names of the ISO JSON files:** three tools wrote files with the same names but with
+  another structure, so the last one replaced the files of the others. Now
+  `glfm.tools.build_iso_data` writes `iso_639_1_downloaded.json`,
+  `iso_639_2_downloaded.json` and `iso_639_3_downloaded.json`, `glfm.models.iso_639_2`
+  writes `iso_639_2_from_loc.json`, and `glfm.models.iso_639_3` writes
+  `iso_639_1_from_sil.json`, `iso_639_2_from_sil.json` and `iso_639_3_from_sil.json`.
+  The pipeline does not read these files.
 - **Roadmap:** has the plan to change the ISO files of the pipeline from `.py` to JSON.
-  The new files get names of their own.
 - **Fallback address of `glfm.tools.build_iso_data`:** it is in the setting
   `sources.iso_639_3.fallback_url` or `GLFM_ISO_639_3_FALLBACK_URL`, and no longer in the
   code. An empty value turns it off. `config_version` is now 13.

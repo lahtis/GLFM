@@ -101,7 +101,7 @@ def parse_iso_639_2(src: Path) -> dict:
 def main() -> int:
     data_root = get_data_dir()
     default_src = data_root / "iso-639-2.txt"
-    default_out = data_root / "iso_639_2.json"
+    default_out = data_root / "iso_639_2_from_loc.json"
 
     parser = argparse.ArgumentParser(
         description="Parse the ISO 639-2 source file to JSON.",

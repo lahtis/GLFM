@@ -1,3 +1,11 @@
+glfm (3.0.3) noble; urgency=medium
+
+  * glfm download saves the data to the current directory. The new option
+    --install saves it for glfm show.
+  * Add python3-numpy to the build dependencies, because the tests need it.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Fri, 01 Jan 2027 18:32:01 +0200
+
 glfm (3.0.1) noble; urgency=medium
 
   * Update the documentation, and translate it into Finnish.

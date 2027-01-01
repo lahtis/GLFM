@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.3] — 2027-01-01
+
 ### Changed
 
 - **Breaking: `glfm download` saves to the current directory.** The new option `--install` saves

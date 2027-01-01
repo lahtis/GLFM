@@ -13,6 +13,7 @@
 import copy
 import logging
 import os
+import re
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -42,16 +43,20 @@ log = logging.getLogger(__name__)
 #   11 — added sources.cldr.language_data_url
 #   12 — added backups.keep
 #   13 — added sources.iso_639_3.fallback_url
-CONFIG_VERSION = 13
+#   14 — added download_conf
+CONFIG_VERSION = 14
 
 # Addresses and sums of the published datasets. The file is in the package.
 DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
 
 
-def read_download_conf(path: Path) -> dict[str, dict]:
-    """Return the download settings, with the release in the addresses."""
+def parse_download_conf(text: str, source: str) -> dict[str, dict]:
+    """Return the download settings, with the release in the addresses.
+
+    Raises ConfigError, which names the source, if the text cannot be used.
+    """
     try:
-        conf = tomllib.loads(path.read_text(encoding="utf-8"))
+        conf = tomllib.loads(text)
         release = conf.pop("release")
         for dataset in conf.values():
             dataset["url"] = dataset["url"].replace("{release}", release)
@@ -59,9 +64,20 @@ def read_download_conf(path: Path) -> dict[str, dict]:
                 name: url.replace("{release}", release)
                 for name, url in dataset.get("mirrors", {}).items()
             }
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
-        raise ConfigError(f"Cannot use {path}: {type(e).__name__}: {e}") from e
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        raise ConfigError(
+            f"Cannot use {source}: {type(e).__name__}: {e}"
+        ) from e
     return conf
+
+
+def read_download_conf(path: Path) -> dict[str, dict]:
+    """Return the download settings of a file."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, ValueError) as e:
+        raise ConfigError(f"Cannot read {path}: {e}") from e
+    return parse_download_conf(text, str(path))
 
 
 # Default configuration — overridden by config.toml and env vars
@@ -158,6 +174,21 @@ DEFAULT_CONFIG: dict[str, Any] = {
         },
     },
     "download": read_download_conf(DOWNLOAD_CONF),
+    "download_conf": {
+        # The newest download.conf, for glfm.download
+        "url": (
+            "https://codeberg.org/lahtis/GLFM/raw/branch/main/"
+            "src/glfm/download.conf"
+        ),
+        "timeout": 30,
+        "max_size_kb": 100,
+        "mirrors": {
+            "github": (
+                "https://raw.githubusercontent.com/lahtis/GLFM/main/"
+                "src/glfm/download.conf"
+            ),
+        },
+    },
     "nearest": {
         "distance_type": "syntax_knn",
         "max_neighbors": 100,
@@ -218,6 +249,7 @@ ENV_MAP = {
     "GLFM_WIKTEXTTRACT_TIMEOUT": (
         "sources", "wiktextract", "timeout"
     ),
+    "GLFM_DOWNLOAD_CONF_URL": ("download_conf", "url"),
     "GLFM_CONSUMER_URL": ("download", "consumer", "url"),
     "GLFM_CONSUMER_SHA256": ("download", "consumer", "sha256"),
     "GLFM_CONSUMER_TIMEOUT": ("download", "consumer", "timeout"),
@@ -257,7 +289,30 @@ def _warn(message: str) -> None:
     log.warning("%s", message)
 
 
-def load_config() -> dict:
+def check_download_conf(conf: dict[str, dict], source: str) -> None:
+    """Raise ConfigError if a dataset or a part of it is missing or wrong.
+
+    Every dataset must have a sum, so that the file cannot turn the check off.
+    """
+    for tier, default in DEFAULT_CONFIG["download"].items():
+        dataset = conf.get(tier, {})
+        problems = [
+            f"{key} {problem}" for key, value in default.items()
+            if (problem := _find_problem(dataset.get(key), value))
+        ]
+        if not problems:
+            if not re.fullmatch("[0-9a-fA-F]{64}", dataset["sha256"]):
+                problems.append("sha256 must have 64 hexadecimal digits")
+            urls = [dataset["url"], *dataset["mirrors"].values()]
+            if not all(url.startswith("https://") for url in urls):
+                problems.append("the addresses must begin with https://")
+        if problems:
+            raise ConfigError(
+                f"Cannot use {source}: [{tier}]: {'; '.join(problems)}"
+            )
+
+
+def load_config(downloads: dict[str, dict] | None = None) -> dict:
     """
     Load configuration in the following order:
 
@@ -267,9 +322,13 @@ def load_config() -> dict:
 
     A value of a wrong type causes a warning and is not used.
 
+    downloads replaces the download settings of DEFAULT_CONFIG.
+
     Returns a deep copy - does not share state with DEFAULT_CONFIG.
     """
     config = copy.deepcopy(DEFAULT_CONFIG)
+    if downloads is not None:
+        config["download"] = copy.deepcopy(downloads)
 
     # 1. config.toml
     config_path = get_config_path()

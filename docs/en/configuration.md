@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 13
+config_version = 14
 
 [sources.iso_639_3]
 
@@ -44,9 +44,18 @@ The `config.toml` in the repository shows the defaults. GLFM does not read it
 by itself: copy it to the path above, or set `GLFM_CONFIG` to its path.
 
 - **Published datasets:** their addresses, SHA-256 sums and sizes are in
-  [`src/glfm/download.conf`](../../src/glfm/download.conf), which is part of the package. After
-  publishing a new dataset, change `release`, the sums and the sizes there. The file can
-  be edited on Codeberg or GitHub too. Users get the change in the next version of GLFM.
+  [`src/glfm/download.conf`](../../src/glfm/download.conf), and `glfm download`
+  fetches the newest one from the `main` branch on Codeberg, or from GitHub if Codeberg
+  does not answer. A change there has an effect at once in installed programs. If neither
+  has a usable file, the one that was installed with GLFM is used, and data that has
+  been downloaded already is kept.
+  - To publish new data, first publish the files. Then change `release`, the sums and
+    the sizes on Codeberg. GitHub has only a copy, and changes made there are lost.
+  - A file without a right kind of SHA-256 sum or `https` addresses is not used.
+  - The sums find broken downloads, but they do not help if somebody else can change the
+    repository. To use only the file of the installed version, set `url` under
+    `[download_conf]` to `""`. Your own `[download.consumer]` and
+    `[download.research]` always replace the fetched values.
 - **Download hashes:** the settings have the SHA-256 sums of the published files, and a
   file with another sum is not saved. If you change the `url` under
   `[download.consumer]` or `[download.research]`, change `sha256` too, or set it to `""`
@@ -93,6 +102,7 @@ setting each:
 | `GLFM_WIKTEXTTRACT_URL` | `sources.wiktextract.url` |
 | `GLFM_WIKTEXTTRACT_FILENAME` | `sources.wiktextract.filename` |
 | `GLFM_WIKTEXTTRACT_TIMEOUT` | `sources.wiktextract.timeout` |
+| `GLFM_DOWNLOAD_CONF_URL` | `download_conf.url` |
 | `GLFM_CONSUMER_URL` | `download.consumer.url` |
 | `GLFM_CONSUMER_SHA256` | `download.consumer.sha256` |
 | `GLFM_CONSUMER_TIMEOUT` | `download.consumer.timeout` |

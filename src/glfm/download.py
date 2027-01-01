@@ -14,6 +14,9 @@
 #     python3 -m glfm.download --tier research    # research
 #     python3 -m glfm.download --force
 #
+# The addresses and sums of the data are in download.conf. The newest one is
+# fetched from the repository. Without it, that of the package is used.
+#
 # All outbound HTTP goes through glfm.utils.safe_http (vendored from SHL).
 #
 
@@ -27,8 +30,14 @@ import urllib.request
 import zlib
 from pathlib import Path
 
+from glfm.config import (
+    DEFAULT_CONFIG,
+    check_download_conf,
+    load_config,
+    parse_download_conf,
+)
 from glfm.download_records import read_record, write_record
-from glfm.errors import OperationalError
+from glfm.errors import ConfigError, OperationalError
 from glfm.logs import configure_logging
 from glfm.responses import read_complete_response
 from glfm.utils.safe_http import safe_urlopen
@@ -96,6 +105,40 @@ def _check_dataset(data: bytes, expected_sha256: str, source: str) -> None:
         )
 
 
+def fetch_download_conf(config: dict) -> dict[str, dict] | None:
+    """Return the newest download settings from the repository of GLFM.
+
+    Returns None if the address is empty. Raises OperationalError if no
+    address gives a usable file.
+    """
+    settings = config["download_conf"]
+    if not settings["url"]:
+        return None
+    for url in (settings["url"], *settings["mirrors"].values()):
+        try:
+            request = urllib.request.Request(
+                url, headers={"User-Agent": config["http"]["user_agent"]}
+            )
+            with safe_urlopen(request, timeout=settings["timeout"]) as resp:
+                text = read_complete_response(
+                    resp, settings["max_size_kb"] * 1024
+                ).decode("utf-8")
+            conf = parse_download_conf(text, url)
+            check_download_conf(conf, url)
+        except (SafeHTTPError, ConfigError, OSError, ValueError) as e:
+            log.warning("Could not get the download settings (%s): %s", url, e)
+            continue
+        log.info("Download settings: %s", url)
+        return conf
+    raise OperationalError(
+        "No address gave the download settings.",
+        source="download_conf",
+        kind="transport",
+        temporary=True,
+        retryable=True,
+    )
+
+
 def _needs_download(output: Path, marker: Path, url: str) -> bool:
     """Tell whether the file is missing or from another address.
 
@@ -138,13 +181,19 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
     Returns:
         Path to the data directory
     """
-    from glfm.config import load_config
     from glfm.paths import get_data_dir
 
     if tier not in TIERS:
         raise ValueError(f"Unknown tier: {tier}. Choices: {TIERS}")
 
     config = load_config()
+    fetched = True
+    try:
+        if downloads := fetch_download_conf(config):
+            config = load_config(downloads)
+    except OperationalError as e:
+        fetched = False
+        log.warning("%s Using those of this version of GLFM.", e)
     data_dir = get_data_dir()
     filename = TIER_FILENAMES[tier]
     output = data_dir / filename
@@ -159,6 +208,14 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             source=source,
             kind="invalid_response",
         )
+
+    # The settings of this version can be older than the saved file.
+    if (
+        not fetched and not force and output.exists()
+        and download_cfg["url"] == DEFAULT_CONFIG["download"][tier]["url"]
+    ):
+        log.warning("Could not check for new data. Keeping %s", output)
+        return data_dir
 
     try:
         if not force and not _needs_download(
@@ -267,8 +324,6 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
 
 
 def main(argv: list[str] | None = None, prog: str | None = None) -> int:
-    from glfm.config import load_config
-
     sizes = load_config()["download"]
     parser = argparse.ArgumentParser(
         prog=prog,

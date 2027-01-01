@@ -359,7 +359,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 13
+config_version = 14
 
 [sources.iso_639_3]
 
@@ -393,9 +393,11 @@ The `config.toml` in the repository shows the defaults. GLFM does not read it
 by itself: copy it to the path above, or set `GLFM_CONFIG` to its path.
 
 - **Published datasets:** their addresses, SHA-256 sums and sizes are in
-  [`src/glfm/download.conf`](src/glfm/download.conf), which is part of the package. After
-  publishing a new dataset, change `release`, the sums and the sizes there. The file can
-  be edited on Codeberg or GitHub too. Users get the change in the next version of GLFM.
+  [`src/glfm/download.conf`](src/glfm/download.conf), and `glfm download`
+  fetches the newest one from the `main` branch on Codeberg, or from GitHub if Codeberg
+  does not answer. A change there has an effect at once in installed programs. If neither
+  has a usable file, the one that was installed with GLFM is used, and data that has
+  been downloaded already is kept.
 - **Download hashes:** the settings have the SHA-256 sums of the published files, and a
   file with another sum is not saved. If you change the `url` under
   `[download.consumer]` or `[download.research]`, change `sha256` too, or set it to `""`

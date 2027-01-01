@@ -14,6 +14,30 @@ from glfm.errors import OperationalError
 from glfm.utils.safe_http_common import SafeHTTPError
 
 
+@pytest.fixture(autouse=True)
+def conf_servers(monkeypatch):
+    """Turn off fetching download.conf, unless a test gives the answers.
+
+    The list has the answers of Codeberg and its mirror.
+    """
+    from glfm import download
+
+    answers = []
+    fetch = download.fetch_download_conf
+
+    def fake_fetch(config):
+        if not answers:
+            return None
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                download, "safe_urlopen", lambda _url, timeout: answers.pop(0)
+            )
+            return fetch(config)
+
+    monkeypatch.setattr(download, "fetch_download_conf", fake_fetch)
+    return answers
+
+
 def test_download_rejects_unknown_tier():
     from glfm.download import download_data
     with pytest.raises(ValueError):
@@ -289,3 +313,124 @@ def test_every_address_gets_the_user_agent_of_the_settings(
     download_data()
     expected = setting or DEFAULT_CONFIG["http"]["user_agent"]
     assert [r.get_header("User-agent") for r in requests] == [expected] * 2
+
+
+def _conf(data=DATASET, release="v9", sha256=None, url="https://example.com"):
+    """Return a made-up download.conf with the sum of the data."""
+    sha256 = hashlib.sha256(data).hexdigest() if sha256 is None else sha256
+    text = f'release = "{release}"\n'
+    for tier, size in (("consumer", "size_kt"), ("research", "size_mb")):
+        text += (
+            f'[{tier}]\nurl = "{url}/{{release}}/{tier}"\n'
+            f'sha256 = "{sha256}"\n{size} = 1.5\ntimeout = 5\n'
+        )
+    return text.encode()
+
+
+@pytest.fixture
+def checked(servers, monkeypatch, tmp_path):
+    """Use the sums of download.conf, and not the empty one of the tests."""
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    return servers
+
+
+def test_newest_download_conf_is_used(checked, conf_servers, tmp_path):
+    from glfm.download import download_data
+
+    saved = tmp_path / "languages_top20.json.gz"
+    for release, data in (("v9", DATASET), ("v10", OTHER)):
+        conf_servers.append(FakeResponse(_conf(data, release)))
+        checked.append(FakeResponse(data))
+        download_data()
+        assert saved.read_bytes() == data
+        record = json.loads((tmp_path / ".downloaded_consumer").read_text())
+        assert record["url"] == f"https://example.com/{release}/consumer"
+    # The same release again: nothing is downloaded.
+    conf_servers.append(FakeResponse(_conf(OTHER, "v10")))
+    download_data()
+
+
+def test_sum_of_the_newest_download_conf_is_checked(checked, conf_servers):
+    from glfm.download import download_data
+
+    conf_servers.append(FakeResponse(_conf(OTHER)))
+    checked.append(FakeResponse(DATASET))
+    with pytest.raises(OperationalError, match="SHA256 mismatch"):
+        download_data()
+
+
+BROKEN_CONF = {
+    "error page": b"<html>Sorry</html>",
+    "not text": b"\xff\xfe",
+    "too large": b"#" * 101 * 1024,
+    "no datasets": b'release = "v9"\n',
+    "no sum": _conf(sha256=""),
+    "wrong sum": _conf(sha256="x" * 64),
+    "not https": _conf(url="http://example.com"),
+}
+
+
+@pytest.mark.parametrize("name", BROKEN_CONF)
+def test_mirror_is_used_if_download_conf_is_broken(
+    checked, conf_servers, tmp_path, name
+):
+    from glfm.download import download_data
+
+    conf_servers += [FakeResponse(BROKEN_CONF[name]), FakeResponse(_conf())]
+    checked.append(FakeResponse(DATASET))
+    download_data()
+    assert (tmp_path / "languages_top20.json.gz").read_bytes() == DATASET
+
+
+def test_installed_download_conf_is_the_last_choice(
+    servers, conf_servers, tmp_path, caplog
+):
+    from glfm.download import download_data
+
+    conf_servers += [FakeResponse(b""), FakeResponse(b"")]
+    servers.append(FakeResponse(DATASET))
+    download_data()
+    record = json.loads((tmp_path / ".downloaded_consumer").read_text())
+    assert record["url"] == DEFAULT_CONFIG["download"]["consumer"]["url"]
+    assert "Using those of this version" in caplog.text
+
+
+def test_newer_data_is_not_replaced_if_download_conf_is_not_found(
+    checked, conf_servers, tmp_path, caplog
+):
+    from glfm.download import download_data
+
+    conf_servers.append(FakeResponse(_conf()))
+    checked.append(FakeResponse(DATASET))
+    download_data()
+    conf_servers += [FakeResponse(b""), FakeResponse(b"")]
+    download_data()  # Would fail if it downloaded something.
+    assert (tmp_path / "languages_top20.json.gz").read_bytes() == DATASET
+    assert "Could not check for new data" in caplog.text
+
+
+def test_own_settings_replace_the_newest_download_conf(
+    checked, conf_servers, monkeypatch, tmp_path
+):
+    from glfm.download import download_data
+
+    url = "https://example.org/mine"
+    monkeypatch.setenv("GLFM_CONSUMER_URL", url)
+    conf_servers.append(FakeResponse(_conf()))
+    checked.append(FakeResponse(DATASET))
+    download_data()
+    record = json.loads((tmp_path / ".downloaded_consumer").read_text())
+    assert record["url"] == url
+
+
+def test_empty_address_fetches_no_download_conf(
+    servers, conf_servers, tmp_path
+):
+    from glfm.download import download_data
+
+    settings = tmp_path / "settings" / "config.toml"
+    settings.write_text(NO_SUM + '[download_conf]\nurl = ""\n')
+    conf_servers.append(FakeResponse(_conf()))
+    servers.append(FakeResponse(DATASET))
+    download_data()
+    assert len(conf_servers) == 1

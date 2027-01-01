@@ -216,11 +216,16 @@ def test_no_program_has_a_user_agent_of_its_own():
 
 def test_download_conf_is_complete():
     """The file can be edited in a browser, where no test is run."""
-    from glfm.config import DOWNLOAD_CONF, read_download_conf
+    from glfm.config import (
+        DOWNLOAD_CONF,
+        check_download_conf,
+        read_download_conf,
+    )
     from glfm.download import TIER_FILENAMES
 
     conf = read_download_conf(DOWNLOAD_CONF)
     assert conf == DEFAULT_CONFIG["download"]
+    check_download_conf(conf, "download.conf")
     assert conf.keys() == TIER_FILENAMES.keys()
     for tier, dataset in conf.items():
         assert len(bytes.fromhex(dataset["sha256"])) == 32

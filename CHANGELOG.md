@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Newest data without a new version:** `glfm download` fetches `download.conf` from the
+  repository, so it finds new datasets without an update of GLFM. If the file cannot
+  be fetched, the one in the package is used. The address is in the new section
+  `[download_conf]` of the settings, and an empty `url` turns this off.
+  `config_version` is now 14.
 - **Missing packages:** the pipeline checks the packages of the compute step before the
   first step. It used to download the sources first and stop at the compute step.
 

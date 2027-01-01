@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Tests:** the list of the known error kinds no longer has `http_error`, because every
+  error in the code gives its own kind.
 - **Pipeline output:** the time limit of a step is no longer shown when the step starts.
   The limits do not change, and a step that exceeds its limit is still told.
 - **Breaking: the consumer dataset has no unwritten languages.** Languages whose status in

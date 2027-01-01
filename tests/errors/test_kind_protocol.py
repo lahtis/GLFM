@@ -26,7 +26,6 @@ from glfm.errors import DataError, OperationalError
 # GLFM forwards to OperationalError.
 KNOWN_KINDS = {
     # SafeHTTPError.kind (safe_http_common.py)
-    "http_error",           # generic HTTP failure
     "transport",            # network/transport failure
     "timeout",              # request timed out
     "security",             # SSRF/scheme/redirect blocked

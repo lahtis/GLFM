@@ -17,6 +17,44 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 - **MCP server (later):** let AI assistants that cannot run commands look up
   language data. Assistants that can run commands use `glfm show --json`.
 
+### More data from CLDR
+
+The `formats` step already downloads a package that has all the files below. New data
+goes to files of its own, next to `language_formats.json`. An unknown fact is left
+empty. The items are in the order in which to add them.
+
+- **Table of scripts:** a direction belongs to a script and not to a language: Azerbaijani
+  is written from left to right in Latin and from right to left in Arabic.
+  `language_formats.json` has only the direction of the default script. Add a file
+  whose keys are scripts, from `scriptMetadata.json`:
+  - the direction (`rtl`)
+  - whether the script has capital letters (`hasCase`)
+  - whether it needs an input method (`ime`)
+  - whether lines can break between letters (`lbLetters`). This is not the same as
+    having no spaces between words: it is `NO` for Tibetan.
+- **All scripts of a language:** `written_scripts` has only the default script, so Serbian
+  has no Latin and Uzbek has no Cyrillic or Arabic. `languageData.json` has the others,
+  and tells which are secondary. Filling `written_scripts` changes its meaning, which
+  other programs read, so it is a breaking change. The alternative is a new file.
+- **Names of the languages in the languages themselves:** the names are only in English.
+  The source is `languages.json` of each locale.
+- **Plural rules:** which form of a word goes with a number, from `plurals.json`. The
+  programs that use the rules also need a function that chooses the form.
+- **Time formats, and dates of other regions:** `language_formats.json` has the date
+  formats of the default region only, so English has those of the United States and not
+  those of Britain. It has no time formats. Both are in `ca-gregorian.json`.
+- **Quotation marks and punctuation:** from `delimiters.json` and `characters.json`.
+- **Alphabets:** the letters that a language uses, from `characters.json`. They help to
+  check keyboards and translations.
+
+Not planned:
+
+- **Flags:** a flag belongs to a country and not to a language.
+- **Keyboard layouts and dictionaries of input methods:** they belong to the input method,
+  and the dictionaries have licenses of their own.
+- **Vocabularies and hints for translation:** they belong to
+  [SHL](https://codeberg.org/lahtis/Self_Healing_Localization).
+
 ## Known bugs
 
 - **No SHA-256 sums:** the settings have no sums for the datasets, so a download is

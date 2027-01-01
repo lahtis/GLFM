@@ -30,6 +30,9 @@ The files are written to `validation/` in the data directory, by default
 | `output/` | The [finished datasets](pipeline.md#finished-datasets), copied if there are no errors |
 | `fallback_graph.dot` | The fallback graph, written only if a language has another language as its fallback |
 
+The reports have only the names of the files, and not their directories, because the
+directories can tell the name of the user.
+
 ## What is checked
 
 - **BCP-47:** the form of the tag, and that it has no `UNKNOWN` or `001`.

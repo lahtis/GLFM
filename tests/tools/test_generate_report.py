@@ -1,6 +1,9 @@
 """Tests that Markdown and HTML reports include the new audit summary."""
 
 import json
+from pathlib import Path
+
+import pytest
 
 from glfm.run_full_pipeline import STEPS
 from glfm.tools import generate_report as report
@@ -119,3 +122,17 @@ def test_every_validator_of_the_pipeline_is_in_the_report() -> None:
         modules - {"generate_report"}
     )
     assert report.TITLES.keys() == report.VALIDATORS.keys()
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Reading: /media/made-up/my data/a.json", "Reading: a.json"),
+    ("in /media/made-up/my data", "in ."),
+    ("/home/made-up/.config/glfm/config.toml: bad", "config.toml: bad"),
+    ("File \"/opt/made-up/lib/x.py\", line 1", "File \"x.py\", line 1"),
+    ("~/made-up/x.json", "x.json"),
+    ("glfm/__init__.py", "glfm/__init__.py"),
+    ("https://example.com/a/b and krl/fin", "https://example.com/a/b and krl/fin"),
+])
+def test_reports_do_not_tell_the_directories(monkeypatch, text, expected) -> None:
+    monkeypatch.setenv("HOME", "/home/made-up")
+    assert report.hide_paths(text, Path("/media/made-up/my data")) == expected

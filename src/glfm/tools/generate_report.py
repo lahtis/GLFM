@@ -16,6 +16,7 @@ import html
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -32,6 +33,12 @@ log = logging.getLogger(__name__)
 
 TOOLS = Path(__file__).resolve().parent
 ERRORS_FILENAME = "validation_errors.json"
+# The report without .md and .html
+REPORT_NAME = "validation_report"
+# A path with at least two parts. The addresses of web pages do not match.
+ABSOLUTE_PATH = re.compile(
+    r"""(?<![\w.~/:<-])(?:~|/[^\s/:'"<>]+)(?:/[^\s/:'"<>]+)*/([^\s/:'"<>]+)"""
+)
 
 VALIDATORS = {
     "bcp47": TOOLS / "validate_bcp47.py",
@@ -136,6 +143,20 @@ def file_sum(path: Path) -> str | None:
         return None
 
 
+def hide_paths(text: str, data_dir: Path) -> str:
+    """Leave only the names of the files, because the reports are published.
+
+    The directories tell the name of the user.
+    """
+    # These are replaced first, because their names can have spaces.
+    for directory in (data_dir, TOOLS, Path.cwd(), Path.home()):
+        if directory != Path(directory.anchor):
+            text = re.sub(
+                rf"{re.escape(str(directory))}(?![\w.-])", "/\0", text
+            )
+    return ABSOLUTE_PATH.sub(r"\1", text).replace("/\0", ".")
+
+
 def run_validation(script: Path, timeout: int = 120) -> tuple[str, str, int]:
     try:
         result = subprocess.run(
@@ -204,8 +225,8 @@ def generate_report() -> None:
         log.info("Running: %s", script.name)
         stdout, stderr, rc = run_validation(script)
         results[key] = {
-            "stdout": stdout,
-            "stderr": stderr,
+            "stdout": hide_paths(stdout, output_root),
+            "stderr": hide_paths(stderr, output_root),
             "returncode": rc,
         }
 
@@ -340,7 +361,7 @@ def generate_report() -> None:
             md += f"\n**stderr:**\n```\n{err}\n```\n"
 
     md += "\n---\n"
-    md_path = output_root / "validation" / "validation_report.md"
+    md_path = output_root / "validation" / f"{REPORT_NAME}.md"
     _atomic_write_text(md_path, md)
 
     def render_errors(title: str, error_list: list[str]) -> str:
@@ -426,7 +447,7 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
         f"{errors_html}\n</body></html>"
     )
 
-    html_path = output_root / "validation" / "validation_report.html"
+    html_path = output_root / "validation" / f"{REPORT_NAME}.html"
     _atomic_write_text(html_path, html_content)
 
     log.info("Markdown: %s", md_path)

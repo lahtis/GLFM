@@ -75,6 +75,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   others. Languages whose status is not known are kept. The research dataset does
   not change.
 
+### Fixed
+
+- The validation reports have only the names of the files. Earlier they had the whole paths,
+  which tell the name of the user.
+
 ## [2.1.0] — 2027-01-01
 
 ### Added

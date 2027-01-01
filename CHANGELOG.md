@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`safe_http_post()` and `glfm.utils.safe_local_http`:** they failed because of a
+  wrong name of the User-Agent constant, which is now `GLFM_USER_AGENT`. GLFM does
+  not call them yet.
 - **Download sizes:** `size_kt` and `size_mb` have the sizes of version 1.2.0,
   and the help of `glfm.download` takes the sizes from them.
 - **Hints in messages:** the warning about an old `config_version` mentions the

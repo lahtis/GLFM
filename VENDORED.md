@@ -30,8 +30,18 @@ GLFM-specific — in that case, document it below.
 - **Synced:** 2026-10-31
 - **Modifications:**
   - `SHL_USER_AGENT` → `GLFM_USER_AGENT` (import and usage)
-  - `safe_http_post()` removed (GLFM uses GET only for SPARQL)
-  - Docstring: SHL-specific references removed
+  - `safe_http_post()` is kept, although GLFM does not call it yet
+
+---
+
+## `src/glfm/utils/safe_local_http.py`
+
+- **Source:** `shl/utils/safe_local_http.py` @ v0.3.0
+- **Synced:** not recorded
+- **Modifications:**
+  - `SHL_USER_AGENT` → `GLFM_USER_AGENT` (import and usage)
+- **Use:** kept for connections to local services, although GLFM does not
+  call it yet
 
 ---
 

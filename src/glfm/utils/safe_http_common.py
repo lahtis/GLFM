@@ -58,7 +58,7 @@ MAX_RESPONSE_BYTES = 65536  # 64 KB
 MAX_REDIRECTS = 3
 DEFAULT_TIMEOUT = 10.0
 
-GLFM__USER_AGENT = (
+GLFM_USER_AGENT = (
     f"GLFM/{__version__} "
     "(+https://codeberg.org/lahtis/GLFM)"
 )

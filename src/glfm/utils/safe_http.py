@@ -46,7 +46,7 @@ from .safe_http_common import (
     SafeHTTPError,
     MAX_REDIRECTS,
     MAX_RESPONSE_BYTES,
-    GLFM__USER_AGENT,
+    GLFM_USER_AGENT,
     resolve_all_ips,
     read_limited_response,
 )

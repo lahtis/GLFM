@@ -40,7 +40,7 @@ from .safe_http_common import (
     SafeHTTPError,
     DEFAULT_TIMEOUT,
     MAX_RESPONSE_BYTES,
-    SHL_USER_AGENT,
+    GLFM_USER_AGENT,
     resolve_all_ips,
     read_limited_response,
 )
@@ -283,7 +283,7 @@ def safe_local_http_post(
 
     headers = {
         "Content-Type": "application/json; charset=utf-8",
-        "User-Agent": SHL_USER_AGENT,
+        "User-Agent": GLFM_USER_AGENT,
     }
 
     req = urllib.request.Request(

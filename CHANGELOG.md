@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] — 2027-01-01
+
 ### Fixed
 
 - **Code style:** `ruff check` reports no errors with the rules in `pyproject.toml`. The

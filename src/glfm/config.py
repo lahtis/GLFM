@@ -7,7 +7,7 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Configuration loading: config.toml + environment variables.
+# Configuration loading: download.conf + config.toml + environment variables.
 #
 
 import copy
@@ -17,6 +17,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+from glfm.errors import ConfigError
 from glfm.utils.safe_http_common import GLFM_USER_AGENT
 
 log = logging.getLogger(__name__)
@@ -42,6 +43,26 @@ log = logging.getLogger(__name__)
 #   12 — added backups.keep
 #   13 — added sources.iso_639_3.fallback_url
 CONFIG_VERSION = 13
+
+# Addresses and sums of the published datasets. The file is in the package.
+DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
+
+
+def read_download_conf(path: Path) -> dict[str, dict]:
+    """Return the download settings, with the release in the addresses."""
+    try:
+        conf = tomllib.loads(path.read_text(encoding="utf-8"))
+        release = conf.pop("release")
+        for dataset in conf.values():
+            dataset["url"] = dataset["url"].replace("{release}", release)
+            dataset["mirrors"] = {
+                name: url.replace("{release}", release)
+                for name, url in dataset.get("mirrors", {}).items()
+            }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise ConfigError(f"Cannot use {path}: {type(e).__name__}: {e}") from e
+    return conf
+
 
 # Default configuration — overridden by config.toml and env vars
 DEFAULT_CONFIG: dict[str, Any] = {
@@ -136,44 +157,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "timeout": 3600,
         },
     },
-    "download": {
-        "consumer": {
-            "url": (
-                "https://codeberg.org/lahtis/GLFM/releases/download/"
-                "v.1.2.0/languages_top20.json.gz"
-            ),
-            "sha256": (
-                "a28cb08f125ef20e3374ae126e092fea"
-                "8fc39803812d5d16e5fad0e716ab90d8"
-            ),
-            "size_kt": 1104.3,
-            "timeout": 300,
-            "mirrors": {
-                "github": (
-                    "https://github.com/lahtis/GLFM/releases/download/"
-                    "v.1.2.0/languages_top20.json.gz"
-                ),
-            },
-        },
-        "research": {
-            "url": (
-                "https://codeberg.org/lahtis/GLFM/releases/download/"
-                "v.1.2.0/unified_languages.json.gz"
-            ),
-            "sha256": (
-                "0a1b3f1469e5a7cddb226a3610f9050b"
-                "0b828d54e12fcdaeb53712f477679277"
-            ),
-            "size_mb": 2.5,
-            "timeout": 300,
-            "mirrors": {
-                "github": (
-                    "https://github.com/lahtis/GLFM/releases/download/"
-                    "v.1.2.0/unified_languages.json.gz"
-                ),
-            },
-        },
-    },
+    "download": read_download_conf(DOWNLOAD_CONF),
     "nearest": {
         "distance_type": "syntax_knn",
         "max_neighbors": 100,
@@ -277,7 +261,7 @@ def load_config() -> dict:
     """
     Load configuration in the following order:
 
-      1. DEFAULT_CONFIG (hardcoded defaults)
+      1. DEFAULT_CONFIG (the defaults, and download.conf of the package)
       2. config.toml (repo root or ~/.config/glfm/config.toml)
       3. Environment variables (GLFM_*)
 

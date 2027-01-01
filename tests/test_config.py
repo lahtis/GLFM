@@ -68,6 +68,8 @@ def test_config_toml_has_the_defaults():
     defaults = copy.deepcopy(DEFAULT_CONFIG)
     # Built from the version of GLFM, so it is not in the file.
     del defaults["http"]["user_agent"]
+    # In download.conf, so that there is only one place to change.
+    del defaults["download"]
     assert tomllib.loads(path.read_text("utf-8")) == defaults
 
 
@@ -210,3 +212,55 @@ def test_no_program_has_a_user_agent_of_its_own():
         if re.search(r"[\"\']GLFM/", path.read_text("utf-8"), re.IGNORECASE)
     ]
     assert found == ["safe_http_common.py"]
+
+
+def test_download_conf_is_complete():
+    """The file can be edited in a browser, where no test is run."""
+    from glfm.config import DOWNLOAD_CONF, read_download_conf
+    from glfm.download import TIER_FILENAMES
+
+    conf = read_download_conf(DOWNLOAD_CONF)
+    assert conf == DEFAULT_CONFIG["download"]
+    assert conf.keys() == TIER_FILENAMES.keys()
+    for tier, dataset in conf.items():
+        assert len(bytes.fromhex(dataset["sha256"])) == 32
+        assert type(dataset["timeout"]) is int
+        for url in (dataset["url"], *dataset["mirrors"].values()):
+            assert url.startswith("https://")
+            assert url.endswith("/" + TIER_FILENAMES[tier])
+            assert "{" not in url
+    assert isinstance(conf["consumer"]["size_kt"], float)
+    assert isinstance(conf["research"]["size_mb"], float)
+
+
+def test_release_is_added_to_every_address(tmp_path):
+    from glfm.config import read_download_conf
+
+    path = tmp_path / "download.conf"
+    path.write_text(
+        'release = "v9"\n[a]\nurl = "https://example.com/{release}/a"\n'
+        '[a.mirrors]\nm = "https://example.org/{release}/a"\n'
+        '[b]\nurl = "https://example.com/b"\n'
+    )
+    assert read_download_conf(path) == {
+        "a": {
+            "url": "https://example.com/v9/a",
+            "mirrors": {"m": "https://example.org/v9/a"},
+        },
+        "b": {"url": "https://example.com/b", "mirrors": {}},
+    }
+
+
+@pytest.mark.parametrize("text", [
+    None, "release = ", "[a]\nurl = 'x'\n", "release = 1\n[a]\nurl = 'x'\n",
+    "release = 'v9'\na = 1\n", "release = 'v9'\n[a]\n",
+])
+def test_broken_download_conf_is_named_in_the_error(tmp_path, text):
+    from glfm.config import read_download_conf
+    from glfm.errors import ConfigError
+
+    path = tmp_path / "download.conf"
+    if text is not None:
+        path.write_text(text)
+    with pytest.raises(ConfigError, match="download.conf"):
+        read_download_conf(path)

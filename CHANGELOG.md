@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Missing packages:** the pipeline checks the packages of the compute step before the
   first step. It used to download the sources first and stop at the compute step.
 
+### Changed
+
+- **Published datasets:** the addresses, SHA-256 sums and sizes that `glfm download` uses
+  are in `src/glfm/download.conf` and no longer in `config.py` and `config.toml`. The
+  tag of the release is there only once. `[download.consumer]` and
+  `[download.research]` in an own `config.toml` work as before.
+
 ## [2.0.0] — 2027-01-01
 
 ### Fixed

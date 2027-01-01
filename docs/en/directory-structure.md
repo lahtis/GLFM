@@ -30,6 +30,7 @@ GLFM/
 │       ├── error_lists.py         # Lists of errors that the validators write
 │       ├── responses.py           # Checks of downloaded files
 │       ├── download.py            # Data downloading
+│       ├── download.conf          # Addresses and sums of the published datasets
 │       ├── build_unified.py       # Unified database builder
 │       ├── run_full_pipeline.py   # Full pipeline
 │       ├── data/                  # Internal data (packaged)

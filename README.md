@@ -104,6 +104,7 @@ GLFM/
 │       ├── error_lists.py         # Lists of errors that the validators write
 │       ├── responses.py           # Checks of downloaded files
 │       ├── download.py            # Data downloading
+│       ├── download.conf          # Addresses and sums of the published datasets
 │       ├── build_unified.py       # Unified database builder
 │       ├── run_full_pipeline.py   # Full pipeline
 │       ├── data/                  # Internal data (packaged)
@@ -391,6 +392,10 @@ cache_dir = ""       # empty  =  ~/.cache/glfm
 The `config.toml` in the repository shows the defaults. GLFM does not read it
 by itself: copy it to the path above, or set `GLFM_CONFIG` to its path.
 
+- **Published datasets:** their addresses, SHA-256 sums and sizes are in
+  [`src/glfm/download.conf`](src/glfm/download.conf), which is part of the package. After
+  publishing a new dataset, change `release`, the sums and the sizes there. The file can
+  be edited on Codeberg or GitHub too. Users get the change in the next version of GLFM.
 - **Download hashes:** the settings have the SHA-256 sums of the published files, and a
   file with another sum is not saved. If you change the `url` under
   `[download.consumer]` or `[download.research]`, change `sha256` too, or set it to `""`

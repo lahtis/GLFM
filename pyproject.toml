@@ -68,7 +68,7 @@ exclude = ["tests*"]
 
 # --- Internal data (override_scripts, uralic_languages) ---
 [tool.setuptools.package-data]
-glfm = ["data/*.json"]
+glfm = ["data/*.json", "download.conf"]
 
 # --- Pytest ---
 [tool.pytest.ini_options]

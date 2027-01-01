@@ -40,6 +40,8 @@
 - Do not hard-code addresses, versions, file names, limits or other values that
   someone may want to change. Put them in `config.toml` and in `DEFAULT_CONFIG`
   in `src/glfm/config.py`, and read them from there.
+- The addresses, sums and sizes of the published datasets are only in
+  `src/glfm/download.conf`.
 
 ## Data
 

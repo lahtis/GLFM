@@ -588,6 +588,7 @@ def run(
     backup_dir: Path,
     checkpoint_path: Path,
     do_backup: bool,
+    keep_backups: int,
     max_neighbors: int,
     distance_type: str,
     decimals: tuple[int, ...],
@@ -618,7 +619,7 @@ def run(
     attach_metadata(data, distance_type, decimals)
 
     if output_path == input_path and do_backup and has_neighbors:
-        make_backup(input_path, backup_dir)
+        make_backup(input_path, backup_dir, keep_backups)
 
     save_json(output_path, data)
     CheckpointManager(checkpoint_path).remove()
@@ -732,6 +733,7 @@ def main() -> int:
             backup_dir=backup_dir,
             checkpoint_path=checkpoint_path,
             do_backup=not args.no_backup,
+            keep_backups=config["backups"]["keep"],
             max_neighbors=args.max_neighbors,
             distance_type=args.distance_type,
             decimals=default_decimals,

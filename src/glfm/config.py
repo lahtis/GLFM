@@ -39,7 +39,8 @@ log = logging.getLogger(__name__)
 #   9 — added show.matches
 #   10 — added sources.cldr_package
 #   11 — added sources.cldr.language_data_url
-CONFIG_VERSION = 11
+#   12 — added backups.keep
+CONFIG_VERSION = 12
 
 # Default configuration — overridden by config.toml and env vars
 DEFAULT_CONFIG = {
@@ -174,6 +175,9 @@ DEFAULT_CONFIG = {
         "checkpoint_interval": 1000,
         "matrix_chunk_size": 128,
     },
+    "backups": {
+        "keep": 10,
+    },
     "show": {
         "neighbors": 5,
         "matches": 20,
@@ -236,6 +240,7 @@ ENV_MAP = {
     "GLFM_NEAREST_MATRIX_CHUNK_SIZE": (
         "nearest", "matrix_chunk_size"
     ),
+    "GLFM_BACKUPS_KEEP": ("backups", "keep"),
     "GLFM_SHOW_NEIGHBORS": ("show", "neighbors"),
     "GLFM_SHOW_MATCHES": ("show", "matches"),
     "GLFM_USER_AGENT": ("http", "user_agent"),

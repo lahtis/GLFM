@@ -225,7 +225,9 @@ def _save(unified: Dict[str, Any]) -> None:
             f"Could not serialise unified data: {e}",
             source="unified_languages.json",
         ) from e
-    make_backup(output, output_root / "backups")
+    make_backup(
+        output, output_root / "backups", load_config()["backups"]["keep"]
+    )
     _atomic_write_bytes(output, pretty)
     log.info(
         "Written: %s (%.1f MB)",

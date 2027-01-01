@@ -97,6 +97,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Old backups are removed:** the newest 10 backups of the database are kept. The setting
+  `backups.keep` or `GLFM_BACKUPS_KEEP` changes the number, and `0` keeps all. All of them
+  used to remain. `config_version` is now 12.
 - **Breaking: `written_scripts` has all scripts of the language.** The default script
   is the first, and the others are from CLDR. Before, the list had only the default
   script. Use `default_script`, or the first item, to get one script. `glfm show`

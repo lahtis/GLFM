@@ -28,6 +28,8 @@ def _backups(data_dir):
 
 @pytest.fixture
 def data_dir(monkeypatch, tmp_path):
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    monkeypatch.delenv("GLFM_BACKUPS_KEEP", raising=False)
     monkeypatch.setattr(builder, "get_data_dir", lambda: tmp_path)
     return tmp_path
 
@@ -82,7 +84,7 @@ def test_compute_copies_only_data_with_nearest_languages(
         path, path,
         backup_dir=data_dir / "backups",
         checkpoint_path=data_dir / "checkpoint.json",
-        do_backup=True, max_neighbors=1, distance_type="fam",
+        do_backup=True, keep_backups=0, max_neighbors=1, distance_type="fam",
         decimals=(4, 6), checkpoint_interval=1, matrix_chunk_size=1,
     )
     assert len(_backups(data_dir)) == copies
@@ -91,4 +93,60 @@ def test_compute_copies_only_data_with_nearest_languages(
 
 
 def test_backup_of_missing_files_is_empty(tmp_path):
-    assert make_backup(tmp_path / "x.json", tmp_path / "backups") == []
+    assert make_backup(tmp_path / "x.json", tmp_path / "backups", 1) == []
+
+
+OTHER_FILES = [
+    "unified_languages.json",
+    "unified_languages.my-copy.json",
+    "other.20200101-000000.json",
+]
+
+
+def _old_backups(data_dir, days):
+    directory = data_dir / "backups"
+    directory.mkdir()
+    for day in days:
+        for suffix in (".json", ".json.gz"):
+            name = f"unified_languages.2020010{day}-000000{suffix}"
+            (directory / name).write_text("old")
+    for name in OTHER_FILES:
+        (directory / name).write_text("other")
+
+
+@pytest.mark.parametrize(
+    ("keep", "left"), [("2", [3]), ("1", []), ("0", [1, 2, 3])]
+)
+def test_build_keeps_only_the_newest_backups(
+    data_dir, monkeypatch, keep, left
+):
+    monkeypatch.setenv("GLFM_BACKUPS_KEEP", keep)
+    _write(data_dir, OLD)
+    _old_backups(data_dir, [1, 2, 3])
+    builder._save(NEW)
+
+    names = {path.name for path in _backups(data_dir)}
+    # Files that are not backups of the database are not touched.
+    assert names.issuperset(OTHER_FILES)
+    old = {name for name in names if name.startswith("unified_languages.2020")}
+    assert old == {
+        f"unified_languages.2020010{day}-000000{suffix}"
+        for day in left for suffix in (".json", ".json.gz")
+    }
+    assert len(names - old - set(OTHER_FILES)) == 2
+
+
+def test_build_goes_on_if_an_old_backup_cannot_be_removed(
+    data_dir, monkeypatch, caplog
+):
+    def fail(_path):
+        raise OSError("no permission")
+
+    monkeypatch.setenv("GLFM_BACKUPS_KEEP", "1")
+    _write(data_dir, OLD)
+    _old_backups(data_dir, [1])
+    monkeypatch.setattr("glfm.backups.Path.unlink", fail)
+    builder._save(NEW)
+    assert "Could not remove old backups" in caplog.text
+    saved = json.loads((data_dir / "unified_languages.json").read_text())
+    assert saved == NEW

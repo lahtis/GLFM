@@ -59,7 +59,13 @@ The build step replaces the database, and its nearest languages are empty until 
 compute step is ready. The build step therefore first copies the old
 `unified_languages.json` and `unified_languages.json.gz` to `backups/` in the data
 directory, and adds the time to the names. If a copy fails, the step stops and the
-database does not change. Backups are not removed automatically.
+database does not change.
+
+The newest 10 backups are kept, and the older ones are removed when a new one is made.
+The two files of the same time are one backup. Change the number with the setting
+`backups.keep`; `0` keeps all. Each run of the build step makes a backup, also when the
+compute step has not been run after the previous one. Copy a backup to another directory
+if you want to keep it.
 
 To restore a backup, copy both of its files back without the time in the names:
 ```bash

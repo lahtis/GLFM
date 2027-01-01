@@ -43,8 +43,6 @@ None at the moment.
 
 ## Cleanup
 
-- **Old backups:** nothing removes them from `backups/`. Each run of the build step adds
-  a copy of the whole database.
 - **`glfm.tools.build_iso_data`:** the pipeline does not use its files, and the address
   of its fallback source is in the code and not in the settings. Remove the tool or
   move the address.

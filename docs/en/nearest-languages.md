@@ -1,5 +1,12 @@
 # Nearest languages
 
+GLFM has two lists of languages that are near a language:
+
+| List | Near means | Source |
+| :---- | :---- | :---- |
+| `nearest_languages` | A similar structure. The languages can be unrelated | lang2vec / URIEL |
+| [`related_languages`](#related-languages) | The same branch of the family tree, and then a short distance on the map | Glottolog |
+
 - **Nearest Language Neighbors:** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
 
 The distance is the mean squared difference of the lang2vec features of two
@@ -135,8 +142,8 @@ In the data of version 1.2.0:
 unwritten, so a language can have fewer than 20 neighbors.
   
 This is a known limitation, and it applies to every `distance_type`, also to `fam`.
-If you need related languages for a language that is not in URIEL, compare the
-`family` and `glottolog.lineage` fields.
+If you need related languages for a language that is not in URIEL, use
+[`related_languages`](#related-languages).
 
 ## `distance_6`
 
@@ -144,6 +151,48 @@ A 6-decimal version of `distance`. Use it for precise sorting
 (4-decimal values may tie) and for comparing distances across languages.
 
 `distance` (4 decimals) is kept for backward compatibility.
+
+## Related languages
+
+The `related` step of the pipeline writes `related_languages.json`. It does not need
+lang2vec or other packages, and it does not change `nearest_languages`. Build only it with:
+```bash
+glfm pipeline --only related
+```
+`glfm show` shows the relatives after the nearest languages. The file has every language.
+This example is made up:
+```json
+{
+  "aaa": {
+    "lineage_of": "aaa",
+    "related_languages": [
+      {"lang": "bbb", "group": "abcd1234", "shared_groups": 3, "distance_km": 120},
+      {"lang": "ccc", "group": "efgh1234", "shared_groups": 2, "distance_km": 15}
+    ]
+  }
+}
+```
+
+- `group` is the Glottocode of the smallest group that has both languages.
+- `shared_groups` tells how many groups they share, counted from the family. The languages
+  that share the most are first. Compare it only inside one family, because some families
+  have been divided into more groups than others.
+- `distance_km` is the distance of the coordinates of Glottolog along the surface of the
+  Earth. It decides the order of the languages that share as many groups. It is `null` if a
+  place is not known, and these languages are last. Each language has only one point on
+  the map, also if it is spoken in a large area.
+- `lineage_of` is the language whose place in the tree was used. It is usually the language
+  itself. Glottolog does not have most of the macrolanguages, so they get the place of the language
+  that CLDR uses for them, such as Standard Estonian (`ekk`) for Estonian (`est`). It is
+  empty if no place is known.
+
+Only living written languages are relatives of others, as in the consumer dataset. A
+language without relatives in the tree, such as Basque, has an empty list. The order tells
+about the history of the languages, and not how well their speakers understand each other.
+
+The groups in the setting `related.ignored_groups` do not make languages relatives. They are
+the groups of Glottolog that only tell that the languages are sign languages. The smaller
+groups inside them do count. `related.max_languages` is the largest number of relatives.
 
 ---
 

@@ -2,7 +2,7 @@
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build writing status → build unified → build formats → compute nearest → build consumer → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -12,6 +12,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | writing | `glfm.tools.build_writing_status` | Tell which languages are written and in which scripts, from the data of SIL and Google (optional) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
+| related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -20,7 +21,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | pos | `glfm.tools.validate_pos_stats` | Validate POS statistics |
 | glotto | `glfm.tools.validate_glottolog` | Validate Glottolog |
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
-| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks and alphabets |
+| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
@@ -30,7 +31,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | :---- | :---- | :---- |
 | required | generate, glottolog, build, compute, consumer | The pipeline stops |
 | validator | bcp47, fallbacks, iso, pos, glotto, datasets, files, report | The pipeline goes on, and ends with an error |
-| optional | pos_stats, formats, writing, viz | The pipeline goes on |
+| optional | pos_stats, formats, related, writing, viz | The pipeline goes on |
 
 Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.

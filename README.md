@@ -119,6 +119,7 @@ GLFM/
 │       └── tools/                 # Validators, reports, helper scripts
 │           ├── build_language_formats.py # Files of formats, names, plurals, marks, letters and scripts
 │           ├── build_writing_status.py # Written and unwritten languages
+│           ├── build_related_languages.py # Nearest relatives
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -141,6 +142,7 @@ directory, not in the repo:
 ├── punctuation.json               # Quotation and punctuation marks
 ├── alphabets.json                 # Letters of the languages
 ├── writing_status.json            # Written and unwritten languages
+├── related_languages.json         # Nearest relatives of the languages
 ├── scripts.json                   # Properties of the scripts
 ├── cldr/likelySubtags.json.gz     # CLDR: default scripts and regions
 ├── cldr/languageData.json.gz      # CLDR: all scripts of the languages
@@ -265,7 +267,7 @@ assigned a code to 5,311 of 7,928 languages.
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build writing status → build unified → build formats → compute nearest → build consumer → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -275,6 +277,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | writing | `glfm.tools.build_writing_status` | Tell which languages are written and in which scripts, from the data of SIL and Google (optional) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
+| related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
@@ -283,7 +286,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | pos | `glfm.tools.validate_pos_stats` | Validate POS statistics |
 | glotto | `glfm.tools.validate_glottolog` | Validate Glottolog |
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
-| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks and alphabets |
+| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
@@ -366,7 +369,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 17
+config_version = 18
 
 [sources.iso_639_3]
 

@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 17
+config_version = 18
 
 [sources.iso_639_3]
 
@@ -117,6 +117,8 @@ setting each:
 | `GLFM_NEAREST_DECIMALS` | `nearest.decimals` |
 | `GLFM_NEAREST_CHECKPOINT_INTERVAL` | `nearest.checkpoint_interval` |
 | `GLFM_NEAREST_MATRIX_CHUNK_SIZE` | `nearest.matrix_chunk_size` |
+| `GLFM_RELATED_MAX_LANGUAGES` | `related.max_languages` |
+| `GLFM_RELATED_IGNORED_GROUPS` | `related.ignored_groups` |
 | `GLFM_POS_STATS_WORKERS` | `pos_stats.workers` |
 | `GLFM_BACKUPS_KEEP` | `backups.keep` |
 | `GLFM_SHOW_NEIGHBORS` | `show.neighbors` |
@@ -131,6 +133,8 @@ setting each:
   affect the results and summaries that the programs print.
 - `GLFM_NEAREST_DECIMALS` is a list, for example `4,6`.
 - The names of the Wiktextract variables are spelled `WIKTEXTTRACT`.
+- `related.ignored_groups` has the Glottocodes of the groups that do not make languages
+  [relatives](nearest-languages.md#related-languages), separated by spaces.
 - `pos_stats.workers` is the number of processes that count the
   [POS statistics](pos-statistics.md#number-of-processes).
 - `backups.keep` is the number of [backups](pipeline.md#backups) that are kept. `0` keeps

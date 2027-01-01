@@ -36,7 +36,7 @@ glfm show fin --json            # all data, for programs and AI
   that gives a wrong code does not get another language. `show.matches` in the
   [settings](configuration.md) is the length of the list.
 - Unknown facts are left out of the summary.
-- `show.neighbors` in the [settings](configuration.md) is the number of nearest
+- `show.neighbors` in the [settings](configuration.md) is the number of nearest and related
   languages in the summary. With `--json`, all of them are printed unless you use
   `--neighbors`.
 - The exit code is 1 if no language is found.
@@ -64,6 +64,7 @@ With `--json`, the answer is always one JSON object in the standard output:
   [marks](language-tags.md#quotation-and-punctuation-marks) (from `punctuation.json`),
   [letters](language-tags.md#alphabets) (from `alphabets.json`),
   [writing status](language-tags.md#written-and-unwritten-languages) (from `writing_status.json`),
+  [related languages](nearest-languages.md#related-languages) (from `related_languages.json`),
   [text direction, date formats](language-tags.md#text-direction-and-date-formats) and
   [own name](language-tags.md#own-names-of-the-languages) are added.
 - **Otherwise:** the exit code is 1, and the object has the field `error`, which

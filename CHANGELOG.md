@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Related languages:** the new `related` step of the pipeline writes
+  `related_languages.json`, the nearest relatives of each language from the family tree and
+  the coordinates of Glottolog. It does not need lang2vec. `glfm show` shows the relatives,
+  and the `files` step checks them. `nearest_languages` does not change. The new settings
+  are in `[related]`, and `config_version` is now 18.
 - **More validation:** the new steps `datasets` and `files` of the pipeline check the datasets,
   the nearest languages, the packed files, the writing status, formats, names, plural rules,
   marks and alphabets. The report has the results of every validator, also of the POS

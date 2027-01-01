@@ -14,7 +14,7 @@ These steps of the [pipeline](pipeline.md) check the data and report on it:
 | pos | `glfm.tools.validate_pos_stats` | Validate POS statistics |
 | glotto | `glfm.tools.validate_glottolog` | Validate Glottolog |
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
-| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks and alphabets |
+| files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
@@ -41,8 +41,9 @@ The files are written to `validation/` in the data directory, by default
   with the same data as the research dataset. The packed files have the same data as the
   others.
 - **Language files:** `writing_status.json`, `language_formats.json`, `region_formats.json`,
-  `language_names.json`, `plural_rules.json`, `punctuation.json` and `alphabets.json` have every
-  language, and the locales that they name have data. A file that does not exist is not an
+  `language_names.json`, `plural_rules.json`, `punctuation.json`, `alphabets.json` and
+  `related_languages.json` have every language, and the locales that they name have data. The
+  relatives exist, are in order and are not repeated. A file that does not exist is not an
   error, because its step is optional, but the report tells that it was not checked.
 
 The validators test that the data is whole and does not contradict itself. They cannot tell

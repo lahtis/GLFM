@@ -40,6 +40,8 @@ ALPHABETS_FILENAME = "alphabets.json"
 WRITING_FILENAME = "writing_status.json"
 # Date and time formats of every locale of the languages
 REGIONS_FILENAME = "region_formats.json"
+# Nearest relatives, from glfm.tools.build_related_languages
+RELATED_FILENAME = "related_languages.json"
 
 DIRECTION_NAMES = {"ltr": "left to right", "rtl": "right to left"}
 
@@ -114,6 +116,7 @@ def load_formats(code: str) -> dict:
     result: dict = {}
     for filename in (
         FORMATS_FILENAME, NAMES_FILENAME, PLURALS_FILENAME, WRITING_FILENAME,
+        RELATED_FILENAME,
     ):
         result.update(_load_entry(filename, code) or {})
     regions = _load_entry(REGIONS_FILENAME, code)
@@ -277,6 +280,10 @@ def format_language(
             f"    {item['distance']:.4f}  {_name(languages, item['lang'])}"
             for item in nearest
         ]
+    related = (formats.get("related_languages") or [])[:neighbors]
+    if related:
+        lines.append("  Related languages:")
+        lines += [f"    {_name(languages, item['lang'])}" for item in related]
     return "\n".join(lines)
 
 
@@ -345,7 +352,7 @@ def main(
     parser.add_argument(
         "--neighbors", "-n", type=int, default=None,
         help=(
-            f"Number of nearest languages (default: {default_neighbors}, "
+            f"Number of nearest and related languages (default: {default_neighbors}, "
             f"or all with --json)"
         ),
     )
@@ -390,8 +397,13 @@ def main(
     if args.json or all_data:
         entry = {**languages[code], **load_formats(code)}
         if args.neighbors is not None:
-            nearest = entry.get("nearest_languages") or []
-            entry["nearest_languages"] = nearest[:args.neighbors]
+            entry["nearest_languages"] = (
+                entry.get("nearest_languages") or []
+            )[:args.neighbors]
+            if "related_languages" in entry:
+                entry["related_languages"] = (
+                    entry["related_languages"][:args.neighbors]
+                )
         _print_json(entry)
     else:
         count = (

@@ -8,8 +8,9 @@
 #
 """Validate the files that have data of the languages outside the datasets.
 
-The files are made by build_writing_status and build_language_formats. These
-steps are optional, so a missing file is not an error, but it is told.
+The files are made by build_writing_status, build_language_formats and
+build_related_languages. These steps are optional, so a missing file is not an
+error, but it is told.
 """
 
 import argparse
@@ -29,6 +30,7 @@ from glfm.show import (
     PLURALS_FILENAME,
     PUNCTUATION_FILENAME,
     REGIONS_FILENAME,
+    RELATED_FILENAME,
     WRITING_FILENAME,
 )
 from glfm.tools.validate_datasets import RESEARCH_FILENAME
@@ -84,6 +86,23 @@ def _check_default_locale(locale_field: str, field: str) -> Callable[[dict], str
     return check
 
 
+def _check_related(entry: dict) -> str:
+    related = entry["related_languages"]
+    if related and not entry["lineage_of"]:
+        return "relatives without a lineage"
+    if len({item["lang"] for item in related}) != len(related):
+        return "the same relative many times"
+    # The most shared groups first, then the nearest. Unknown places are last.
+    order = [
+        (
+            -item["shared_groups"], item["distance_km"] is None,
+            item["distance_km"] or 0,
+        )
+        for item in related
+    ]
+    return "" if order == sorted(order) else "the relatives are not in order"
+
+
 # The files, and what is checked in the entry of each language
 CHECKS: dict[str, Callable[[dict], str]] = {
     WRITING_FILENAME: _check_writing,
@@ -95,6 +114,7 @@ CHECKS: dict[str, Callable[[dict], str]] = {
         "punctuation_locale", "punctuation"
     ),
     ALPHABETS_FILENAME: _check_default_locale("alphabet_locale", "alphabets"),
+    RELATED_FILENAME: _check_related,
 }
 
 
@@ -131,6 +151,27 @@ def _compare_dates(formats: dict, regions: dict) -> list[str]:
     return errors
 
 
+def _find_unknown_relatives(related: dict, languages: dict) -> list[str]:
+    """The relatives must be other languages of the database."""
+    errors = []
+    for code, entry in related.items():
+        try:
+            names = [item["lang"] for item in entry["related_languages"]]
+            if entry["lineage_of"]:
+                names.append(entry["lineage_of"])
+            unknown = sorted({name for name in names if name not in languages})
+            if code in names[:len(entry["related_languages"])]:
+                errors.append(f"{RELATED_FILENAME}: {code} is its own relative")
+        except (KeyError, TypeError):
+            continue  # validate_file has told about the wrong structure.
+        if unknown:
+            errors.append(
+                f"{RELATED_FILENAME}: {code}: not in the database: "
+                f"{', '.join(unknown)}"
+            )
+    return errors
+
+
 def validate_files(data_dir: Path) -> list[str]:
     """Return the errors of all files in the data directory."""
     try:
@@ -154,6 +195,8 @@ def validate_files(data_dir: Path) -> list[str]:
         errors += _compare_dates(
             files[FORMATS_FILENAME], files[REGIONS_FILENAME]
         )
+    if RELATED_FILENAME in files:
+        errors += _find_unknown_relatives(files[RELATED_FILENAME], languages)
     return errors
 
 
@@ -162,7 +205,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Validate the files of the writing status, formats, names, plural "
-            "rules, marks and alphabets."
+            "rules, marks, alphabets and relatives."
         ),
     )
     parser.add_argument(

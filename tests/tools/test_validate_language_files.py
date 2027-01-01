@@ -9,6 +9,7 @@ import pytest
 from glfm.tools import validate_language_files as validator
 
 DATES = {"short": "d.M.y"}
+RELATIVE = {"lang": "bbb", "group": "g", "shared_groups": 2, "distance_km": 1}
 FILES = {
     "writing_status.json": {
         "writing_status": "written", "sil_unwritten": False,
@@ -29,6 +30,10 @@ FILES = {
     "alphabets.json": {
         "alphabet_locale": "aa", "alphabets": {"aa": {"letters": "a"}},
     },
+    "related_languages.json": {"lineage_of": "aaa", "related_languages": [
+        {"lang": "bbb", "group": "g", "shared_groups": 2, "distance_km": 0},
+        {"lang": "ccc", "group": "g", "shared_groups": 2, "distance_km": None},
+    ]},
 }
 # A language that nothing is known of
 EMPTY = {
@@ -44,6 +49,7 @@ EMPTY = {
     "plural_rules.json": {"plural_locale": "", "plural_rules": {}},
     "punctuation.json": {"punctuation_locale": "", "punctuation": {}},
     "alphabets.json": {"alphabet_locale": "", "alphabets": {}},
+    "related_languages.json": {"lineage_of": "", "related_languages": []},
 }
 
 
@@ -52,11 +58,14 @@ def run(monkeypatch, tmp_path):
     """Return a function that validates the files and returns the errors."""
     monkeypatch.setattr(validator, "get_data_dir", lambda: tmp_path)
     monkeypatch.setattr(sys, "argv", ["validate_language_files"])
-    (tmp_path / "unified_languages.json").write_text('{"aaa": {}, "bbb": {}}')
+    (tmp_path / "unified_languages.json").write_text(
+        '{"aaa": {}, "bbb": {}, "ccc": {}}'
+    )
 
     def _run(change=None):
         files = {
-            name: {"aaa": copy.deepcopy(FILES[name]), "bbb": EMPTY[name]}
+            name: {"aaa": copy.deepcopy(FILES[name]), "bbb": EMPTY[name],
+                   "ccc": EMPTY[name]}
             for name in FILES
         }
         if change:
@@ -97,6 +106,20 @@ def test_good_files_have_no_errors(run, capsys):
     ("plural_rules.json", {"plural_locale": "zz"}, "wrong structure"),
     ("punctuation.json", {"punctuation": {"aa": {}}}, "no data in aa"),
     ("alphabets.json", {"alphabets": None}, "wrong structure"),
+    ("related_languages.json", {"lineage_of": ""}, "without a lineage"),
+    ("related_languages.json", {"lineage_of": "zzz"}, "not in the database: zzz"),
+    ("related_languages.json", {"related_languages": None}, "wrong structure"),
+    ("related_languages.json", {"related_languages": [RELATIVE, RELATIVE]},
+     "many times"),
+    ("related_languages.json", {"related_languages": [
+        {**RELATIVE, "distance_km": 5}, {**RELATIVE, "lang": "ccc"},
+    ]}, "not in order"),
+    ("related_languages.json", {"related_languages": [
+        {**RELATIVE, "lang": "zzz"},
+    ]}, "not in the database: zzz"),
+    ("related_languages.json", {"related_languages": [
+        {**RELATIVE, "lang": "aaa"},
+    ]}, "its own relative"),
 ])
 def test_wrong_entry_is_told(run, name, fields, message):
     errors = run(lambda files: files[name]["aaa"].update(fields))

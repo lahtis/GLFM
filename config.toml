@@ -4,7 +4,7 @@
 # config_version tracks the structure of DEFAULT_CONFIG in config.py.
 # Bump it when the structure changes (not on every package release).
 
-config_version = 17
+config_version = 18
 
 [sources.iso_639_3]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
@@ -96,6 +96,15 @@ max_neighbors = 100
 decimals = [4, 6]
 checkpoint_interval = 1000
 matrix_chunk_size = 128
+
+[related]
+# Used by: python3 -m glfm.tools.build_related_languages
+# Relatives of each language in related_languages.json
+max_languages = 20
+# Groups of Glottolog that tell the kind of the languages, and not that they are
+# relatives. Separated by spaces. By default: Sign Language, L1 Sign Language,
+# Auxiliary Sign Systems and Pidgin Sign Language.
+ignored_groups = "sign1238 deaf1237 auxi1235 pidg1253"
 
 [pos_stats]
 # Used by: python3 -m glfm.tools.build_pos_stats

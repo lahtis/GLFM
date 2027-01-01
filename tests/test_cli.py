@@ -172,6 +172,24 @@ def test_show_json(dataset, capsys):
     assert len(json.loads(capsys.readouterr().out)["nearest_languages"]) == 1
 
 
+def test_show_has_the_relatives_if_the_file_exists(dataset, capsys):
+    related = [{"lang": "bbb", "group": "g"}, {"lang": "ccc", "group": "g"}]
+    (dataset / "related_languages.json").write_text(json.dumps(
+        {"aaa": {"lineage_of": "aaa", "related_languages": related}}
+    ))
+    cli.main(["show", "aaa"])
+    text = capsys.readouterr().out
+    assert text.endswith(
+        "  Related languages:\n    Beta Two (bbb)\n    Same (ccc)\n"
+    )
+    cli.main(["show", "aaa", "--json", "-n", "1"])
+    shown = json.loads(capsys.readouterr().out)
+    assert shown["related_languages"] == related[:1]
+    # A language that is not in the file
+    cli.main(["show", "bbb", "--json", "-n", "1"])
+    assert "related_languages" not in json.loads(capsys.readouterr().out)
+
+
 @pytest.mark.parametrize(
     ("query", "message"), [("same", "Same (ddd)"), ("zzz", "not found: zzz")]
 )

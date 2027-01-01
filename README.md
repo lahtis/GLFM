@@ -62,7 +62,7 @@ localization, and NLP workflows.
 - **6,554–7,928 Languages (version 1.2.0 of the data):** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
 - **ISO 639-5 Family and Group Codes:** The full pipeline loads the LOC ISO 639-5 code list and maps languages through their Glottolog classification lineage.
 - **Audit Reports:** Markdown and HTML reports include code-list membership, ISO 639-5 coverage, Glottolog source selection, metadata checks, and lineage coverage.
-- **Nearest Language Neighbors:** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
+- **Nearest Language Neighbors (research dataset):** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
 - **Accurate BCP-47 Tags:** Language, script, and region combined automatically.  
 - **Fallback Chains:** The nearest relatives of each language, the nearest first, from the family tree and the map.  
 - **Uralic (including Finno-Ugric) Support:** Detailed mapping for Finnish, Karelian, Estonian, and related languages.
@@ -202,8 +202,9 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
   "written_scripts": ["Latn"]
 }
 ```
-> The example above is abbreviated for readability. The full JSON contains
-> up to 20 neighbors (consumer) or 100 neighbors (research) per language.
+> The example above is abbreviated for readability, and it is from the research dataset. The
+> full JSON contains up to 100 neighbors per language. The consumer dataset has no
+> `nearest_languages` and no fields that begin with `distance_`.
 > See `languages_top20.json.gz` and `unified_languages.json.gz` for the complete data.
 
 
@@ -250,11 +251,10 @@ assigned a code to 5,311 of 7,928 languages.
 - `distance_decimals` lists the decimal precisions stored in `nearest_languages`.
   Currently `[4, 6]`: `distance` (4 decimals) and `distance_6` (6 decimals).
 - `nearest_languages` ranks typologically nearest written languages by distance
-  (up to `max_neighbors`, default 100 for research, 20 for consumer).
+  (up to `max_neighbors`, by default 100).
   Each entry contains `lang`, `distance` (4 decimals), and `distance_6` (6 decimals).
 - Choose the research neighbor count with `--max-neighbors N` when running
-  the full pipeline or the compute command. The default is 100; the consumer
-  dataset keeps at most 20 of them. You can also set
+  the full pipeline or the compute command. The default is 100. You can also set
   `max_neighbors` under `[nearest]` in `config.toml`.
 - The computation still compares every eligible language pair to find the
   nearest neighbors. `max_neighbors` controls how many results are stored;
@@ -281,7 +281,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
 | merge | `glfm.tools.merge_language_data` | Merge the formats, names, alphabets, relatives and other files of the languages into the research dataset |
-| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages without sign languages, top-20) |
+| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages without sign languages, and without the data of lang2vec) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
@@ -471,10 +471,10 @@ fin = languages["fin"]
 print(fin["bcp47"])                  # fi-Latn-FI
 print(fin["family"])                 # Uralic
 print(fin["glottocode"])             # finn1318
-print(fin["nearest_languages"][:5])  # Top 5 nearest languages
+print(fin["related_languages"][:5])  # 5 nearest relatives
 ```
 
-### 5. Consumer dataset (top-20 neighbors)
+### 5. Consumer dataset
 ```python
 import gzip
 import json
@@ -489,10 +489,11 @@ print(f"bcp47: {fin['bcp47']}")           # fi-Latn-FI
 print(f"family: {fin['family']}")         # Uralic
 print(f"glottocode: {fin['glottocode']}") # finn1318
 print(f"language_type: {fin['language_type']}")  # L
-print(f"neighbors: {len(fin['nearest_languages'])}")  # 20
 
-for nb in fin["nearest_languages"]:
-    print(f"{nb['lang']}: {nb['distance']:.4f}")
+# The fallback chain: the relatives, and then the main language of the region
+for relative in fin["related_languages"]:
+    print(relative["lang"], relative["distance_km"])
+print(fin["region_language"])
 ```
 
 ### 6. Research dataset (up to 100 neighbors)
@@ -645,11 +646,8 @@ In the data of version 1.2.0:
 - 7,205 written languages total
 - 3,709 have URIEL feature vectors
 - 3,496 written languages are missing from URIEL
-- 3,030 of them are living languages, which have 0 neighbors in the consumer dataset
+- 3,030 of them are living languages
 
-`build_consumer_dataset.py` also leaves out neighbors that are dead or
-unwritten, so a language can have fewer than 20 neighbors.
-  
 This is a known limitation, and it applies to every `distance_type`, also to `fam`.
 If you need related languages for a language that is not in URIEL, compare the
 `family` and `glottolog.lineage` fields.

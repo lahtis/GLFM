@@ -71,7 +71,7 @@ them from memory.
 | `format_locales` | The locales of the language in `region_formats.json` |
 | `family`, `glottocode` | Glottolog family and code |
 | `language_type` | `L` living, `E` extinct, `H` historical, `A` ancient, `C` constructed, `S` special |
-| `nearest_languages` | Languages with the most similar structure, the nearest first. They can be unrelated |
+| `nearest_languages` | Languages with the most similar structure, the nearest first. They can be unrelated. Only in the research dataset |
 | `lineage_of`, `related_languages` | [Nearest relatives](nearest-languages.md#related-languages), the nearest first. Only if the dataset has it or `related_languages.json` exists |
 | `region_language` | Main language of the region, which is usually not a relative. Only if the dataset has it or `related_languages.json` exists |
 
@@ -80,8 +80,8 @@ All fields are in [Data structure](data-structure.md), and the errors and exit c
 
 ## Good to know
 
-- Use `--neighbors` to keep the answer short. Without it, `--json` gives all nearest
-  languages of the dataset.
+- Use `--neighbors` to keep the answer short. Without it, `--json` gives all nearest and
+  related languages of the dataset.
 - `glfm show` uses the research dataset if it exists, and otherwise the consumer
   dataset. `glfm --research` uses only the research dataset.
 - The nearest languages are compared with the distance type in `distance_type`. See

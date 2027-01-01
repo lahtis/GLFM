@@ -355,7 +355,7 @@ The pipeline does this in the writing step.
 | empty | The sources disagree, as in the example, or neither of them knows |
 
 Languages with the status `unwritten` are left out of the
-[consumer dataset](datasets.md#consumer-dataset-top-20-neighbors). The research dataset has
+[consumer dataset](datasets.md#consumer-dataset). The research dataset has
 them too. The build step takes the missing scripts of the languages with the status `written`
 from this file.
 

@@ -31,8 +31,10 @@ RESEARCH = {
     "ccc": _language("ccc", language_type="E"),
     "ddd": _language("ddd"),
 }
+LANG2VEC = ("nearest_languages", "distance_type")
 CONSUMER = {
-    "aaa": _language("aaa", "bbb"), "bbb": _language("bbb", "aaa"),
+    code: {k: v for k, v in RESEARCH[code].items() if k not in LANG2VEC}
+    for code in ("aaa", "bbb")
 }
 STATUS = {"ddd": {"writing_status": "unwritten"}}
 
@@ -92,13 +94,12 @@ def test_errors_of_the_research_dataset(run, code, fields, message):
 
 def test_errors_of_the_consumer_dataset(run):
     wrong = {
-        "aaa": _language("aaa", "ccc", name="other"),
+        "aaa": {**CONSUMER["aaa"], "name": "other"},
         "ddd": _language("ddd"),
     }
     errors = run(consumer=wrong)
     assert "bbb: missing from the consumer dataset" in errors
     assert "ddd: must not be in the consumer dataset" in errors
-    assert "aaa: unknown nearest languages ['ccc']" in errors
     assert any(error.startswith("aaa: the consumer") for error in errors)
 
 
@@ -114,9 +115,11 @@ def test_relatives_of_the_consumer_dataset(run):
     assert len(run(research, consumer)) == 1
 
 
-def test_too_many_neighbors_of_the_consumer_dataset(monkeypatch):
-    errors = validator.validate_neighbors(RESEARCH, 2)
-    assert errors == ["aaa: more than 2 nearest languages"]
+def test_data_of_lang2vec_must_not_be_in_the_consumer_dataset(run):
+    errors = run(consumer={**CONSUMER, "aaa": RESEARCH["aaa"]})
+    assert errors == [
+        "aaa: the consumer dataset has other data than the research dataset"
+    ]
 
 
 @pytest.mark.parametrize(("name", "content", "message"), [

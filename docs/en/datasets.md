@@ -1,8 +1,9 @@
 # Consumer and research datasets
 
-Each dataset is one packed JSON file with all data of its languages: also the alphabets,
+Each dataset is one packed JSON file with the data of its languages: also the alphabets,
 formats, own names, plural rules and [fallback chains](language-tags.md#fallback). See
-[Data structure](data-structure.md#merged-fields) for the fields.
+[Data structure](data-structure.md#merged-fields) for the fields. Only the research dataset has
+the [nearest languages](nearest-languages.md) of lang2vec.
 
 ## Download the datasets
 
@@ -52,10 +53,10 @@ except OperationalError as error:
 `download_data` returns the directory of the file. `retryable` tells whether it
 makes sense to try again later.
 
-## Consumer dataset (top-20 neighbors)
+## Consumer dataset
 
 The consumer dataset contains only living written languages, and only such
-languages are their neighbors and relatives. These are left out:
+languages are their relatives. These languages are left out:
 - languages that are not living (`language_type` is not `L`)
 - languages without a known script (`written` is `false`)
 - languages that are not written according to
@@ -64,6 +65,11 @@ languages are their neighbors and relatives. These are left out:
   a warning tells that these languages are not left out.
 - sign languages, which are the languages of the Glottolog group in the setting
   `consumer.left_out_groups`
+
+It has all fields of the research dataset except the ones of lang2vec: `nearest_languages`,
+`distance_type`, `distance_source`, `distance_bases` and `distance_decimals`. Use
+`related_languages` instead. The number in the name `languages_top20.json` is from the time
+when the dataset had the nearest languages.
 
 ```python
 import gzip
@@ -79,10 +85,11 @@ print(f"bcp47: {fin['bcp47']}")           # fi-Latn-FI
 print(f"family: {fin['family']}")         # Uralic
 print(f"glottocode: {fin['glottocode']}") # finn1318
 print(f"language_type: {fin['language_type']}")  # L
-print(f"neighbors: {len(fin['nearest_languages'])}")  # 20
 
-for nb in fin["nearest_languages"]:
-    print(f"{nb['lang']}: {nb['distance']:.4f}")
+# The fallback chain: the relatives, and then the main language of the region
+for relative in fin["related_languages"]:
+    print(relative["lang"], relative["distance_km"])
+print(fin["region_language"])
 ```
 
 ## Research dataset (up to 100 neighbors)

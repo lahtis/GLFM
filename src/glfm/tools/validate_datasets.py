@@ -26,9 +26,9 @@ from glfm.paths import get_data_dir
 from glfm.show import WRITING_FILENAME
 from glfm.tools.all_language_tests import validate as validate_scripts
 from glfm.tools.build_consumer_dataset import (
-    DEFAULT_TOP_K,
+    CONSUMER_FILENAME,
     consumer_codes,
-    filter_relatives,
+    consumer_entry,
     left_out_groups,
     load_unwritten,
 )
@@ -36,7 +36,6 @@ from glfm.tools.build_consumer_dataset import (
 log = logging.getLogger(__name__)
 
 RESEARCH_FILENAME = "unified_languages.json"
-CONSUMER_FILENAME = f"languages_top{DEFAULT_TOP_K}.json"
 
 
 def validate_research(languages: dict) -> list[str]:
@@ -61,15 +60,13 @@ def validate_research(languages: dict) -> list[str]:
     return errors
 
 
-def validate_neighbors(languages: dict, limit: int | None = None) -> list[str]:
-    """Check the nearest languages. Without a limit, there can be any number."""
+def validate_neighbors(languages: dict) -> list[str]:
+    """Check the nearest languages, which are only in the research dataset."""
     errors = []
     for code, entry in languages.items():
         neighbors = entry.get("nearest_languages", [])
         codes = [item["lang"] for item in neighbors]
         distances = [item["distance"] for item in neighbors]
-        if limit is not None and len(codes) > limit:
-            errors.append(f"{code}: more than {limit} nearest languages")
         if unknown := [c for c in codes if c not in languages]:
             errors.append(f"{code}: unknown nearest languages {unknown}")
         if code in codes:
@@ -87,9 +84,6 @@ def validate_consumer(
     consumer: dict, research: dict, unwritten: set[str]
 ) -> list[str]:
     """Check that the consumer dataset agrees with the research dataset."""
-    def without_neighbors(entry: dict) -> dict:
-        return {k: v for k, v in entry.items() if k != "nearest_languages"}
-
     expected = consumer_codes(research, unwritten, left_out_groups())
     errors = [
         f"{code}: missing from the consumer dataset"
@@ -102,8 +96,7 @@ def validate_consumer(
     errors += [
         f"{code}: the consumer dataset has other data than the research dataset"
         for code in sorted(expected & consumer.keys())
-        if without_neighbors(consumer[code])
-        != without_neighbors(filter_relatives(research[code], expected))
+        if consumer[code] != consumer_entry(research[code], expected)
     ]
     return errors
 
@@ -126,8 +119,6 @@ def validate_files(data_dir: Path) -> list[str]:
         if research is not None:
             errors += validate_research(research)
             errors += validate_neighbors(research)
-        if consumer is not None:
-            errors += validate_neighbors(consumer, DEFAULT_TOP_K)
         if research is not None and consumer is not None:
             errors += validate_consumer(
                 consumer, research, load_unwritten(data_dir / WRITING_FILENAME)

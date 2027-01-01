@@ -4,7 +4,7 @@ GLFM has two lists of languages that are near a language:
 
 | List | Near means | Source |
 | :---- | :---- | :---- |
-| `nearest_languages` | A similar structure. The languages can be unrelated | lang2vec / URIEL |
+| `nearest_languages` | A similar structure. The languages can be unrelated. Only in the research dataset | lang2vec / URIEL |
 | [`related_languages`](#related-languages) | The same branch of the family tree, and then a short distance on the map | Glottolog |
 
 - **Nearest Language Neighbors:** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
@@ -30,11 +30,10 @@ features in common are not neighbors.
 - `distance_decimals` lists the decimal precisions stored in `nearest_languages`.
   Currently `[4, 6]`: `distance` (4 decimals) and `distance_6` (6 decimals).
 - `nearest_languages` ranks typologically nearest written languages by distance
-  (up to `max_neighbors`, default 100 for research, 20 for consumer).
+  (up to `max_neighbors`, by default 100).
   Each entry contains `lang`, `distance` (4 decimals), and `distance_6` (6 decimals).
 - Choose the research neighbor count with `--max-neighbors N` when running
-  the full pipeline or the compute command. The default is 100; the consumer
-  dataset keeps at most 20 of them. You can also set
+  the full pipeline or the compute command. The default is 100. You can also set
   `max_neighbors` under `[nearest]` in `config.toml`.
 - The computation still compares every eligible language pair to find the
   nearest neighbors. `max_neighbors` controls how many results are stored;
@@ -52,12 +51,6 @@ The default is 100 for the research dataset. Set `max_neighbors = 50` under
 direct compute run, use:
 ```bash
 python3 -m glfm.tools.compute_nearest_languages --max-neighbors 50
-```
-
-In the full pipeline, the consumer dataset always has at most 20 neighbors. To
-build another one, use `-k`, which also changes the name of the file:
-```bash
-python3 -m glfm.tools.build_consumer_dataset -k 10    # languages_top10.json.gz
 ```
 
 ## Choose the distance type
@@ -136,11 +129,8 @@ In the data of version 1.2.0:
 - 7,205 written languages total
 - 3,709 have URIEL feature vectors
 - 3,496 written languages are missing from URIEL
-- 3,030 of them are living languages, which have 0 neighbors in the consumer dataset
+- 3,030 of them are living languages
 
-`build_consumer_dataset.py` also leaves out neighbors that are dead or
-unwritten, so a language can have fewer than 20 neighbors.
-  
 This is a known limitation, and it applies to every `distance_type`, also to `fam`.
 If you need related languages for a language that is not in URIEL, use
 [`related_languages`](#related-languages).

@@ -11,7 +11,7 @@ The older `glfm.tools.research` prints the data of one language from a downloade
 or built dataset. The language is given as an ISO 639-3 code.
 ```bash
 python3 -m glfm.tools.research fin                      # research dataset
-python3 -m glfm.tools.research fin --tier consumer --neighbors 5
+python3 -m glfm.tools.research fin --tier consumer
 python3 -m glfm.tools.research fin --json               # on one line
 ```
 

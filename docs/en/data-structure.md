@@ -34,8 +34,9 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
   "written_scripts": ["Latn"]
 }
 ```
-> The example above is abbreviated for readability. The full JSON contains
-> up to 20 neighbors (consumer) or 100 neighbors (research) per language.
+> The example above is abbreviated for readability, and it is from the research dataset. The
+> full JSON contains up to 100 neighbors per language. The consumer dataset has no
+> `nearest_languages` and no fields that begin with `distance_`.
 > See `languages_top20.json.gz` and `unified_languages.json.gz` for the complete data.
 
 

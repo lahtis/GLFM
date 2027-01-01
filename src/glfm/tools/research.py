@@ -8,7 +8,7 @@
 # Licensed under the MIT License.
 #
 # research.py - GLFM query tool
-# Reads either the consumer (top-20) or research (top-100) database.
+# Reads either the consumer or the research database.
 #
 
 import argparse

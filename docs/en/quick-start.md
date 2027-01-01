@@ -48,7 +48,7 @@ fin = languages["fin"]
 print(fin["bcp47"])                  # fi-Latn-FI
 print(fin["family"])                 # Uralic
 print(fin["glottocode"])             # finn1318
-print(fin["nearest_languages"][:5])  # Top 5 nearest languages
+print(fin["related_languages"][:5])  # 5 nearest relatives
 ```
 
 ## Next steps

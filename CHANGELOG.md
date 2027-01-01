@@ -54,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking: the consumer dataset has no data of lang2vec:** the fields `nearest_languages`,
+  `distance_type`, `distance_source`, `distance_bases` and `distance_decimals` are only in the
+  research dataset. Use `related_languages` and `region_language` instead. The name of the
+  file does not change. The option `-k` of `glfm.tools.build_consumer_dataset` is removed.
 - **No sign languages in the consumer dataset:** American Sign Language was there, because it has
   a script of its own. The groups of Glottolog that are left out are in the new setting
   `consumer.left_out_groups`, and `config_version` is now 20.

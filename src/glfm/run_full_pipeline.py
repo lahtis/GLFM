@@ -100,10 +100,6 @@ EXAMPLES = [
 # the file is missing). The name of the file is in the settings.
 WIKTEXTTRACT_DOWNLOAD_MODULE = "glfm.tools.download_wiktextract"
 
-MODULE_ARGS = {
-    "glfm.tools.build_consumer_dataset": ["-k", "20"],
-}
-
 TIMEOUTS = {
     "compute": None,      # no timeout (heavy)
     "build": 600,
@@ -563,7 +559,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
 
     for index, (key, title, module, kind) in enumerate(steps):
         timeout = TIMEOUTS.get(key, DEFAULT_TIMEOUT)
-        extra_args = list(MODULE_ARGS.get(module, []))
+        extra_args: list[str] = []
         if key == "compute":
             for name, value in options.items():
                 if value is not None:

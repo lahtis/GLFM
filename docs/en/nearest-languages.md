@@ -15,8 +15,8 @@ features in common are not neighbors.
 
 - `distance_type` is the distance method used (`syntax_knn` by default).
   See [Distance types](#distance-types-and-their-use-cases) for available methods and their use cases.
-  Languages that are not written get no neighbors: they have
-  `distance_type` `fam` and no `distance_decimals`.
+  Languages that are not written get no neighbors: their `distance_type`,
+  `distance_source` and `distance_bases` are empty, and they have no `distance_decimals`.
 - `distance_source` is the upstream source of the distance computation (`lang2vec / URIEL`).
 - `distance_bases` lists the data sources used for the distance calculation.
   The value depends on `distance_type` (see [`distance_bases`](#distance_bases)).

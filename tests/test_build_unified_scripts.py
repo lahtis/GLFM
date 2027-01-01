@@ -71,3 +71,9 @@ def test_default_script_must_be_first(unified):
     unified["aaa"]["written_scripts"].reverse()
     errors = validate(unified)[1]
     assert [e["type"] for e in errors] == ["default_script_is_not_first"]
+
+
+def test_distance_fields_are_empty_before_the_distances(unified):
+    for entry in unified.values():
+        assert entry["distance_type"] == entry["distance_source"] == ""
+        assert entry["distance_bases"] == entry["nearest_languages"] == []

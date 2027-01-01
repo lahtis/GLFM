@@ -47,11 +47,6 @@ from glfm.paths import get_data_dir
 
 log = logging.getLogger(__name__)
 
-# Distance and source metadata (URIEL / lang2vec).
-DISTANCE_SOURCE = "lang2vec / URIEL"
-DISTANCE_TYPE = "fam"
-DISTANCE_BASES = ["WALS", "SSWL", "PHOIBLE", "Ethnologue", "Glottolog"]
-
 
 # ---------------------------------------------------------
 # Build unified structure
@@ -168,12 +163,12 @@ def build_unified(config: dict) -> Dict[str, Any]:
 
         lang_dict = lang_obj.to_dict()
 
-        # --- Distance metadata: ALWAYS present, not only for written.
-        #     Written languages get a neighbor list (filled later by
-        #     compute_nearest_languages.py).
-        lang_dict["distance_source"] = DISTANCE_SOURCE
-        lang_dict["distance_type"] = DISTANCE_TYPE
-        lang_dict["distance_bases"] = DISTANCE_BASES
+        # --- Distance fields: ALWAYS present, and empty until
+        #     compute_nearest_languages.py fills them for the written
+        #     languages.
+        lang_dict["distance_source"] = ""
+        lang_dict["distance_type"] = ""
+        lang_dict["distance_bases"] = []
         lang_dict["nearest_languages"] = []
 
         unified[lang_id] = lang_dict

@@ -221,3 +221,22 @@ def test_broken_checkpoint_is_not_used(
     monkeypatch.setattr(compute, "_require_lang2vec", lambda: FakeLang2Vec)
     (tmp_path / "checkpoint.json").write_bytes(content)
     assert set(_build(tmp_path, _data())) == {"aaa", "bbb", "ccc"}
+
+
+def test_distance_fields_are_empty_without_distances() -> None:
+    old = {
+        "distance_source": "old", "distance_type": "fam",
+        "distance_bases": ["old"], "distance_decimals": [1],
+        "nearest_languages": [],
+    }
+    data = {
+        "aaa": {**old, "written": True, "written_scripts": ["Latn"]},
+        "bbb": {**old, "written": False, "written_scripts": []},
+    }
+    compute.attach_metadata(data, "syntax_knn", (4, 6))
+    assert data["aaa"]["distance_type"] == "syntax_knn"
+    assert data["aaa"]["distance_decimals"] == [4, 6]
+    assert data["bbb"] == {
+        "distance_source": "", "distance_type": "", "distance_bases": [],
+        "nearest_languages": [], "written": False, "written_scripts": [],
+    }

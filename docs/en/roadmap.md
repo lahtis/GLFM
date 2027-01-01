@@ -42,8 +42,7 @@ Not planned:
 
 ## Known bugs
 
-- **`distance_type` of languages without distances:** the build step writes `fam`, and
-  the compute step changes it only for written languages.
+None at the moment.
 
 ## Cleanup
 

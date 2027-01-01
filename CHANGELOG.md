@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Breaking: `distance_type` is empty for languages without distances.** The build step
+  wrote `fam`, and the compute step changed it only for written languages, so the
+  others seemed to have distances of another type. `distance_source` and
+  `distance_bases` are empty too.
 - **Old lists of errors:** a validator removes its file in `validation/` when there are
   no errors any more. The old file used to remain.
 - **SHA-256 sums of the datasets:** the settings have the sums of the files of version

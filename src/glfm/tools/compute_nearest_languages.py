@@ -561,8 +561,19 @@ def attach_metadata(
     distance_type: str,
     decimals: tuple[int, ...],
 ) -> None:
-    for lang_id, item in data.items():
+    """Tell how the distances were computed.
+
+    The fields are empty for the languages whose distances are not computed.
+    """
+    for item in data.values():
+        if not isinstance(item, dict):
+            continue
         if not is_written_language(item):
+            # Older versions wrote another distance type here.
+            item["distance_source"] = ""
+            item["distance_type"] = ""
+            item["distance_bases"] = []
+            item.pop("distance_decimals", None)
             continue
         item["distance_source"] = DISTANCE_SOURCE
         item["distance_type"] = distance_type

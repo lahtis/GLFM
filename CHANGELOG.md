@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`glfm.download`:** the files are saved to `paths.data_dir`, where the other
+  programs read them, and not always to `data/` in the cache directory. If you
+  have changed `paths.data_dir` or `paths.data_subdir`, the files are downloaded
+  again to the new place. The default place does not change.
 - **Distances of `geo`, `learned` and the `*_average` types:** the formula was
   right only for features that are 0 or 1, and missing values gave `NaN`. The
   distance is now the mean squared difference of the features that are known for

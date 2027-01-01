@@ -13,8 +13,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 - **Checkpoint and `--max-neighbors`:** the checkpoint does not store the number of
   neighbors. A run that continues with another number keeps the old lists.
-- **`glfm.download` and `paths.data_dir`:** the download always goes to `data/` in
-  the cache directory, but the other programs read `paths.data_dir`.
 - **`logging.level` has no effect:** no program reads it.
 - **Name of the Wiktextract dump:** the pipeline and `build_pos_stats` do not read
   `sources.wiktextract.filename`, so they do not find a file with another name.

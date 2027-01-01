@@ -21,7 +21,8 @@ The `glfm-download` command does the same as `python3 -m glfm.download`.
 - An existing file is not downloaded again. Use `--force` to replace it.
 - The mirrors under `[download.<tier>.mirrors]` are tried when the first
   address fails.
-- The files are saved to `data/` in the cache directory, compressed as they are.
+- The files are saved to the [data directory](configuration.md#directories),
+  compressed as they are.
 
 To download from Python:
 

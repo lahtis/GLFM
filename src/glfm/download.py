@@ -8,7 +8,8 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Download a data package to ~/.cache/glfm/data/.
+# Download a data package to the data directory (paths.data_dir,
+# by default ~/.cache/glfm/data/).
 # Usage:
 #     python3 -m glfm.download                    # consumer (558 kB)
 #     python3 -m glfm.download --tier research    # research (1.4 MB)
@@ -70,7 +71,9 @@ def _safe_http_to_operational(
 
 def download_data(force: bool = False, tier: str = "consumer") -> Path:
     """
-    Download a data package to the cache (~/.cache/glfm/data/).
+    Download a data package to the data directory.
+
+    The directory is paths.data_dir, by default ~/.cache/glfm/data/.
 
     The file is saved as-is (.json.gz) — callers decompress it into
     memory when needed.
@@ -83,27 +86,27 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
         Path to the data directory
     """
     from glfm.config import load_config
-    from glfm.paths import get_cache_dir
+    from glfm.paths import get_data_dir
 
     if tier not in TIERS:
         raise ValueError(f"Unknown tier: {tier}. Choices: {TIERS}")
 
     config = load_config()
-    cache = get_cache_dir() / "data"
+    data_dir = get_data_dir()
     filename = TIER_FILENAMES[tier]
-    output = cache / filename
-    marker = cache / f".downloaded_{tier}"
+    output = data_dir / filename
+    marker = data_dir / f".downloaded_{tier}"
     source = f"download.{tier}"
 
     # Check if already downloaded (both marker AND file must exist)
     if (
-        cache.exists()
+        data_dir.exists()
         and marker.exists()
         and output.exists()
         and not force
     ):
         log.info("Data (%s) already exists: %s", tier, output)
-        return cache
+        return data_dir
 
     # Get tier-specific config
     download_cfg = config["download"].get(tier)
@@ -183,8 +186,8 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             tier, tier,
         )
 
-    # Save as-is (.json.gz) — do NOT extract, do NOT delete cache
-    cache.mkdir(parents=True, exist_ok=True)
+    # Save as-is (.json.gz) — do NOT extract, do NOT delete data_dir
+    data_dir.mkdir(parents=True, exist_ok=True)
 
     tmp = output.with_suffix(output.suffix + ".tmp")
     try:
@@ -204,12 +207,15 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
     marker.touch()
 
     log.info("Done (%s): %s (%.1f kB)", tier, output, len(data) / 1024)
-    return cache
+    return data_dir
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Download GLFM data to ~/.cache/glfm/data/.",
+        description=(
+            "Download GLFM data to the data directory "
+            "(default: ~/.cache/glfm/data/)."
+        ),
     )
     parser.add_argument(
         "--tier", choices=TIERS, default="consumer",

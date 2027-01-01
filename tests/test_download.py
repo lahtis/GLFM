@@ -1,6 +1,8 @@
 # tests/test_download.py
 """Tests for glfm.download."""
 
+import io
+
 import pytest
 
 from glfm.utils.safe_http_common import SafeHTTPError
@@ -26,7 +28,7 @@ def test_download_uses_safe_urlopen(monkeypatch, tmp_path):
         "glfm.download.safe_urlopen", fake_safe_urlopen
     )
     # Isolate the test from an already-downloaded user cache.
-    monkeypatch.setattr("glfm.paths.get_cache_dir", lambda: tmp_path)
+    monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path)
     with pytest.raises(OperationalError):
         from glfm.download import download_data
         download_data(tier="consumer")
@@ -46,3 +48,30 @@ def test_download_verifies_sha256(monkeypatch):
 def test_marker_requires_file(monkeypatch, tmp_path):
     """If marker exists but file is missing, re-download."""
     # ... (existing test)
+
+
+def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
+    """The file is saved where the other programs read it."""
+    from glfm import paths
+    from glfm.download import download_data
+
+    data_dir = tmp_path / "my-data"
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    monkeypatch.setenv("GLFM_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("GLFM_DATA_DIR", str(data_dir))
+    monkeypatch.delenv("GLFM_CONSUMER_SHA256", raising=False)
+    monkeypatch.setattr(
+        "glfm.download.safe_urlopen",
+        lambda _url, timeout: io.BytesIO(b"made-up data"),
+    )
+    paths._get_cache_dir_cached.cache_clear()
+    paths._get_data_dir_cached.cache_clear()
+    try:
+        assert download_data(tier="consumer") == data_dir
+    finally:
+        paths._get_cache_dir_cached.cache_clear()
+        paths._get_data_dir_cached.cache_clear()
+
+    saved = data_dir / "languages_top20.json.gz"
+    assert saved.read_bytes() == b"made-up data"
+    assert not (tmp_path / "cache").exists()

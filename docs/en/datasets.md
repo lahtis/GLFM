@@ -22,7 +22,10 @@ python3 -m glfm.download --tier research    # research (2,528.4 kB in version 1.
 The `glfm download` and `glfm-download` commands do the same as
 `python3 -m glfm.download`.
 
-- An existing file is not downloaded again. Use `--force` to replace it.
+- An existing file is downloaded again only if the address in the settings has
+  changed, for example because a new version of GLFM has newer data.
+- A dataset that the pipeline has built is not replaced. Neither is a file from a
+  version of GLFM that did not save the address. Use `--force` to replace them.
 - The mirrors under `[download.<tier>.mirrors]` are tried when the first
   address fails.
 - The files are saved to the [data directory](configuration.md#directories),

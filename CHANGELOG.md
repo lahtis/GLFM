@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **New data versions:** `glfm download` downloads the dataset again when its address in
+  the settings has changed. It used to keep the old version until `--force`. A dataset
+  that the pipeline has built is no longer replaced without `--force`. Files from
+  older versions of GLFM need `--force` once, because their address is not known.
 - **Names of the steps:** `--only` and `--skip` do not accept unknown names or an empty
   list. A mistyped name in `--skip` used to run the step, and `--only` without names
   ran all steps.

@@ -131,6 +131,72 @@ def test_marker_requires_file(servers, tmp_path):
     assert (tmp_path / "languages_top20.json.gz").read_bytes() == DATASET
 
 
+OTHER = gzip.compress(json.dumps({"est": {"name": "Estonian"}}).encode())
+
+
+@pytest.mark.parametrize("from_mirror", [False, True])
+def test_new_address_is_downloaded(
+    servers, monkeypatch, tmp_path, from_mirror
+):
+    from glfm.download import download_data
+
+    saved = tmp_path / "languages_top20.json.gz"
+    if from_mirror:
+        servers.append(FakeResponse(b""))
+    servers.append(FakeResponse(DATASET))
+    download_data()
+    # The same address again: the fixture would fail without an answer.
+    download_data()
+
+    monkeypatch.setenv("GLFM_CONSUMER_URL", "https://example.com/new.json.gz")
+    servers.append(FakeResponse(OTHER))
+    download_data()
+    assert saved.read_bytes() == OTHER
+    download_data()
+
+
+def test_old_file_is_kept_if_the_new_address_fails(
+    servers, monkeypatch, tmp_path
+):
+    from glfm.download import download_data
+
+    saved = tmp_path / "languages_top20.json.gz"
+    servers.append(FakeResponse(DATASET))
+    download_data()
+    monkeypatch.setenv("GLFM_CONSUMER_URL", "https://example.com/new.json.gz")
+    servers += [FakeResponse(b""), FakeResponse(b"")]
+    with pytest.raises(OperationalError):
+        download_data()
+    assert saved.read_bytes() == DATASET
+    # The next run tries again.
+    servers.append(FakeResponse(OTHER))
+    download_data()
+    assert saved.read_bytes() == OTHER
+
+
+@pytest.mark.parametrize("marker", [None, "", "[]", "downloaded before"])
+def test_own_dataset_is_replaced_only_with_force(
+    servers, monkeypatch, tmp_path, caplog, marker
+):
+    from glfm.download import download_data
+
+    saved = tmp_path / "languages_top20.json.gz"
+    if marker == "downloaded before":
+        servers.append(FakeResponse(DATASET))
+        download_data()
+    elif marker is not None:
+        (tmp_path / ".downloaded_consumer").write_text(marker)
+    saved.write_bytes(OTHER)  # As if the pipeline had built it.
+    monkeypatch.setenv("GLFM_CONSUMER_URL", "https://example.com/new.json.gz")
+    download_data()
+    assert saved.read_bytes() == OTHER
+    assert "--force" in caplog.text
+
+    servers.append(FakeResponse(DATASET))
+    download_data(force=True)
+    assert saved.read_bytes() == DATASET
+
+
 def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     """The file is saved where the other programs read it."""
     from glfm import paths

@@ -21,8 +21,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 - **No SHA-256 sums:** the settings have no sums for the datasets, so a download is
   checked only for its length and format. Add the sums of each release.
-- **A new data version is not downloaded:** `glfm download` skips the download if any
-  version of the file exists. Only `--force` replaces it.
 - **CLDR is not updated:** a new `sources.cldr.version` or `url` has no effect if the
   file exists. Only `glfm.loaders.load_cldr_likely_subtags --force` replaces it.
 - **Errors in the settings:** a `config.toml` without `config_version` causes no

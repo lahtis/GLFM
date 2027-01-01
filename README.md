@@ -94,6 +94,7 @@ GLFM/
 │       ├── errors.py              # Error classes
 │       ├── logs.py                # Logging of the programs
 │       ├── backups.py             # Copies of the old database
+│       ├── download_records.py    # Where the files were downloaded from
 │       ├── responses.py           # Checks of downloaded files
 │       ├── download.py            # Data downloading
 │       ├── build_unified.py       # Unified database builder

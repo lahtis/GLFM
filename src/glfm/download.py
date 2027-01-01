@@ -27,6 +27,7 @@ import os
 import zlib
 from pathlib import Path
 
+from glfm.download_records import read_record, write_record
 from glfm.errors import OperationalError
 from glfm.logs import configure_logging
 from glfm.responses import read_complete_response
@@ -94,6 +95,31 @@ def _check_dataset(data: bytes, expected_sha256: str, source: str) -> None:
         )
 
 
+def _needs_download(output: Path, marker: Path, url: str) -> bool:
+    """Tell whether the file is missing or from another address.
+
+    A file that was not downloaded, such as a dataset that the pipeline has
+    built, is never replaced without --force.
+    """
+    if not output.exists():
+        return True
+    record = read_record(marker)
+    if record.get("url") == url:
+        log.info("Data already exists: %s", output)
+        return False
+    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    if record.get("sha256") == digest:
+        log.info("The address has changed, downloading again: %s", output)
+        return True
+    log.warning(
+        "%s was not replaced, because it may be built on this computer or "
+        "downloaded with an older version of GLFM. Use --force to replace it "
+        "with %s",
+        output, url,
+    )
+    return False
+
+
 def download_data(force: bool = False, tier: str = "consumer") -> Path:
     """
     Download a data package to the data directory.
@@ -104,7 +130,8 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
     memory when needed.
 
     Args:
-        force: force re-download even if data exists
+        force: replace the file even if it is from the same address or was
+            not downloaded
         tier: "consumer" or "research"
 
     Returns:
@@ -123,16 +150,6 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
     marker = data_dir / f".downloaded_{tier}"
     source = f"download.{tier}"
 
-    # Check if already downloaded (both marker AND file must exist)
-    if (
-        data_dir.exists()
-        and marker.exists()
-        and output.exists()
-        and not force
-    ):
-        log.info("Data (%s) already exists: %s", tier, output)
-        return data_dir
-
     # Get tier-specific config
     download_cfg = config["download"].get(tier)
     if not download_cfg:
@@ -141,6 +158,18 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             source=source,
             kind="invalid_response",
         )
+
+    try:
+        if not force and not _needs_download(
+            output, marker, download_cfg["url"]
+        ):
+            return data_dir
+    except OSError as e:
+        raise OperationalError(
+            f"Could not read {output}: {e}",
+            source="filesystem",
+            kind="transport",
+        ) from e
 
     # Try primary URL, then mirrors
     urls = [download_cfg["url"]]
@@ -216,15 +245,18 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             f.flush()
             os.fsync(f.fileno())
         tmp.replace(output)
+        # The main address also when the file came from a mirror, because the
+        # mirrors have the same file.
+        write_record(marker, {
+            "url": download_cfg["url"],
+            "sha256": hashlib.sha256(data).hexdigest(),
+        })
     except OSError as e:
         raise OperationalError(
             f"Could not write {output}: {e}",
             source="filesystem",
             kind="transport",
         ) from e
-
-    # Mark as downloaded
-    marker.touch()
 
     log.info("Done (%s): %s (%.1f kB)", tier, output, len(data) / 1024)
     return data_dir

@@ -155,8 +155,15 @@ directory, not in the repo:
 ├── pipeline_state.json            # Steps that are left of an interrupted run
 ├── backups/                       # Copies of the old database
 ├── validation/                    # validation_report.md/html, errors
-├── validation/output/             # Finished datasets for glfm show and other programs
 └── logs/                          # One log for each run of the pipeline
+```
+
+The finished datasets are in a directory of their own, because the cache can be emptied:
+```text
+~/.local/share/glfm/
+├── unified_languages.json.gz                  # Research dataset
+├── languages_top20.json.gz                    # Consumer dataset
+└── *_validation_report.md/html                # Validation reports, also inside the datasets
 ```
 
 > Note: Bundled data (`iso639_5_glottolog_map.json`, `override_scripts.json`, `uralic_languages.json`) is shipped with the package (`src/glfm/data/`).
@@ -291,7 +298,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
 | files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets, scripts and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
-| output | `glfm.tools.copy_datasets` | Copy the validated datasets to `validation/output/`, from which `glfm show` reads them |
+| output | `glfm.tools.copy_datasets` | Copy the validated datasets and their reports to `~/.local/share/glfm/`, from which `glfm show` reads them |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
 ---
@@ -373,7 +380,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 21
+config_version = 22
 
 [sources.iso_639_3]
 
@@ -401,6 +408,8 @@ timeout = 3600
 data_dir = ""        # empty  =  ~/.cache/glfm/data
 
 cache_dir = ""       # empty  =  ~/.cache/glfm
+
+output_dir = ""      # empty  =  ~/.local/share/glfm
 ```
 
 The `config.toml` in the repository shows the defaults. GLFM does not read it
@@ -465,7 +474,7 @@ when running `glfm.tools.compute_nearest_languages` directly.
 import gzip, json
 from pathlib import Path
 
-cache = Path.home() / ".cache/glfm/data/validation/output"
+cache = Path.home() / ".local/share/glfm"
 with gzip.open(cache / "languages_top20.json.gz", "rt") as f:
     languages = json.load(f)
 
@@ -482,7 +491,7 @@ import gzip
 import json
 from pathlib import Path
 
-cache = Path.home() / ".cache/glfm/data/validation/output"
+cache = Path.home() / ".local/share/glfm"
 with gzip.open(cache / "languages_top20.json.gz", "rt") as f:
     languages = json.load(f)
 
@@ -507,7 +516,7 @@ from pathlib import Path
 
 # Both `glfm.download --tier research` and `glfm.run_full_pipeline`
 # write the file here
-cache = Path.home() / ".cache/glfm/data/validation/output"
+cache = Path.home() / ".local/share/glfm"
 
 with gzip.open(cache / "unified_languages.json.gz", "rt") as f:
     languages = json.load(f)

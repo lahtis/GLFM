@@ -80,8 +80,15 @@ directory, not in the repo:
 ├── pipeline_state.json            # Steps that are left of an interrupted run
 ├── backups/                       # Copies of the old database
 ├── validation/                    # validation_report.md/html, errors
-├── validation/output/             # Finished datasets for glfm show and other programs
 └── logs/                          # One log for each run of the pipeline
+```
+
+The finished datasets are in a directory of their own, because the cache can be emptied:
+```text
+~/.local/share/glfm/
+├── unified_languages.json.gz                  # Research dataset
+├── languages_top20.json.gz                    # Consumer dataset
+└── *_validation_report.md/html                # Validation reports, also inside the datasets
 ```
 
 > Note: Bundled data (`iso639_5_glottolog_map.json`, `override_scripts.json`, `uralic_languages.json`) is shipped with the package (`src/glfm/data/`).

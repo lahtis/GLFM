@@ -10,20 +10,23 @@
 
 Only validated datasets are copied: the validation report must have been made of
 the same files, and no validator may have found errors. Otherwise the old files
-stay in the output directory.
+stay in the output directory. The reports are put inside the packed datasets, so
+that they are always with them, and next to them for reading.
 """
 
 import argparse
 import logging
 import os
+import zlib
 from pathlib import Path
 
 from glfm.download import TIER_FILENAMES
 from glfm.error_lists import read_json_object
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
+from glfm.packages import REPORT_FIELDS, add_reports, write_reports
 from glfm.paths import get_data_dir, get_output_dir
-from glfm.tools.generate_report import ERRORS_FILENAME, file_sum
+from glfm.tools.generate_report import ERRORS_FILENAME, REPORT_NAME, file_sum
 
 log = logging.getLogger(__name__)
 
@@ -52,26 +55,41 @@ def check_report(data_dir: Path) -> None:
 
 
 def copy_datasets(data_dir: Path, output_dir: Path) -> list[Path]:
-    """Copy the datasets. The old ones are replaced when all have been copied."""
+    """Copy the datasets with the reports inside them.
+
+    The old ones are replaced when all have been copied.
+    """
     copies = []
     try:
+        reports = {
+            ending: (data_dir / "validation" / f"{REPORT_NAME}{ending}").read_bytes()
+            for ending in REPORT_FIELDS.values()
+        }
+        for directory in (data_dir, Path.home()):
+            if any(str(directory).encode() in text for text in reports.values()):
+                raise DataError(
+                    "The report has directories of this computer. Run first: "
+                    "glfm pipeline --only report", source=REPORT_NAME,
+                )
         output_dir.mkdir(parents=True, exist_ok=True)
         for name in TIER_FILENAMES.values():
+            package = add_reports((data_dir / name).read_bytes(), reports)
             tmp = output_dir / f"{name}.tmp"
             with open(tmp, "wb") as f:
-                f.write((data_dir / name).read_bytes())
+                f.write(package)
                 f.flush()
                 os.fsync(f.fileno())
-            copies.append((tmp, output_dir / name))
-        for tmp, path in copies:
+            copies.append((package, tmp, output_dir / name))
+        for package, tmp, path in copies:
             tmp.replace(path)
-    except OSError as e:
+            write_reports(package, path)
+    except (OSError, EOFError, zlib.error) as e:
         raise OperationalError(
             f"Could not copy the datasets to {output_dir}: {e}",
             source="filesystem",
             kind="transport",
         ) from e
-    return [path for _tmp, path in copies]
+    return [path for _package, _tmp, path in copies]
 
 
 def main() -> int:

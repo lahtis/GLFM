@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 21
+config_version = 22
 
 [sources.iso_639_3]
 
@@ -38,6 +38,8 @@ timeout = 3600
 data_dir = ""        # empty  =  ~/.cache/glfm/data
 
 cache_dir = ""       # empty  =  ~/.cache/glfm
+
+output_dir = ""      # empty  =  ~/.local/share/glfm
 ```
 
 The `config.toml` in the repository shows the defaults. GLFM does not read it
@@ -129,7 +131,7 @@ setting each:
 | `GLFM_HTTP_TIMEOUT` | `http.timeout` |
 | `GLFM_CACHE_DIR` | `paths.cache_dir` |
 | `GLFM_DATA_DIR` | `paths.data_dir` |
-| `GLFM_OUTPUT_SUBDIR` | `paths.output_subdir` |
+| `GLFM_OUTPUT_DIR` | `paths.output_dir` |
 | `GLFM_LOG_LEVEL` | `logging.level` |
 
 - `logging.level` is `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. It does not
@@ -164,8 +166,8 @@ The cache directory is `paths.cache_dir`, or else `$XDG_CACHE_HOME/glfm`, or els
 `~/.cache/glfm`. The data directory is `paths.data_dir`, or else `data/` in the
 cache directory.
 
-The finished datasets are in `paths.output_subdir` in the data directory, by default
-`validation/output/`. The [pipeline](pipeline.md#finished-datasets) and `glfm download` write
+The finished datasets are in `paths.output_dir`, or else `$XDG_DATA_HOME/glfm`, or else
+`~/.local/share/glfm`. They are not in the cache, because it can be emptied. The [pipeline](pipeline.md#finished-datasets) and `glfm download` write
 them there, and `glfm show` reads them.
 
 GLFM never writes to the directory of the program, and does not look for datasets there. It

@@ -5,6 +5,13 @@ from pathlib import Path
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def no_user_directories(monkeypatch, tmp_path_factory):
+    """The tests must not read or write the datasets of the user."""
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path_factory.mktemp("share")))
+    monkeypatch.delenv("GLFM_OUTPUT_DIR", raising=False)
+
+
 @pytest.fixture
 def mini_unified() -> dict:
     """Pieni unified-database testaamiseen."""

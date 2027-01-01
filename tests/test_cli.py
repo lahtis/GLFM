@@ -239,14 +239,13 @@ def test_show_uses_the_dataset_that_exists(data_dir, capsys):
 
 def test_show_reads_only_the_output_directory(monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "config.toml"))
-    monkeypatch.delenv("GLFM_OUTPUT_SUBDIR", raising=False)
-    monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
     monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
     # A dataset of the pipeline that has not been validated, and the work folder
     _write(tmp_path / "unified_languages.json.gz", LANGUAGES)
     monkeypatch.chdir(tmp_path)
     assert cli.main(["show", "aaa"]) == 1
-    output = tmp_path / "validation" / "output"
+    output = tmp_path / "share" / "glfm"
     output.mkdir(parents=True)
     _write(output / "unified_languages.json.gz", LANGUAGES)
     assert cli.main(["show", "aaa"]) == 0
@@ -268,6 +267,7 @@ def test_broken_dataset_is_reported(data_dir, caplog):
 def paths(monkeypatch, tmp_path):
     monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "config.toml"))
     monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path / "data")
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
     return tmp_path
 
 
@@ -290,7 +290,7 @@ def test_about_tells_the_facts_of_the_package(
     for fact in (
         __version__, "Made-up summary", "Made-up author", "MIT",
         "https://example.com/a, b", str(paths / "data"),
-        str(paths / "data" / "validation" / "output"),
+        str(paths / "share" / "glfm"),
         f"{paths / 'config.toml'} (not created",
     ):
         assert fact in text

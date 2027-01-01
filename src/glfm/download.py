@@ -7,8 +7,8 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Download a data package to the output directory of the data (by default
-# ~/.cache/glfm/data/validation/output/).
+# Download a data package to the directory of the datasets (paths.output_dir,
+# by default ~/.local/share/glfm/).
 # Usage:
 #     python3 -m glfm.download                    # consumer
 #     python3 -m glfm.download --tier research    # research
@@ -39,6 +39,7 @@ from glfm.config import (
 from glfm.download_records import read_record, write_record
 from glfm.errors import ConfigError, OperationalError
 from glfm.logs import configure_logging
+from glfm.packages import write_reports
 from glfm.responses import read_complete_response
 from glfm.utils.safe_http import safe_urlopen
 from glfm.utils.safe_http_common import SafeHTTPError
@@ -166,10 +167,11 @@ def _needs_download(output: Path, marker: Path, url: str) -> bool:
 
 def download_data(force: bool = False, tier: str = "consumer") -> Path:
     """
-    Download a data package to the output directory of the data.
+    Download a data package to the directory of the datasets.
 
-    The directory is by default ~/.cache/glfm/data/validation/output/. The
-    other programs read the datasets there.
+    The directory is paths.output_dir, by default ~/.local/share/glfm/. The
+    other programs read the datasets there. The validation reports in the
+    package are written next to it.
 
     The file is saved as-is (.json.gz) — callers decompress it into
     memory when needed.
@@ -307,6 +309,7 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             f.flush()
             os.fsync(f.fileno())
         tmp.replace(output)
+        write_reports(data, output)
         # The main address also when the file came from a mirror, because the
         # mirrors have the same file.
         write_record(marker, {
@@ -330,7 +333,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         prog=prog,
         description=(
             "Download GLFM data to the directory of the datasets "
-            "(default: ~/.cache/glfm/data/validation/output/)."
+            "(default: ~/.local/share/glfm/)."
         ),
     )
     parser.add_argument(

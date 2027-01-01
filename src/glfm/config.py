@@ -47,7 +47,7 @@ log = logging.getLogger(__name__)
 #   15 — added sources.langtags and sources.linguameta
 #   16 — added pos_stats
 #   17 — added sources.cldr.aliases_url
-CONFIG_VERSION = 21
+CONFIG_VERSION = 22
 
 # Addresses and sums of the published datasets. The file is in the package.
 DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
@@ -258,8 +258,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "data_dir": "",
         "cache_dir_name": "glfm",
         "data_subdir": "data",
-        # The finished datasets, in the data directory
-        "output_subdir": "validation/output",
+        # The finished datasets. Empty: output_dir_name in $XDG_DATA_HOME, or
+        # else in ~/.local/share
+        "output_dir": "",
+        "output_dir_name": "glfm",
     },
     "logging": {
         "level": "INFO",
@@ -327,7 +329,7 @@ ENV_MAP = {
     "GLFM_HTTP_TIMEOUT": ("http", "timeout"),
     "GLFM_CACHE_DIR": ("paths", "cache_dir"),
     "GLFM_DATA_DIR": ("paths", "data_dir"),
-    "GLFM_OUTPUT_SUBDIR": ("paths", "output_subdir"),
+    "GLFM_OUTPUT_DIR": ("paths", "output_dir"),
     "GLFM_LOG_LEVEL": ("logging", "level"),
 }
 

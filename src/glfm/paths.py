@@ -58,13 +58,18 @@ def get_data_dir() -> Path:
 def get_output_dir() -> Path:
     """The finished datasets, which the other programs read.
 
-    It is always inside the directories of the user, because the directory of
-    an installed program can be read-only.
+    They are not in the cache, because it can be emptied, and not in the
+    directory of the program, because it can be read-only.
     """
     from glfm.config import load_config
 
-    subdir: str = load_config()["paths"]["output_subdir"]
-    return get_data_dir() / subdir
+    paths = load_config()["paths"]
+    if output_dir := paths["output_dir"]:
+        return Path(output_dir).expanduser().resolve()
+    xdg = os.environ.get("XDG_DATA_HOME")
+    root = Path(xdg) if xdg else Path.home() / ".local" / "share"
+    name: str = paths["output_dir_name"]
+    return root / name
 
 
 def get_wiktextract_path() -> Path:

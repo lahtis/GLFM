@@ -24,7 +24,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
 | files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets, scripts and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
-| output | `glfm.tools.copy_datasets` | Copy the validated datasets to `validation/output/`, from which `glfm show` reads them |
+| output | `glfm.tools.copy_datasets` | Copy the validated datasets and their reports to `~/.local/share/glfm/`, from which `glfm show` reads them |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
 ## Step types
@@ -103,11 +103,14 @@ glfm pipeline --only related merge consumer report output
 
 ## Finished datasets
 
-The output step copies the two packed datasets to `validation/output/` in the data directory.
-`glfm show` and `glfm download` use only that directory, and the other files of the data
-directory are for the pipeline. Only validated datasets are copied: the report must have been
-made of the same files, and no validator may have found errors. Otherwise the step stops and the
-old datasets stay there.
+The output step copies the two packed datasets to the
+[directory of the datasets](configuration.md#directories), by default `~/.local/share/glfm/`.
+`glfm show` and `glfm download` use only that directory. The files of the data directory are
+for the pipeline. Only validated datasets are copied: the report must have been made of the
+same files, and no validator may have found errors. Otherwise the step stops and the old
+datasets stay there.
+
+The step puts the [validation reports inside the datasets](validation.md#reports-in-the-datasets).
 
 ## Backups
 

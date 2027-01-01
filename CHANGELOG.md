@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The validation reports are inside both packed datasets, in the header of the gzip file. The
+  JSON does not change. `glfm download` and the `output` step also write them next to the
+  datasets.
 - **Validation of the scripts:** the `files` step checks the codes and values in `scripts.json`,
   and that the languages have the direction of their default script.
 - **All data in one file:** the new `merge` step of the pipeline adds the writing status, formats,
@@ -54,11 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **Breaking: the finished datasets are in `validation/output/`** in the data directory. `glfm
-  show` reads only them, and `glfm download` saves them there. A dataset that was downloaded
-  with an older version must be downloaded again. The new `output` step of the pipeline copies
-  the datasets there, if the validation found no errors. The new setting is
-  `paths.output_subdir`, and `config_version` is now 21.
+- **Breaking: the finished datasets are in `~/.local/share/glfm/`**, and not in the cache, which
+  can be emptied. `glfm show` reads only them, and `glfm download` saves them there. A dataset
+  that was downloaded with an older version must be downloaded again. The new `output` step of
+  the pipeline copies the datasets there, if the validation found no errors. The new settings
+  are `paths.output_dir` and `paths.output_dir_name`, and `config_version` is now 22.
 - **Breaking: the consumer dataset has no data of lang2vec:** the fields `nearest_languages`,
   `distance_type`, `distance_source`, `distance_bases` and `distance_decimals` are only in the
   research dataset. Use `related_languages` and `region_language` instead. The name of the

@@ -231,19 +231,21 @@ def test_own_dataset_is_replaced_only_with_force(
     assert saved.read_bytes() == DATASET
 
 
-def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
+def test_download_goes_to_the_configured_directory(monkeypatch, tmp_path):
     """The file is saved where the other programs read it."""
     from glfm import paths, show
     from glfm.download import download_data
 
-    data_dir = tmp_path / "my-data"
+    output = tmp_path / "my-datasets"
     settings = tmp_path / "settings" / "config.toml"
     settings.parent.mkdir()
     settings.write_text(NO_SUM)
     monkeypatch.setenv("GLFM_CONFIG", str(settings))
     monkeypatch.setenv("GLFM_CACHE_DIR", str(tmp_path / "cache"))
-    monkeypatch.setenv("GLFM_DATA_DIR", str(data_dir))
-    monkeypatch.delenv("GLFM_OUTPUT_SUBDIR", raising=False)
+    monkeypatch.setenv("GLFM_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("GLFM_OUTPUT_DIR", str(output))
+    # The directory does not depend on where the command is given.
+    monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("GLFM_CONSUMER_SHA256", raising=False)
     monkeypatch.setattr(
         "glfm.download.safe_urlopen",
@@ -252,7 +254,6 @@ def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     paths._get_cache_dir_cached.cache_clear()
     paths._get_data_dir_cached.cache_clear()
     try:
-        output = data_dir / "validation" / "output"
         assert download_data(tier="consumer") == output
         assert show.find_dataset("consumer").parent == output
     finally:
@@ -262,6 +263,7 @@ def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     saved = output / "languages_top20.json.gz"
     assert saved.read_bytes() == DATASET
     assert not (tmp_path / "cache").exists()
+    assert not (tmp_path / "data").exists()
 
 
 def test_help_tells_the_sizes_in_the_settings(monkeypatch, tmp_path, capsys):
@@ -437,3 +439,17 @@ def test_empty_address_fetches_no_download_conf(
     servers.append(FakeResponse(DATASET))
     download_data()
     assert len(conf_servers) == 1
+
+
+def test_reports_of_the_package_are_written_next_to_it(servers, tmp_path):
+    from glfm import packages
+    from glfm.download import download_data
+
+    package = packages.add_reports(DATASET, {".md": b"# Good", ".html": b"<p>"})
+    servers += [FakeResponse(package), FakeResponse(DATASET)]
+    download_data(force=True)
+    report = tmp_path / "languages_top20_validation_report.md"
+    assert report.read_bytes() == b"# Good"
+    # The old report does not stay next to a dataset that has no reports.
+    download_data(force=True)
+    assert not report.exists()

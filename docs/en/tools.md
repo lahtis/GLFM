@@ -23,6 +23,7 @@ python3 -m glfm.tools.research fin --json               # on one line
 | `glfm.tools.run_full_pipeline_test` | Run the build step and some of the validators as a quick test |
 | `glfm.tools.convert_to_msgpack` | Convert a dataset to MessagePack (requires the `data` extra) |
 | `glfm.tools.compress_stdlib` | Compare the sizes of gzipped JSON and gzipped Pickle |
+| `glfm.tools.build_iso_data` | Write the ISO 639-1, 639-2 and 639-3 codes as JSON files, which the pipeline does not use |
 | `glfm.logic.build_extinct_json` | Write a list of extinct, ancient and historical languages |
 | `glfm.loaders.load_cldr_likely_subtags` | Download the CLDR data; `--force` replaces the old file |
 

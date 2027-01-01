@@ -43,6 +43,9 @@ None at the moment.
 
 ## Cleanup
 
+- **`glfm.tools.build_iso_data`:** the pipeline does not use its files, and the address
+  of its fallback source is in the code and not in the settings. Remove the tool or
+  move the address.
 - **Type hints:** `mypy src/glfm` reports errors, which seem to be about the hints and
   not about the behavior.
 - **`ruff`:** the code has not been checked with the rules in `pyproject.toml`.

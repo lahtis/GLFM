@@ -4,10 +4,16 @@
 # config_version tracks the structure of DEFAULT_CONFIG in config.py.
 # Bump it when the structure changes (not on every package release).
 
-config_version = 13
+config_version = 12
 
 [sources.iso_639_3]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
+
+[sources.iso_639_2]
+url = "https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt"
+
+[sources.iso_639_1]
+url = "https://datahub.io/core/language-codes/r/language-codes.csv"
 
 [sources.iso_639_3_names]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3_Name_Index.tab"

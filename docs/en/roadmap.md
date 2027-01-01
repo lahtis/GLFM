@@ -17,8 +17,7 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Known bugs
 
-- **SLSA workflow:** it reads `output/unified/unified_languages.json`, which is not
-  in the repository.
+No known bugs.
 
 ## Accepted limitations
 

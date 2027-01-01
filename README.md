@@ -49,6 +49,7 @@ localization, and NLP workflows.
 | [Validation and reports](docs/en/validation.md) | Checks and reports |
 | [Configuration](docs/en/configuration.md) | `config.toml` and environment variables |
 | [Directory structure](docs/en/directory-structure.md) | Where the files are |
+| [SLSA provenance](docs/en/provenance.md) | Opt-in proof of where the package was built |
 | [Roadmap](docs/en/roadmap.md) | Plans and known bugs |
 
 ---

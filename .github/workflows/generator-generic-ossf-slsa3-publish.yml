@@ -1,37 +1,58 @@
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
+# Build the Python package and sign its SLSA provenance.
+#
+# This is opt-in and does nothing by default. See docs/en/provenance.md.
+#   - One release: run the workflow by hand on the tag of the release.
+#   - Every release: set the repository variable SLSA_PROVENANCE to "true".
+#
+# https://slsa.dev/
+# https://github.com/slsa-framework/slsa-github-generator
 
-# This workflow lets you generate SLSA provenance file for your project.
-# The generation satisfies level 3 for the provenance requirements - see https://slsa.dev/spec/v0.1/requirements
-# The project is an initiative of the OpenSSF (openssf.org) and is developed at
-# https://github.com/slsa-framework/slsa-github-generator.
-# The provenance file can be verified using https://github.com/slsa-framework/slsa-verifier.
-# For more information about SLSA and how it improves the supply-chain, visit slsa.dev.
+name: SLSA provenance (opt-in)
 
-name: SLSA generic generator
 on:
   workflow_dispatch:
   release:
-    types: [created]
+    types: [published]
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || vars.SLSA_PROVENANCE == 'true'
     runs-on: ubuntu-latest
     outputs:
       digests: ${{ steps.hash.outputs.digests }}
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Check that the workflow runs on a tag
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          echo "::error::Run the workflow on the tag of a release."
+          exit 1
 
-      - name: Generate subject for provenance
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build the package
+        run: |
+          python -m pip install build
+          python -m build
+
+      - name: Compute the hashes
         id: hash
         run: |
           set -euo pipefail
-          # Direct hash calculation for the specific file
-          echo "digests=$(sha256sum output/unified/unified_languages.json | base64 -w0)" >> "${GITHUB_OUTPUT}"
+          cd dist
+          echo "digests=$(sha256sum -- * | base64 -w0)" >> "${GITHUB_OUTPUT}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-package
+          path: dist/
+          if-no-files-found: error
 
   provenance:
     needs: [build]
@@ -39,8 +60,25 @@ jobs:
       actions: read
       id-token: write
       contents: write
-    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.0.0
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
     with:
       base64-subjects: "${{ needs.build.outputs.digests }}"
       upload-assets: true
 
+  # The provenance is valid only for these files, so they go to the release too.
+  upload:
+    needs: [build, provenance]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-package
+          path: dist/
+
+      - name: Add the package to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY"

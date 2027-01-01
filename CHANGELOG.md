@@ -47,6 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **SLSA provenance is opt-in:** the workflow runs only by hand or when the
+  repository variable `SLSA_PROVENANCE` is `true`. It builds and signs the Python
+  package; before, it read a file that is not in the repository. See
+  `docs/en/provenance.md`.
 - **`data` extra:** it no longer installs `requests` and `graphviz`, which the code
   does not use. To draw the fallback graph, install the Graphviz program.
 - **`AGENTS.md`:** tests are not needed for a commit that updates the roadmap and

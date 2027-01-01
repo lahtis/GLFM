@@ -154,7 +154,8 @@ A 6-decimal version of `distance`. Use it for precise sorting
 
 ## Related languages
 
-The `related` step of the pipeline writes `related_languages.json`. It does not need
+The `related` step of the pipeline writes `related_languages.json`, and the `merge` step adds
+its fields to the datasets. It does not need
 lang2vec or other packages, and it does not change `nearest_languages`. Build only it with:
 ```bash
 glfm pipeline --only related
@@ -193,7 +194,7 @@ This example is made up:
   only one language for a region, and it can be the language itself. It is empty if the
   region is not known or is the whole world.
 
-Only living written languages are relatives of others, as in the consumer dataset. A
+Only the languages of the consumer dataset are relatives of others. A
 language without relatives in the tree, such as Basque, has an empty list. The order tells
 about the history of the languages, and not how well their speakers understand each other.
 

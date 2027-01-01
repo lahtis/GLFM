@@ -60,20 +60,20 @@ them from memory.
 | `name` | English name |
 | `default_script`, `default_region` | ISO 15924 script and the region |
 | `written_scripts` | All scripts of the language, the default first |
-| `plural_locale`, `plural_rules` | Plural rules of CLDR. Only if `plural_rules.json` exists |
-| `punctuation_locale`, `quotation_marks`, `punctuation_marks` | Marks of CLDR. Only if `punctuation.json` exists |
-| `writing_status`, `sil_unwritten`, `scripts_in_use`, `main_script` | Whether the language is [written](language-tags.md#written-and-unwritten-languages), and its scripts. An empty status is not known. Only if `writing_status.json` exists |
-| `alphabet_locale`, `letters`, `other_letters`, `index_letters` | Letters of CLDR, separated by spaces. Only if `alphabets.json` exists |
-| `native_name` | Name in the language itself. Only if `language_names.json` exists |
-| `text_direction` | `ltr` or `rtl`. Only if `language_formats.json` exists |
-| `date_formats` | Date patterns of CLDR. Only if `language_formats.json` exists |
-| `time_formats` | Time patterns of CLDR. Only if `region_formats.json` exists |
+| `plural_locale`, `plural_rules` | Plural rules of CLDR. Only if the dataset has it or `plural_rules.json` exists |
+| `punctuation_locale`, `quotation_marks`, `punctuation_marks` | Marks of CLDR. Only if the dataset has it or `punctuation.json` exists |
+| `writing_status`, `sil_unwritten`, `scripts_in_use`, `main_script` | Whether the language is [written](language-tags.md#written-and-unwritten-languages), and its scripts. An empty status is not known. Only if the dataset has it or `writing_status.json` exists |
+| `alphabet_locale`, `letters`, `other_letters`, `index_letters` | Letters of CLDR, separated by spaces. Only if the dataset has it or `alphabets.json` exists |
+| `native_name` | Name in the language itself. Only if the dataset has it or `language_names.json` exists |
+| `text_direction` | `ltr` or `rtl`. Only if the dataset has it or `language_formats.json` exists |
+| `date_formats` | Date patterns of CLDR. Only if the dataset has it or `language_formats.json` exists |
+| `time_formats` | Time patterns of CLDR. Only if the dataset has it or `region_formats.json` exists |
 | `format_locales` | The locales of the language in `region_formats.json` |
 | `family`, `glottocode` | Glottolog family and code |
 | `language_type` | `L` living, `E` extinct, `H` historical, `A` ancient, `C` constructed, `S` special |
 | `nearest_languages` | Languages with the most similar structure, the nearest first. They can be unrelated |
-| `lineage_of`, `related_languages` | [Nearest relatives](nearest-languages.md#related-languages), the nearest first. Only if `related_languages.json` exists |
-| `region_language` | Main language of the region, which is usually not a relative. Only if `related_languages.json` exists |
+| `lineage_of`, `related_languages` | [Nearest relatives](nearest-languages.md#related-languages), the nearest first. Only if the dataset has it or `related_languages.json` exists |
+| `region_language` | Main language of the region, which is usually not a relative. Only if the dataset has it or `related_languages.json` exists |
 
 All fields are in [Data structure](data-structure.md), and the errors and exit codes in
 [Output for programs and AI](cli.md#output-for-programs-and-ai).

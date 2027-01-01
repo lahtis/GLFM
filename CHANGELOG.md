@@ -11,9 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Other data of the languages in one file:** the new `package` step of the pipeline puts the
-  data that is not in the datasets, such as the alphabets and the fallback chains, to
-  `language_data.json.gz`. The `files` step checks it. `glfm download` does not change.
+- **All data in one file:** the new `merge` step of the pipeline adds the writing status, formats,
+  own names, plural rules, marks, alphabets, script properties, relatives and fallback chains
+  to the research and consumer datasets as new fields. The old fields do not change. The
+  `files` step checks the merged data, and `glfm show` uses it.
 - **Longer fallback chains:** `related_languages.json` has the new field `region_language`, the
   main language of the region from CLDR. The list of relatives also gets relatives with a code
   of two letters to its end, if the nearest ones have fewer than
@@ -51,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **No sign languages in the consumer dataset:** American Sign Language was there, because it has
+  a script of its own. The groups of Glottolog that are left out are in the new setting
+  `consumer.left_out_groups`, and `config_version` is now 20.
 - **Tests:** the list of the known error kinds no longer has `http_error`, because every
   error in the code gives its own kind.
 - **Pipeline output:** the time limit of a step is no longer shown when the step starts.

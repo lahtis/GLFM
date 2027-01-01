@@ -44,7 +44,8 @@ is left out of the tag.
 ## Fallback
 
 The fallback chain of a language is in
-[`related_languages.json`](nearest-languages.md#related-languages) and has these parts:
+the datasets, in the fields of the [related languages](nearest-languages.md#related-languages).
+It has these parts:
 
 1. The nearest relatives, in `related_languages`.
 2. At the end of the same list, some relatives that have a code of two letters, if the

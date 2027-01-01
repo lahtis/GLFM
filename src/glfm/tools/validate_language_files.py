@@ -33,10 +33,8 @@ from glfm.show import (
     RELATED_FILENAME,
     WRITING_FILENAME,
 )
-from glfm.tools.build_language_package import (
-    PACKAGE_FILENAME,
-    find_package_errors,
-)
+from glfm.tools.build_language_formats import SCRIPTS_FILENAME
+from glfm.tools.merge_language_data import count_differences
 from glfm.tools.validate_datasets import RESEARCH_FILENAME
 
 log = logging.getLogger(__name__)
@@ -202,10 +200,18 @@ def validate_files(data_dir: Path) -> list[str]:
         )
     if RELATED_FILENAME in files:
         errors += _find_unknown_relatives(files[RELATED_FILENAME], languages)
-    if (data_dir / PACKAGE_FILENAME).exists():
-        errors += find_package_errors(data_dir)
-    else:
-        print(f"{NOT_CHECKED} {data_dir / PACKAGE_FILENAME} does not exist")
+    if (data_dir / SCRIPTS_FILENAME).exists():
+        try:
+            files[SCRIPTS_FILENAME] = read_json_object(data_dir / SCRIPTS_FILENAME)
+        except (OperationalError, DataError) as exc:
+            errors.append(str(exc))
+    for name, data in files.items():
+        if count := count_differences(languages, name, data):
+            errors.append(
+                f"{RESEARCH_FILENAME} does not have the data of {name} "
+                f"({count} languages). Merge it: "
+                f"glfm pipeline --only merge consumer"
+            )
     return errors
 
 

@@ -42,6 +42,8 @@ def run(monkeypatch, tmp_path):
     """Return a function that validates the datasets and returns the errors."""
     monkeypatch.setattr(validator, "get_data_dir", lambda: tmp_path)
     monkeypatch.setattr(sys, "argv", ["validate_datasets"])
+    # Not the settings of the user
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
 
     def write(name, data):
         text = json.dumps(data)
@@ -98,6 +100,18 @@ def test_errors_of_the_consumer_dataset(run):
     assert "ddd: must not be in the consumer dataset" in errors
     assert "aaa: unknown nearest languages ['ccc']" in errors
     assert any(error.startswith("aaa: the consumer") for error in errors)
+
+
+def test_relatives_of_the_consumer_dataset(run):
+    related = [{"lang": "bbb"}, {"lang": "ccc"}]
+    research = copy.deepcopy(RESEARCH)
+    consumer = copy.deepcopy(CONSUMER)
+    research["aaa"]["related_languages"] = related
+    consumer["aaa"]["related_languages"] = related[:1]
+    assert run(research, consumer) == []
+    # ccc is extinct, so it is not in the consumer dataset.
+    consumer["aaa"]["related_languages"] = related
+    assert len(run(research, consumer)) == 1
 
 
 def test_too_many_neighbors_of_the_consumer_dataset(monkeypatch):

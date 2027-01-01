@@ -47,7 +47,7 @@ log = logging.getLogger(__name__)
 #   15 — added sources.langtags and sources.linguameta
 #   16 — added pos_stats
 #   17 — added sources.cldr.aliases_url
-CONFIG_VERSION = 19
+CONFIG_VERSION = 20
 
 # Addresses and sums of the published datasets. The file is in the package.
 DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
@@ -220,6 +220,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "checkpoint_interval": 1000,
         "matrix_chunk_size": 128,
     },
+    "consumer": {
+        # Groups of Glottolog whose languages are not in the consumer dataset.
+        # Separated by spaces. By default: Sign Language.
+        "left_out_groups": "sign1238",
+    },
     "related": {
         # Relatives of each language in related_languages.json
         "max_languages": 20,
@@ -308,6 +313,7 @@ ENV_MAP = {
     "GLFM_NEAREST_MATRIX_CHUNK_SIZE": (
         "nearest", "matrix_chunk_size"
     ),
+    "GLFM_CONSUMER_LEFT_OUT_GROUPS": ("consumer", "left_out_groups"),
     "GLFM_RELATED_MAX_LANGUAGES": ("related", "max_languages"),
     "GLFM_RELATED_TWO_LETTER_LANGUAGES": ("related", "two_letter_languages"),
     "GLFM_RELATED_IGNORED_GROUPS": ("related", "ignored_groups"),

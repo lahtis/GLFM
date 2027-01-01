@@ -40,7 +40,8 @@ from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.show import RELATED_FILENAME, WRITING_FILENAME
 from glfm.tools.build_consumer_dataset import (
-    is_living_written_language,
+    consumer_codes,
+    left_out_groups,
     load_unwritten,
 )
 from glfm.tools.build_language_formats import _write_atomically
@@ -127,7 +128,7 @@ def build_related_languages(
     languages: dict,
     macrolanguages: dict[str, str],
     likely_subtags: dict[str, str],
-    unwritten: set[str],
+    relatives: set[str],
     max_languages: int,
     two_letter_languages: int,
     ignored_groups: Iterable[str] = (),
@@ -136,8 +137,8 @@ def build_related_languages(
 
     If the nearest relatives have fewer than two_letter_languages languages with
     a code of two letters, the nearest of the other ones are added to the end.
-    Only living written languages are relatives, as in the consumer dataset.
-    The ignored groups do not make languages relatives.
+    Only the languages in relatives are relatives of others. The ignored groups
+    do not make languages relatives.
     """
     ignored = set(ignored_groups)
     region_languages = find_region_languages(languages, likely_subtags)
@@ -153,7 +154,7 @@ def build_related_languages(
         latitude, longitude = facts.get("latitude"), facts.get("longitude")
         if latitude is not None and longitude is not None:
             places[code] = (float(latitude), float(longitude))
-        if is_living_written_language(languages[code]) and code not in unwritten:
+        if code in relatives:
             for group in lineages[code]:
                 members[group].append(code)
                 if languages[code].get("iso639_1"):
@@ -220,11 +221,16 @@ def main() -> int:
         config = load_config()
         settings = config["related"]
         try:
+            languages = read_json_object(data_dir / UNIFIED_FILENAME)
             result = build_related_languages(
-                read_json_object(data_dir / UNIFIED_FILENAME),
+                languages,
                 load_cldr_macrolanguages(config),
                 load_cldr_likely_subtags(config),
-                load_unwritten(data_dir / WRITING_FILENAME),
+                # Only the languages of the consumer dataset
+                consumer_codes(
+                    languages, load_unwritten(data_dir / WRITING_FILENAME),
+                    left_out_groups(),
+                ),
                 settings["max_languages"],
                 settings["two_letter_languages"],
                 settings["ignored_groups"].split(),

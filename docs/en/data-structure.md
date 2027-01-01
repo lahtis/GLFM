@@ -73,6 +73,26 @@ An unknown fact is an empty string, an empty list, an empty object or `null`.
 See also [Language tags, scripts and fallbacks](language-tags.md), [ISO 639-5 family and group assignment](iso-639-5.md) and the
 [distance fields](nearest-languages.md#distance-fields).
 
+## Merged fields
+
+The `merge` step of the pipeline adds these fields to every language. A field is missing if
+the step that makes its file has not been run.
+
+| Fields | File of the pipeline |
+| :---- | :---- |
+| `writing_status`, `sil_unwritten`, `scripts_in_use`, `main_script` | [`writing_status.json`](language-tags.md#written-and-unwritten-languages) |
+| `text_direction`, `date_locale`, `date_formats`, `date_numbers` | [`language_formats.json`](language-tags.md#text-direction-and-date-formats) |
+| `native_name`, `name_locale` | [`language_names.json`](language-tags.md#own-names-of-the-languages) |
+| `plural_locale`, `plural_rules` | [`plural_rules.json`](language-tags.md#plural-rules) |
+| `punctuation_locale`, `punctuation` | [`punctuation.json`](language-tags.md#quotation-and-punctuation-marks) |
+| `alphabet_locale`, `alphabets` | [`alphabets.json`](language-tags.md#alphabets) |
+| `lineage_of`, `related_languages`, `region_language` | [`related_languages.json`](nearest-languages.md#related-languages) |
+| `region_formats` | [`region_formats.json`](language-tags.md#formats-of-the-regions). The keys are locales |
+| `script_properties` | `scripts.json`. The keys are the scripts in `written_scripts` |
+
+The fields have the same contents as the files. `glfm show --json` shows `punctuation`,
+`alphabets` and `region_formats` only for the default locale.
+
 ---
 
 [Back to the table of contents](README.md)

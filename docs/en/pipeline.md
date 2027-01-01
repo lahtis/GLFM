@@ -2,7 +2,7 @@
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → build consumer → pack language data → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → merge language data → build consumer → validate → report → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -14,8 +14,8 @@ generate ISO → build glottolog → build writing status → build unified → 
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
 | related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
-| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
-| package | `glfm.tools.build_language_package` | Pack the data of the languages that is not in the datasets to one file, `language_data.json.gz` (optional) |
+| merge | `glfm.tools.merge_language_data` | Merge the formats, names, alphabets, relatives and other files of the languages into the research dataset |
+| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages without sign languages, top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
@@ -30,9 +30,9 @@ generate ISO → build glottolog → build writing status → build unified → 
 
 | Type | Steps | If the step fails |
 | :---- | :---- | :---- |
-| required | generate, glottolog, build, compute, consumer | The pipeline stops |
+| required | generate, glottolog, build, compute, merge, consumer | The pipeline stops |
 | validator | bcp47, fallbacks, iso, pos, glotto, datasets, files, report | The pipeline goes on, and ends with an error |
-| optional | pos_stats, formats, related, writing, package, viz | The pipeline goes on |
+| optional | pos_stats, formats, related, writing, viz | The pipeline goes on |
 
 Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
@@ -89,6 +89,16 @@ again when its address changes. If it fails, the old `language_formats.json`,
 The writing step downloads both of its sources every time. If one of them fails, the old
 `writing_status.json` is kept and the pipeline goes on. The build step reads the file to
 [fill in missing scripts](language-tags.md#default-script), so the writing step is before it.
+
+## Merged data
+
+The steps writing, formats and related write files of their own, so that a failure does not
+lose the work of the others. The merge step adds their data to the
+[datasets](data-structure.md#merged-fields). If one of the files is missing or broken, a
+warning tells that it was not merged. If you run one of these steps alone, merge the data too:
+```bash
+glfm pipeline --only related merge consumer datasets files report
+```
 
 ## Backups
 

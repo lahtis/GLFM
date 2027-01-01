@@ -56,7 +56,9 @@
 - The fields of `unified_languages.json` keep their names and meanings, because
   other programs, such as
   [SHL](https://codeberg.org/lahtis/Self_Healing_Localization), read them.
-  New kinds of data go to files of their own. Tell about every change of a
+  The steps of the pipeline write new kinds of data to files of their own, and the
+  merge step adds them to the datasets as new fields, so that all data is in one file.
+  Tell about every change of a
   meaning in the changelog, marked as breaking.
 - Every key of `unified_languages.json` is a language.
 

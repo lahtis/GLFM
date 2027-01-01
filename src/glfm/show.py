@@ -43,6 +43,26 @@ REGIONS_FILENAME = "region_formats.json"
 # Nearest relatives, from glfm.tools.build_related_languages
 RELATED_FILENAME = "related_languages.json"
 
+# The fields of the languages in the files. They are also in the datasets, if
+# glfm.tools.merge_language_data has merged the files into them.
+FILE_FIELDS = {
+    WRITING_FILENAME: (
+        "writing_status", "sil_unwritten", "scripts_in_use", "main_script",
+    ),
+    FORMATS_FILENAME: (
+        "text_direction", "date_locale", "date_formats", "date_numbers",
+    ),
+    NAMES_FILENAME: ("native_name", "name_locale"),
+    PLURALS_FILENAME: ("plural_locale", "plural_rules"),
+    PUNCTUATION_FILENAME: ("punctuation_locale", "punctuation"),
+    ALPHABETS_FILENAME: ("alphabet_locale", "alphabets"),
+    RELATED_FILENAME: ("lineage_of", "related_languages", "region_language"),
+}
+# The field of the datasets that has the data of REGIONS_FILENAME
+REGION_FORMATS_FIELD = "region_formats"
+# Fields that have the data of every locale. Only the default one is shown.
+ALL_LOCALES_FIELDS = ("punctuation", "alphabets", REGION_FORMATS_FIELD)
+
 DIRECTION_NAMES = {"ltr": "left to right", "rtl": "right to left"}
 
 # A language with a script, a region or both: fi-FI, fi_FI, fi-Latn-FI
@@ -94,8 +114,16 @@ def load_dataset(path: Path) -> dict:
     return data
 
 
-def _load_entry(filename: str, code: str) -> dict | None:
-    """Return the entry of a language in an optional file, or None."""
+def _load_entry(filename: str, code: str, entry: dict) -> dict | None:
+    """Return the data of a language that an optional file has, or None.
+
+    The data is taken from the entry of the dataset, if it has been merged there.
+    """
+    if filename == REGIONS_FILENAME:
+        if isinstance(entry.get(REGION_FORMATS_FIELD), dict):
+            return dict(entry[REGION_FORMATS_FIELD])
+    elif all(field in entry for field in FILE_FIELDS[filename]):
+        return {field: entry[field] for field in FILE_FIELDS[filename]}
     path = get_data_dir() / filename
     if not path.exists():
         return None
@@ -108,18 +136,20 @@ def _load_entry(filename: str, code: str) -> dict | None:
         return None
 
 
-def load_formats(code: str) -> dict:
-    """Return the data of a language that is in files of its own.
+def load_formats(code: str, dataset_entry: dict | None = None) -> dict:
+    """Return the data of a language that the steps write to their own files.
 
-    The files are optional. Without them, the result is empty.
+    It comes from the entry of the dataset, or else from the files. Both are
+    optional. Without them, the result is empty.
     """
+    dataset_entry = dataset_entry or {}
     result: dict = {}
     for filename in (
         FORMATS_FILENAME, NAMES_FILENAME, PLURALS_FILENAME, WRITING_FILENAME,
         RELATED_FILENAME,
     ):
-        result.update(_load_entry(filename, code) or {})
-    regions = _load_entry(REGIONS_FILENAME, code)
+        result.update(_load_entry(filename, code, dataset_entry) or {})
+    regions = _load_entry(REGIONS_FILENAME, code, dataset_entry)
     if regions is not None:
         # The times are of the same locale as the dates.
         default = regions.get(result.get("date_locale", ""))
@@ -138,7 +168,7 @@ def load_formats(code: str) -> dict:
         ),
     )
     for filename, locale_field, field, empty in by_locale:
-        entry = _load_entry(filename, code)
+        entry = _load_entry(filename, code, dataset_entry)
         if entry is None:
             continue
         # Only the default locale, because the letters can be thousands.
@@ -397,8 +427,15 @@ def main(
         return 1
 
     code = found[0]
+    formats = load_formats(code, languages[code])
     if args.json or all_data:
-        entry = {**languages[code], **load_formats(code)}
+        entry = {
+            **{
+                field: value for field, value in languages[code].items()
+                if field not in ALL_LOCALES_FIELDS
+            },
+            **formats,
+        }
         if args.neighbors is not None:
             entry["nearest_languages"] = (
                 entry.get("nearest_languages") or []
@@ -412,7 +449,7 @@ def main(
         count = (
             default_neighbors if args.neighbors is None else args.neighbors
         )
-        print(format_language(languages, code, count, load_formats(code)))
+        print(format_language(languages, code, count, formats))
     return 0
 
 

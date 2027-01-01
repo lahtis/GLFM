@@ -4,7 +4,7 @@
 # config_version tracks the structure of DEFAULT_CONFIG in config.py.
 # Bump it when the structure changes (not on every package release).
 
-config_version = 19
+config_version = 20
 
 [sources.iso_639_3]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
@@ -96,6 +96,12 @@ max_neighbors = 100
 decimals = [4, 6]
 checkpoint_interval = 1000
 matrix_chunk_size = 128
+
+[consumer]
+# Used by: python3 -m glfm.tools.build_consumer_dataset
+# Groups of Glottolog whose languages are not in the consumer dataset.
+# Separated by spaces. By default: Sign Language.
+left_out_groups = "sign1238"
 
 [related]
 # Used by: python3 -m glfm.tools.build_related_languages

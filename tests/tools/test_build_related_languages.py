@@ -8,6 +8,7 @@ import pytest
 from glfm import show
 from glfm.errors import OperationalError
 from glfm.tools import build_related_languages as builder
+from glfm.tools.build_consumer_dataset import consumer_codes
 
 
 def _language(lineage=None, place=(None, None), **fields):
@@ -46,7 +47,8 @@ def _build(
     languages=LANGUAGES, macro=None, limit=9, ignored=(), two=0, likely=None,
 ):
     return builder.build_related_languages(
-        languages, macro or {}, likely or {}, {"unw"}, limit, two, ignored
+        languages, macro or {}, likely or {},
+        consumer_codes(languages, {"unw"}, set()), limit, two, ignored
     )
 
 
@@ -152,6 +154,8 @@ def data_dir(monkeypatch, tmp_path):
     monkeypatch.setattr(builder, "get_data_dir", lambda: tmp_path)
     monkeypatch.setattr(builder, "load_cldr_macrolanguages", lambda config: {})
     monkeypatch.setattr(builder, "load_cldr_likely_subtags", lambda config: {})
+    # Not the settings of the user
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
     monkeypatch.setattr(sys, "argv", ["build_related_languages"])
     (tmp_path / "unified_languages.json").write_text(json.dumps(LANGUAGES))
     (tmp_path / "writing_status.json").write_text(

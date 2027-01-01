@@ -39,18 +39,21 @@ STATUS = {
 
 
 @pytest.fixture
-def build(tmp_path):
+def build(monkeypatch, tmp_path):
     """Return a function that builds the dataset and returns it."""
-    def run(status, top_k=20):
+    # Not the settings of the user
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+
+    def run(status, top_k=20, languages=LANGUAGES):
         source = tmp_path / "unified_languages.json"
-        source.write_text(json.dumps(LANGUAGES))
+        source.write_text(json.dumps(languages))
         if status is not None:
             (tmp_path / "writing_status.json").write_text(status)
         output = tmp_path / "out.json"
         packed = tmp_path / "out.json.gz"
         builder.build_consumer_dataset(source, output, packed, top_k)
         # The research dataset keeps all languages.
-        assert json.loads(source.read_text()) == LANGUAGES
+        assert json.loads(source.read_text()) == languages
         result = json.loads(output.read_text())
         assert json.loads(gzip.decompress(packed.read_bytes())) == result
         return result
@@ -83,3 +86,24 @@ def test_missing_status_file_causes_a_warning(build, caplog, status):
     result = build(status)
     assert list(result) == ["aaa", "bbb", "ccc", "ddd", "ggg"]
     assert "glfm.tools.build_writing_status" in caplog.text
+
+
+def test_sign_languages_are_left_out(build, capsys):
+    sign = _language("aaa")
+    sign["glottolog"] = {"lineage": ["asli1244", "sign1238"]}
+    languages = {**LANGUAGES, "sss": sign}
+    languages["ccc"] = _language("sss", "aaa")
+    result = build(json.dumps(STATUS), languages=languages)
+    assert list(result) == ["aaa", "ccc", "ddd", "ggg"]
+    assert _neighbors(result["ccc"]) == ["aaa"]
+    assert "  left_out_group: 1\n" in capsys.readouterr().out
+
+
+def test_merged_data_is_kept_without_the_relatives_that_are_left_out(build):
+    related = [{"lang": code} for code in ("bbb", "ccc", "eee", "ggg")]
+    languages = {**LANGUAGES, "aaa": {
+        **LANGUAGES["aaa"], "native_name": "Alfa", "related_languages": related,
+    }}
+    result = build(json.dumps(STATUS), languages=languages)
+    assert result["aaa"]["native_name"] == "Alfa"
+    assert result["aaa"]["related_languages"] == [{"lang": "ccc"}, {"lang": "ggg"}]

@@ -172,6 +172,32 @@ def test_show_json(dataset, capsys):
     assert len(json.loads(capsys.readouterr().out)["nearest_languages"]) == 1
 
 
+def test_show_uses_the_merged_data_of_the_dataset(data_dir, capsys):
+    merged = {
+        "native_name": "Alfa", "name_locale": "aa",
+        "alphabet_locale": "aa",
+        "alphabets": {"aa": {"letters": "a b"}, "aa-XA": {"letters": "c"}},
+        "region_formats": {"aa": {}, "aa-XA": {}},
+    }
+    _write(
+        data_dir / "unified_languages.json.gz",
+        {"aaa": {**LANGUAGES["aaa"], **merged}},
+    )
+    # An old file does not replace the data of the dataset.
+    (data_dir / "language_names.json").write_text(
+        '{"aaa": {"native_name": "old", "name_locale": "aa"}}'
+    )
+    cli.main(["show", "aaa", "--json"])
+    shown = json.loads(capsys.readouterr().out)
+    assert shown["native_name"] == "Alfa"
+    assert shown["letters"] == "a b"
+    assert shown["format_locales"] == ["aa", "aa-XA"]
+    # The data of every locale is only in the dataset.
+    assert not {"alphabets", "region_formats"} & shown.keys()
+    cli.main(["show", "aaa"])
+    assert "Alfa" in capsys.readouterr().out
+
+
 def test_show_has_the_relatives_if_the_file_exists(dataset, capsys):
     related = [{"lang": "bbb", "group": "g"}, {"lang": "ccc", "group": "g"}]
     (dataset / "related_languages.json").write_text(json.dumps(

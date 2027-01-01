@@ -27,7 +27,9 @@ from glfm.show import WRITING_FILENAME
 from glfm.tools.all_language_tests import validate as validate_scripts
 from glfm.tools.build_consumer_dataset import (
     DEFAULT_TOP_K,
-    is_living_written_language,
+    consumer_codes,
+    filter_relatives,
+    left_out_groups,
     load_unwritten,
 )
 
@@ -88,10 +90,7 @@ def validate_consumer(
     def without_neighbors(entry: dict) -> dict:
         return {k: v for k, v in entry.items() if k != "nearest_languages"}
 
-    expected = {
-        code for code, entry in research.items()
-        if is_living_written_language(entry) and code not in unwritten
-    }
+    expected = consumer_codes(research, unwritten, left_out_groups())
     errors = [
         f"{code}: missing from the consumer dataset"
         for code in sorted(expected - consumer.keys())
@@ -103,7 +102,8 @@ def validate_consumer(
     errors += [
         f"{code}: the consumer dataset has other data than the research dataset"
         for code in sorted(expected & consumer.keys())
-        if without_neighbors(consumer[code]) != without_neighbors(research[code])
+        if without_neighbors(consumer[code])
+        != without_neighbors(filter_relatives(research[code], expected))
     ]
     return errors
 

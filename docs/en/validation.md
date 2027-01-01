@@ -43,8 +43,8 @@ The files are written to `validation/` in the data directory, by default
 - **Language files:** `writing_status.json`, `language_formats.json`, `region_formats.json`,
   `language_names.json`, `plural_rules.json`, `punctuation.json`, `alphabets.json` and
   `related_languages.json` have every language, and the locales that they name have data. The
-  relatives exist, are in order and are not repeated. `language_data.json.gz` has the
-  same data as these files. A file that does not exist is not an
+  relatives exist, are in order and are not repeated. The research
+  dataset has the same data as these files and `scripts.json`. A file that does not exist is not an
   error, because its step is optional, but the report tells that it was not checked.
 
 The validators test that the data is whole and does not contradict itself. They cannot tell

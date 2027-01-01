@@ -1,5 +1,9 @@
 # Consumer and research datasets
 
+Each dataset is one packed JSON file with all data of its languages: also the alphabets,
+formats, own names, plural rules and [fallback chains](language-tags.md#fallback). See
+[Data structure](data-structure.md#merged-fields) for the fields.
+
 ## Download the datasets
 
 Downloading a prebuilt dataset does not require the optional `data` extra.
@@ -51,13 +55,15 @@ makes sense to try again later.
 ## Consumer dataset (top-20 neighbors)
 
 The consumer dataset contains only living written languages, and only such
-languages are their neighbors. These are left out:
+languages are their neighbors and relatives. These are left out:
 - languages that are not living (`language_type` is not `L`)
 - languages without a known script (`written` is `false`)
 - languages that are not written according to
   [`writing_status.json`](language-tags.md#written-and-unwritten-languages). If the status
   is empty, the language is kept, because it is not known. If the file is missing,
   a warning tells that these languages are not left out.
+- sign languages, which are the languages of the Glottolog group in the setting
+  `consumer.left_out_groups`
 
 ```python
 import gzip
@@ -82,7 +88,7 @@ for nb in fin["nearest_languages"]:
 ## Research dataset (up to 100 neighbors)
 
 The research dataset contains all languages of ISO 639-3, also extinct,
-historical, constructed and unwritten ones.
+historical, constructed, unwritten and sign languages.
 
 To look at one language, use [`glfm show`](cli.md#show-a-language).
 
@@ -104,46 +110,6 @@ print(f"neighbors: {len(fin['nearest_languages'])}")  # 100
 for nb in fin["nearest_languages"]:
     print(f"{nb['lang']}: {nb['distance']:.4f}")
 ```
-
-## Other data of the languages
-
-The alphabets, formats, [fallback chains](language-tags.md#fallback) and some other data are
-not in the datasets but in files of their own. The `package` step of the pipeline puts the
-data of all of them to one packed JSON file, `language_data.json.gz` in the data directory.
-Each of them is a part of it:
-
-| Part | Contents |
-| :---- | :---- |
-| `writing_status` | [Written and unwritten languages](language-tags.md#written-and-unwritten-languages) |
-| `language_formats` | [Text directions and date formats](language-tags.md#text-direction-and-date-formats) |
-| `region_formats` | [Formats of the regions](language-tags.md#formats-of-the-regions) |
-| `language_names` | [Own names of the languages](language-tags.md#own-names-of-the-languages) |
-| `plural_rules` | [Plural rules](language-tags.md#plural-rules) |
-| `punctuation` | [Quotation and punctuation marks](language-tags.md#quotation-and-punctuation-marks) |
-| `alphabets` | [Alphabets](language-tags.md#alphabets) |
-| `scripts` | Properties of the scripts |
-| `related_languages` | [Related languages](nearest-languages.md#related-languages) |
-
-```python
-import gzip
-import json
-from pathlib import Path
-
-cache = Path.home() / ".cache" / "glfm" / "data"
-with gzip.open(cache / "language_data.json.gz", "rt", encoding="utf-8") as f:
-    data = json.load(f)
-
-print(data["language_names"]["fin"]["native_name"])
-```
-
-The keys inside the parts are ISO 639-3 codes, and in `scripts` they are ISO 15924 codes. The
-file is made only if the data of every part exists, and otherwise the old file is kept. If you
-build one of the parts again, build this file too:
-```bash
-glfm pipeline --only package files report
-```
-The step prints the size and the SHA-256 sum of the file. The sum changes only if the data
-or the program that packs it changes. `glfm download` does not fetch the file.
 
 ---
 

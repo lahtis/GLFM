@@ -7,6 +7,7 @@ import sys
 import pytest
 
 from glfm.tools import validate_language_files as validator
+from glfm.tools.merge_language_data import merge_language_data
 
 DATES = {"short": "d.M.y"}
 RELATIVE = {"lang": "bbb", "group": "g", "shared_groups": 2, "distance_km": 1}
@@ -60,11 +61,8 @@ def run(monkeypatch, tmp_path):
     """Return a function that validates the files and returns the errors."""
     monkeypatch.setattr(validator, "get_data_dir", lambda: tmp_path)
     monkeypatch.setattr(sys, "argv", ["validate_language_files"])
-    (tmp_path / "unified_languages.json").write_text(
-        '{"aaa": {}, "bbb": {}, "ccc": {}}'
-    )
 
-    def _run(change=None):
+    def _run(change=None, merge=True, database=True):
         files = {
             name: {"aaa": copy.deepcopy(FILES[name]), "bbb": EMPTY[name],
                    "ccc": EMPTY[name]}
@@ -75,6 +73,16 @@ def run(monkeypatch, tmp_path):
         for name, data in files.items():
             (tmp_path / name).write_text(
                 data if isinstance(data, str) else json.dumps(data)
+            )
+        languages = {"aaa": {}, "bbb": {}, "ccc": {}}
+        if merge:
+            languages = merge_language_data(languages, {
+                name: data for name, data in files.items()
+                if isinstance(data, dict)
+            })
+        if database:
+            (tmp_path / "unified_languages.json").write_text(
+                json.dumps(languages)
             )
         code = validator.main()
         path = tmp_path / "validation" / "language_file_errors.json"
@@ -149,13 +157,14 @@ def test_missing_files_are_told_but_not_errors(run, capsys):
     assert "alphabets.json" in text
 
 
-def test_package_is_checked_if_it_exists(run, tmp_path, capsys):
-    run()
-    assert "language_data.json.gz does not exist" in capsys.readouterr().out
-    (tmp_path / "language_data.json.gz").write_bytes(b"broken")
-    errors = run()
-    assert len(errors) == 1
-    assert "language_data.json.gz" in errors[0]
+def test_files_must_be_merged_into_the_dataset(run, tmp_path):
+    (tmp_path / "scripts.json").write_text("{}")
+    errors = run(merge=False)
+    # Also the languages that nothing is known of must have the fields.
+    assert "data of alphabets.json (3 languages)" in "\n".join(errors)
+    assert len(errors) == len(FILES) + 1
+    (tmp_path / "scripts.json").write_text("{")
+    assert ["scripts.json" in error for error in run()] == [True]
 
 
 @pytest.mark.parametrize("content", ["{", "[]"])
@@ -165,6 +174,5 @@ def test_broken_file_is_an_error(run, content):
     ))) == 1
 
 
-def test_database_is_needed(run, tmp_path):
-    (tmp_path / "unified_languages.json").unlink()
-    assert "Could not read" in run()[0]
+def test_database_is_needed(run):
+    assert "Could not read" in run(database=False)[0]

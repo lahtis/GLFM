@@ -16,6 +16,7 @@ import os
 from collections import Counter
 from pathlib import Path
 
+from glfm.config import load_config
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
@@ -37,6 +38,27 @@ def is_living_written_language(lang_data: dict) -> bool:
     if ltype:
         return bool(ltype == "L")
     return True
+
+
+def left_out_groups() -> set[str]:
+    """Return the groups of Glottolog that are not in the consumer dataset."""
+    return set(load_config()["consumer"]["left_out_groups"].split())
+
+
+def consumer_codes(
+    languages: dict, unwritten: set[str], groups: set[str]
+) -> set[str]:
+    """Return the languages of the consumer dataset.
+
+    They are living and written, and not in the groups of Glottolog, which are
+    by default the sign languages.
+    """
+    return {
+        code for code, entry in languages.items()
+        if is_living_written_language(entry)
+        and code not in unwritten
+        and groups.isdisjoint((entry.get("glottolog") or {}).get("lineage") or [])
+    }
 
 
 def load_unwritten(path: Path) -> set[str]:
@@ -91,6 +113,15 @@ def filter_neighbors(
         if len(clean) >= top_k:
             break
     return clean
+
+
+def filter_relatives(entry: dict, codes: set[str]) -> dict:
+    """Leave out the relatives that are not in the consumer dataset."""
+    if "related_languages" not in entry:
+        return entry
+    return {**entry, "related_languages": [
+        item for item in entry["related_languages"] if item["lang"] in codes
+    ]}
 
 
 def _atomic_write_json(path: Path, data: dict) -> None:
@@ -165,10 +196,8 @@ def build_consumer_dataset(
         )
 
     unwritten = load_unwritten(input_path.parent / WRITING_FILENAME)
-    living_cache = {
-        code: is_living_written_language(data) and code not in unwritten
-        for code, data in full_data.items()
-    }
+    codes = consumer_codes(full_data, unwritten, left_out_groups())
+    living_cache = {code: code in codes for code in full_data}
     living_count = sum(1 for v in living_cache.values() if v)
     log.info(
         "Living written languages: %d/%d",
@@ -183,12 +212,13 @@ def build_consumer_dataset(
     for code, data in full_data.items():
         if not living_cache[code]:
             skip_reasons[
-                "unwritten" if is_living_written_language(data)
-                else "not_living_written"
+                "not_living_written" if not is_living_written_language(data)
+                else "unwritten" if code in unwritten
+                else "left_out_group"
             ] += 1
             continue
 
-        entry = dict(data)
+        entry = filter_relatives(dict(data), codes)
         entry["nearest_languages"] = filter_neighbors(
             code, data, top_k, living_cache
         )

@@ -14,6 +14,8 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
   graph is not generated. This needs a source for the parent languages, and it
   changes the values of `fallback`, which other programs read. No step produces
   `written_languages.json` either.
+- **MCP server (later):** let AI assistants that cannot run commands look up
+  language data. Assistants that can run commands use `glfm show --json`.
 
 ## Known bugs
 

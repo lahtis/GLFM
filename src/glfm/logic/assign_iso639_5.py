@@ -50,7 +50,7 @@ def assign_iso639_5(
 
     Glottolog lineage is checked from the most specific languoid upward.
     The family-name map is used when lineage is not available (for example,
-    metadata returned by the Wikidata fallback).
+    metadata that comes from Wikidata).
     """
     mapping = _load_mapping()
     valid_codes = set(iso639_5_groups)

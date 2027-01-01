@@ -21,9 +21,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ### Can lose or damage data
 
-- **Wikidata is used without asking:** `glfm.tools.build_glottolog_json` sends a query
-  to Wikidata if Glottolog does not answer. Too many queries get the user banned,
-  and the result has no lineages. Use Wikidata only with `--wikidata`.
 - **The compute step can continue with old results:** the checkpoint does not notice
   that the languages or `nearest.decimals` have changed.
 

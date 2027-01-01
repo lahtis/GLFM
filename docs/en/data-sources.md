@@ -1,6 +1,6 @@
 # Data Sources & Acknowledgments
 
-- **Glottolog:** Hammarström, Harald & Forkel, Robert & Haspelmath, Martin & Bank, Sebastian. [Glottolog 5.4](https://glottolog.org/download) – classification tree and languoid catalogue; Wikidata is the fallback source.
+- **Glottolog:** Hammarström, Harald & Forkel, Robert & Haspelmath, Martin & Bank, Sebastian. [Glottolog 5.4](https://glottolog.org/download) – classification tree and languoid catalogue; Wikidata is used only with `--wikidata`.
 - **ISO 639-5:** [Library of Congress code list](https://id.loc.gov/vocabulary/iso639-5.html) and [official language coding agency](https://www.loc.gov/standards/iso639-5/).
 - **URIEL / lang2vec:** Typological vector representations.  
 - **ISO 639:** Language code standards (ISO 639-1, 639-2, 639-3, 639-5).  

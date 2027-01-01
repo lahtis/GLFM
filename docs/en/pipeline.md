@@ -7,7 +7,7 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | Step | Module | Description |
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
-| glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue (Wikidata fallback) |
+| glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
@@ -37,6 +37,15 @@ The generate step replaces the old ISO 639 files only when all new ones have bee
 downloaded and have records. If one of them is an error page or is interrupted, the
 step stops and the old files do not change. The build step does not accept an empty
 list of languages.
+
+The glottolog step keeps the old `glottolog.json` if Glottolog does not answer, and the
+pipeline stops. To go on with the old file, run the pipeline with `--skip glottolog`.
+
+Wikidata is never queried automatically, because too many queries get the user banned.
+It is used only if you ask for it, and its data has no lineages:
+```bash
+python3 -m glfm.tools.build_glottolog_json --wikidata
+```
 
 ## Backups
 

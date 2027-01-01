@@ -9,7 +9,8 @@
 # Licensed under the MIT License.
 #
 # Fetch the official Glottolog tree and languoid catalogue.
-# Fallback source: Wikidata SPARQL. Local languoid files take precedence.
+# Local languoid files take precedence. Wikidata SPARQL is used only with
+# --wikidata, because too many queries get the user banned.
 #
 # Output: data/glottolog.json, keyed by ISO 639-3 code (e.g. "fin").
 # Glottocode is a field, not a key.
@@ -569,14 +570,10 @@ def build_glottolog(
         log.info("Using local source: %s", languoids_tree)
         return result(load_from_tree(languoids_tree), "local_languoids_tree")
 
-    try:
-        log.info("No local source — fetching official Glottolog tree and catalogue")
-        data = fetch_from_glottolog(config)
-        log.info("Glottolog tree contains %d ISO-coded languages", len(data))
-        return result(data, "glottolog_official")
-    except (OperationalError, DataError) as exc:
-        log.warning("Glottolog catalogue unavailable (%s); using Wikidata", exc)
-        return result(fetch_from_wikidata(config), "wikidata_fallback")
+    log.info("No local source — fetching official Glottolog tree and catalogue")
+    data = fetch_from_glottolog(config)
+    log.info("Glottolog tree contains %d ISO-coded languages", len(data))
+    return result(data, "glottolog_official")
 
 
 def save_json(path: Path, data: dict) -> None:
@@ -602,12 +599,16 @@ def save_json(path: Path, data: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Build glottolog.json from Glottolog, with a Wikidata fallback."
+            "Build glottolog.json from Glottolog, or from Wikidata with "
+            "--wikidata."
         ),
     )
     parser.add_argument(
         "--wikidata", action="store_true",
-        help="Force Wikidata source (skip local data)",
+        help=(
+            "Query Wikidata instead of Glottolog and local data. The "
+            "result has no lineages, and too many queries get you banned"
+        ),
     )
     parser.add_argument(
         "--output", type=Path, default=None,
@@ -631,13 +632,16 @@ def main() -> int:
             force_wikidata=args.wikidata,
             with_source=True,
         )
-    except OperationalError as exc:
-        log.error("Source error: %s", exc)
-        if exc.retryable:
+    except (OperationalError, DataError) as exc:
+        log.error("Glottolog data was not built: %s", exc)
+        if getattr(exc, "retryable", False):
             log.error("Error is temporary — try again later.")
-        return 1
-    except DataError as exc:
-        log.error("Data error: %s", exc)
+        if output.exists():
+            log.error(
+                "The old file was not changed: %s. To use it, run the "
+                "pipeline with --skip glottolog.",
+                output,
+            )
         return 1
 
     save_json(output, data)

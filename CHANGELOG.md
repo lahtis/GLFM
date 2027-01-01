@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Wikidata:** it is queried only with `build_glottolog_json --wikidata`. It used to be
+  queried also when Glottolog did not answer, which could get the user banned and
+  replaced the lineages with empty ones. Now the step fails, the old
+  `glottolog.json` is kept, and the pipeline stops. Use `--skip glottolog` to go on
+  with the old file.
 - **Broken ISO 639 sources:** an error page in place of a source used to empty the
   list of languages, and the build step then replaced the database with an empty
   one. Now the old files are kept and the step fails. The build step does not accept

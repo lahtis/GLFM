@@ -200,8 +200,8 @@ Congress and Glottolog's compact Newick classification tree plus its
 languoid catalogue. For each language, GLFM checks its Glottocode and then
 walks up the Glottolog lineage, choosing the nearest matching ISO 639-5
 group. The full Glottolog repository archive is not downloaded. If either
-Glottolog data file cannot be fetched, the pipeline falls back to Wikidata
-metadata, which may not include a lineage.
+Glottolog data file cannot be fetched, the step fails and the old
+`glottolog.json` is kept. Use `--skip glottolog` to go on with the old file.
 
 The assignment is necessarily partial: ISO 639-5 contains collection codes,
 not a code for every Glottolog family or language. Unmapped languages keep
@@ -243,7 +243,7 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | Step | Module | Description |
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
-| glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue (Wikidata fallback) |
+| glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
@@ -618,7 +618,7 @@ A 6-decimal version of `distance`. Use it for precise sorting
 
 ## Data Sources & Acknowledgments
 
-- **Glottolog:** Hammarström, Harald & Forkel, Robert & Haspelmath, Martin & Bank, Sebastian. [Glottolog 5.4](https://glottolog.org/download) – classification tree and languoid catalogue; Wikidata is the fallback source.
+- **Glottolog:** Hammarström, Harald & Forkel, Robert & Haspelmath, Martin & Bank, Sebastian. [Glottolog 5.4](https://glottolog.org/download) – classification tree and languoid catalogue; Wikidata is used only with `--wikidata`.
 - **ISO 639-5:** [Library of Congress code list](https://id.loc.gov/vocabulary/iso639-5.html) and [official language coding agency](https://www.loc.gov/standards/iso639-5/).
 - **URIEL / lang2vec:** Typological vector representations.  
 - **ISO 639:** Language code standards (ISO 639-1, 639-2, 639-3, 639-5).  

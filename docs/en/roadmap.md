@@ -17,8 +17,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Known bugs
 
-- **Unused packages:** the `data` extra installs `requests` and `graphviz`, which
-  the code does not import.
 - **SLSA workflow:** it reads `output/unified/unified_languages.json`, which is not
   in the repository.
 

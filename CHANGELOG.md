@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **`data` extra:** it no longer installs `requests` and `graphviz`, which the code
+  does not use. To draw the fallback graph, install the Graphviz program.
 - **`AGENTS.md`:** tests are not needed for a commit that updates the roadmap and
   does not change any code.
 

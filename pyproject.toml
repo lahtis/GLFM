@@ -41,9 +41,7 @@ dev = [
 ]
 data = [
     "numpy>=1.26.0",
-    "requests>=2.28.0",
     "msgpack>=1.0.5",
-    "graphviz>=0.20",
     "lang2vec>=1.1.0",
     # lang2vec imports pkg_resources, which warns in setuptools 80.9+.
     # Pin below 80.9 until lang2vec migrates to

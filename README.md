@@ -480,7 +480,7 @@ Without POS data, `pos_stats` is an empty `{}` for each language.
 
 - **Python 3.11+** (tested through Python 3.14.7)
 - **Core dependencies:** none (pure stdlib)  
-- **Data extra:** `numpy`, `requests`, `msgpack`, `graphviz`, `lang2vec`, `setuptools<80.9`
+- **Data extra:** `numpy`, `msgpack`, `lang2vec`, `setuptools<80.9`
 - **Development extra:** `pytest`, `pytest-cov`, `ruff`, `mypy`, `build`, `twine`
 
 ## Installation

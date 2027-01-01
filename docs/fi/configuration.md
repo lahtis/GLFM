@@ -165,7 +165,7 @@ Välimuistikansio on `paths.cache_dir`, tai muuten `$XDG_CACHE_HOME/glfm`, tai m
 
 Valmiit aineistot ovat kansiossa `paths.output_dir`, tai muuten `$XDG_DATA_HOME/glfm`, tai muuten
 `~/.local/share/glfm`. Ne eivät ole välimuistissa, koska sen voi tyhjentää.
-[Putki](pipeline.md#valmiit-aineistot) ja `glfm download` kirjoittavat ne sinne, ja `glfm show`
+[Putki](pipeline.md#valmiit-aineistot) ja `glfm download --install` kirjoittavat ne sinne, ja `glfm show`
 lukee ne sieltä.
 
 GLFM ei koskaan kirjoita ohjelman omaan kansioon eikä etsi aineistoja sieltä. Kansio voi siis olla

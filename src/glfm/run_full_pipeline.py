@@ -330,7 +330,7 @@ def build_epilog(command: str) -> str:
     lines.append("Notes:")
     lines.append("  - `download` is NOT part of the pipeline.")
     lines.append(
-        "    Use `glfm download --tier consumer|research` "
+        "    Use `glfm download --install --tier consumer|research` "
         "separately."
     )
     lines.append(

@@ -53,7 +53,7 @@ always with the data. The reports are in the extra field of the gzip header, as 
 subfields `GM` and `GH`. Programs that read the JSON skip it, so nothing changes for them. A
 file that is unpacked and packed again loses the reports.
 
-`glfm download` and the output step also write them next to the dataset, for example
+`glfm download --install` and the output step also write them next to the dataset, for example
 `languages_top20_validation_report.md`. To read them from Python:
 
 ```python

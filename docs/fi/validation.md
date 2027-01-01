@@ -53,7 +53,7 @@ kulkee aina datan mukana. Raportit ovat gzip-otsakkeen lisäkentässä alikentti
 lukevat ohjelmat ohittavat ne, joten niille mikään ei muutu. Jos tiedoston purkaa ja pakkaa
 uudelleen, raportit häviävät siitä.
 
-`glfm download` ja vaihe output kirjoittavat ne myös aineiston viereen, esimerkiksi nimellä
+`glfm download --install` ja vaihe output kirjoittavat ne myös aineiston viereen, esimerkiksi nimellä
 `languages_top20_validation_report.md`. Näin luet ne Pythonilla:
 
 ```python

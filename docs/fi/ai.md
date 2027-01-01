@@ -14,7 +14,7 @@ muistinsa varassa. Haku lukee ladatun aineiston eikä käytä verkkoa.
    on tuntematon komento, asennettu versio on liian vanha.
 2. Lataa data kerran. Kuluttaja-aineisto riittää useimpiin tarpeisiin:
    ```bash
-   glfm download
+   glfm download --install
    ```
 3. Tarkista, että se toimii toisen projektin kansiossa:
    ```bash

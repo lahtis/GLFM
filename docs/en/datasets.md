@@ -10,12 +10,12 @@ the [nearest languages](nearest-languages.md) of lang2vec.
 Downloading a prebuilt dataset does not require the optional `data` extra.
 
 ```bash
-python3 -m glfm.download                    # consumer (1,893.5 kB in version 3.0.2)
-python3 -m glfm.download --tier research    # research (4,126.9 kB in version 3.0.2)
+python3 -m glfm.download --install                    # consumer (1,893.5 kB in version 3.0.2)
+python3 -m glfm.download --install --tier research    # research (4,126.9 kB in version 3.0.2)
 ```
 
 > `download` is **not** part of the default pipeline.
-> - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
+> - `download`: use `python3 -m glfm.download --install --tier consumer|research` separately.
 
 - **Broken downloads:** an interrupted download, an error page or a file without
   languages is not saved. The mirror is tried next, and the old file is kept if it
@@ -29,15 +29,17 @@ python3 -m glfm.download --tier research    # research (4,126.9 kB in version 3.
 The `glfm download` and `glfm-download` commands do the same as
 `python3 -m glfm.download`.
 
-- An existing file is downloaded again only if the address in the settings has
-  changed, for example because a new version of GLFM has newer data.
-- A dataset that the pipeline has built is not replaced. Neither is a file from a
-  version of GLFM that did not save the address. Use `--force` to replace them.
+- `glfm download` saves the file to the current directory. If it is there already and is
+  the newest one, it is not downloaded again. Another file with the same name gets `.old` at
+  the end of its name.
+- `glfm download --install` saves the file to the
+  [directory of the datasets](configuration.md#directories), by default `~/.local/share/glfm/`,
+  where `glfm show` reads it. The [validation reports](validation.md#reports-in-the-datasets) in
+  the file are written next to it.
+- `--install` downloads newer data when the address in the settings has changed. It does not
+  replace a different dataset that the pipeline has built, unless you add `--force`.
 - The mirrors under `[download.<tier>.mirrors]` are tried when the first
   address fails.
-- The files are saved to the [directory of the datasets](configuration.md#directories),
-  by default `~/.local/share/glfm/`, compressed as they are. The
-  [validation reports](validation.md#reports-in-the-datasets) in them are written next to them.
 
 To download from Python:
 
@@ -51,7 +53,8 @@ except OperationalError as error:
     print(error, error.retryable)
 ```
 
-`download_data` returns the directory of the file. `retryable` tells whether it
+`download_data` saves the file like `--install` and returns its directory. `download_here`
+saves it to the current directory and returns its path. `retryable` tells whether it
 makes sense to try again later.
 
 ## Consumer dataset
@@ -106,7 +109,7 @@ import gzip
 import json
 from pathlib import Path
 
-# Both `glfm download --tier research` and `glfm pipeline`
+# Both `glfm download --install --tier research` and `glfm pipeline`
 # write the file here
 cache = Path.home() / ".local/share/glfm"
 

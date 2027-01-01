@@ -115,12 +115,22 @@ def test_commands_get_their_arguments(monkeypatch, tmp_path, capsys):
     from glfm import download
 
     calls = []
+    saved = tmp_path / "data.json.gz"
+    saved.write_bytes(b"data")
+    monkeypatch.setattr(
+        download, "download_here",
+        lambda force, tier: calls.append((force, tier)) or saved,
+    )
+    assert cli.main(["download", "--tier", "research", "--force"]) == 0
+    assert calls == [(True, "research")]
+
     monkeypatch.setattr(
         download, "download_data",
         lambda force, tier: calls.append((force, tier)) or tmp_path,
     )
-    assert cli.main(["download", "--tier", "research", "--force"]) == 0
-    assert calls == [(True, "research")]
+    (tmp_path / "languages_top20.json.gz").write_bytes(b"data")
+    assert cli.main(["download", "--install"]) == 0
+    assert calls[1:] == [(False, "consumer")]
 
     assert cli.main(["pipeline", "--list"]) == 0
     assert "generate" in capsys.readouterr().out

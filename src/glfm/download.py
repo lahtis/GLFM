@@ -7,11 +7,13 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Download a data package to the directory of the datasets (paths.output_dir,
-# by default ~/.local/share/glfm/).
+# Download a data package to the current directory, or with --install to the
+# directory of the datasets (paths.output_dir, by default ~/.local/share/glfm/),
+# where glfm show reads it.
 # Usage:
 #     python3 -m glfm.download                    # consumer
 #     python3 -m glfm.download --tier research    # research
+#     python3 -m glfm.download --install
 #     python3 -m glfm.download --force
 #
 # The addresses and sums of the data are in download.conf. The newest one is
@@ -140,11 +142,14 @@ def fetch_download_conf(config: dict) -> dict[str, dict] | None:
     )
 
 
-def _needs_download(output: Path, marker: Path, url: str) -> bool:
+def _needs_download(
+    output: Path, marker: Path, url: str, expected_sha256: str
+) -> bool:
     """Tell whether the file is missing or from another address.
 
-    A file that was not downloaded, such as a dataset that the pipeline has
-    built, is never replaced without --force.
+    A file that is the same as the published one is up to date, wherever it
+    came from. Another file that was not downloaded, such as a dataset that the
+    pipeline has built, is never replaced without --force.
     """
     if not output.exists():
         return True
@@ -153,16 +158,49 @@ def _needs_download(output: Path, marker: Path, url: str) -> bool:
         log.info("Data already exists: %s", output)
         return False
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    if digest == expected_sha256.lower():
+        log.info("The newest data is already here: %s", output)
+        # Later versions of the data can then replace the file.
+        write_record(marker, {"url": url, "sha256": digest})
+        return False
     if record.get("sha256") == digest:
         log.info("The address has changed, downloading again: %s", output)
         return True
     log.warning(
-        "%s was not replaced, because it may be built on this computer or "
-        "downloaded with an older version of GLFM. Use --force to replace it "
-        "with %s",
+        "Nothing was downloaded: %s is not the published file. It may be built "
+        "on this computer. Use --force to replace it with %s",
         output, url,
     )
     return False
+
+
+def _download_settings(tier: str) -> tuple[dict, dict, bool]:
+    """Return the settings, those of the tier, and if they are the newest."""
+    if tier not in TIERS:
+        raise ValueError(f"Unknown tier: {tier}. Choices: {TIERS}")
+
+    config = load_config()
+    fetched = True
+    try:
+        if downloads := fetch_download_conf(config):
+            config = load_config(downloads)
+    except OperationalError as e:
+        fetched = False
+        log.warning("%s Using those of this version of GLFM.", e)
+
+    download_cfg = config["download"].get(tier)
+    if not download_cfg:
+        raise OperationalError(
+            f"Config: download.{tier} is missing. Check config.toml.",
+            source=f"download.{tier}",
+            kind="invalid_response",
+        )
+    # The settings of this version can be older than a saved file.
+    newest = (
+        fetched
+        or download_cfg["url"] != DEFAULT_CONFIG["download"][tier]["url"]
+    )
+    return config, download_cfg, newest
 
 
 def download_data(force: bool = False, tier: str = "consumer") -> Path:
@@ -186,52 +224,85 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
     """
     from glfm.paths import get_output_dir
 
-    if tier not in TIERS:
-        raise ValueError(f"Unknown tier: {tier}. Choices: {TIERS}")
-
-    config = load_config()
-    fetched = True
-    try:
-        if downloads := fetch_download_conf(config):
-            config = load_config(downloads)
-    except OperationalError as e:
-        fetched = False
-        log.warning("%s Using those of this version of GLFM.", e)
+    config, download_cfg, newest = _download_settings(tier)
     output_dir = get_output_dir()
-    filename = TIER_FILENAMES[tier]
-    output = output_dir / filename
+    output = output_dir / TIER_FILENAMES[tier]
     marker = output_dir / f".downloaded_{tier}"
-    source = f"download.{tier}"
 
-    # Get tier-specific config
-    download_cfg = config["download"].get(tier)
-    if not download_cfg:
-        raise OperationalError(
-            f"Config: download.{tier} is missing. Check config.toml.",
-            source=source,
-            kind="invalid_response",
-        )
-
-    # The settings of this version can be older than the saved file.
-    if (
-        not fetched and not force and output.exists()
-        and download_cfg["url"] == DEFAULT_CONFIG["download"][tier]["url"]
-    ):
+    if not newest and not force and output.exists():
         log.warning("Could not check for new data. Keeping %s", output)
         return output_dir
 
     try:
         if not force and not _needs_download(
-            output, marker, download_cfg["url"]
+            output, marker, download_cfg["url"],
+            download_cfg.get("sha256", ""),
         ):
             return output_dir
     except OSError as e:
         raise OperationalError(
-            f"Could not read {output}: {e}",
+            f"Could not check {output}: {e}",
             source="filesystem",
             kind="transport",
         ) from e
 
+    data = _fetch_dataset(tier, download_cfg, config["http"]["user_agent"])
+    try:
+        _save_dataset(data, output_dir, tier, download_cfg["url"])
+    except OSError as e:
+        raise OperationalError(
+            f"Could not write {output}: {e}",
+            source="filesystem",
+            kind="transport",
+        ) from e
+    log.info("Done (%s): %s (%.1f kB)", tier, output, len(data) / 1024)
+    return output_dir
+
+
+def download_here(force: bool = False, tier: str = "consumer") -> Path:
+    """Download a data package to the current directory.
+
+    glfm show does not read it there: download_data() saves the package for it.
+    Another file with the same name is kept with .old at the end of its name.
+
+    Args:
+        force: download also if the newest file is here already
+        tier: "consumer" or "research"
+
+    Returns:
+        Path to the file in the current directory
+    """
+    config, download_cfg, newest = _download_settings(tier)
+    target = Path.cwd() / TIER_FILENAMES[tier]
+    try:
+        saved = target.read_bytes() if target.exists() else b""
+        if saved and not force:
+            if not newest:
+                log.warning("Could not check for new data. Keeping %s", target)
+                return target
+            expected = download_cfg.get("sha256", "").lower()
+            if hashlib.sha256(saved).hexdigest() == expected:
+                log.info("The newest data is already here: %s", target)
+                return target
+        data = _fetch_dataset(tier, download_cfg, config["http"]["user_agent"])
+        if saved and saved != data:
+            old = target.with_name(target.name + ".old")
+            target.replace(old)
+            log.info("The earlier file is now %s", old)
+        _write_file(data, target)
+        log.info("Done (%s): %s", tier, target)
+    except OSError as e:
+        raise OperationalError(
+            f"Could not save {target}: {e}",
+            source="filesystem",
+            kind="transport",
+        ) from e
+    return target
+
+
+def _fetch_dataset(tier: str, download_cfg: dict, user_agent: str) -> bytes:
+    """Return the published data from the main address or a mirror."""
+    source = f"download.{tier}"
     # Try primary URL, then mirrors
     urls = [download_cfg["url"]]
     for _name, url in download_cfg.get("mirrors", {}).items():
@@ -246,7 +317,7 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
         try:
             log.info("Downloading (%s): %s", tier, url)
             request = urllib.request.Request(
-                url, headers={"User-Agent": config["http"]["user_agent"]}
+                url, headers={"User-Agent": user_agent}
             )
             with safe_urlopen(
                 request, timeout=download_cfg["timeout"]
@@ -298,33 +369,31 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             "Set download.%s.sha256 in config.toml for production use.",
             tier, tier,
         )
+    return data
 
-    # Save as-is (.json.gz) — do NOT extract, do NOT delete output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
 
+def _write_file(data: bytes, output: Path) -> None:
+    """Write the file atomically."""
     tmp = output.with_suffix(output.suffix + ".tmp")
-    try:
-        with open(tmp, "wb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        tmp.replace(output)
-        write_reports(data, output)
-        # The main address also when the file came from a mirror, because the
-        # mirrors have the same file.
-        write_record(marker, {
-            "url": download_cfg["url"],
-            "sha256": hashlib.sha256(data).hexdigest(),
-        })
-    except OSError as e:
-        raise OperationalError(
-            f"Could not write {output}: {e}",
-            source="filesystem",
-            kind="transport",
-        ) from e
+    with open(tmp, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    tmp.replace(output)
 
-    log.info("Done (%s): %s (%.1f kB)", tier, output, len(data) / 1024)
-    return output_dir
+
+def _save_dataset(data: bytes, output_dir: Path, tier: str, url: str) -> None:
+    """Save the data, its reports and its address to the datasets."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output = output_dir / TIER_FILENAMES[tier]
+    _write_file(data, output)
+    write_reports(data, output)
+    # The main address also when the file came from a mirror, because the
+    # mirrors have the same file.
+    write_record(output_dir / f".downloaded_{tier}", {
+        "url": url,
+        "sha256": hashlib.sha256(data).hexdigest(),
+    })
 
 
 def main(argv: list[str] | None = None, prog: str | None = None) -> int:
@@ -332,8 +401,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog=prog,
         description=(
-            "Download GLFM data to the directory of the datasets "
-            "(default: ~/.local/share/glfm/)."
+            "Download GLFM data to the current directory, or with --install "
+            "to the directory where glfm show reads it."
         ),
     )
     parser.add_argument(
@@ -341,6 +410,13 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         help=(
             f"Data package: consumer ({sizes['consumer']['size_kt']} kB) "
             f"or research ({sizes['research']['size_mb']} MB)"
+        ),
+    )
+    parser.add_argument(
+        "--install", action="store_true",
+        help=(
+            "Save the data for glfm show to the directory of the datasets "
+            "(default: ~/.local/share/glfm/)"
         ),
     )
     parser.add_argument(
@@ -354,7 +430,11 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     )
 
     try:
-        path = download_data(force=args.force, tier=args.tier)
+        if args.install:
+            directory = download_data(force=args.force, tier=args.tier)
+            output = directory / TIER_FILENAMES[args.tier]
+        else:
+            output = download_here(force=args.force, tier=args.tier)
     except OperationalError as exc:
         log.error("Download error: %s", exc)
         if exc.retryable:
@@ -364,17 +444,11 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         log.error("Invalid argument: %s", exc)
         return 1
 
-    # Report only the downloaded file's size, not the whole cache.
-    filename = TIER_FILENAMES[args.tier]
-    output = path / filename
-    if output.exists():
-        size_kt = output.stat().st_size / 1024
-        print()
-        print(f"Data ({args.tier}): {output}")
-        print(f"Size: {size_kt:.1f} kB")
-    else:
-        print(f"Data ({args.tier}): {path}")
-
+    print()
+    print(f"Data ({args.tier}): {output}")
+    print(f"Size: {output.stat().st_size / 1024:.1f} kB")
+    if not args.install:
+        print("For glfm show, download the data with --install.")
     return 0
 
 

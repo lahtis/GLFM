@@ -16,7 +16,7 @@ the network.
    old.
 2. Download the data once. The consumer dataset is enough for most uses:
    ```bash
-   glfm download
+   glfm download --install
    ```
 3. Check that it works in the folder of another project:
    ```bash

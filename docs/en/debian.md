@@ -1,7 +1,7 @@
 # Debian package and PPA
 
 The folder `debian/` makes the package `glfm`. It has the Python library and the
-commands `glfm` and `glfm-download`, but not the data: fetch it with `glfm download`.
+commands `glfm` and `glfm-download`, but not the data: fetch it with `glfm download --install`.
 Computing the nearest languages needs `lang2vec`, which is not in Debian.
 
 The building tools:

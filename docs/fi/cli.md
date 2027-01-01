@@ -46,7 +46,7 @@ glfm --research fin --neighbors 10
 ```
 Kielen voi antaa samoilla tavoilla kuin komennolle `glfm show`, ja data on aina JSONia. Lisää
 `--json`, jos haluat myös virheet ja kieliluettelot JSONina. Komento tarvitsee tutkimusaineiston:
-`glfm download --tier research`.
+`glfm download --install --tier research`.
 
 ## Tulostus ohjelmille ja tekoälylle
 ```bash
@@ -92,8 +92,10 @@ Väärät valitsimet antavat paluukoodin 2 ja tekstin, eivät JSONia.
 
 ## Aineiston lataaminen
 ```bash
-glfm download                   # kuluttaja-aineisto
-glfm download --tier research
+glfm download                        # kuluttaja-aineisto nykyiseen kansioon
+glfm download --tier research        # tutkimusaineisto nykyiseen kansioon
+glfm download --install              # kuluttaja-aineisto komentoa glfm show varten
+glfm download --install --tier research
 ```
 Katso [Aineistot](datasets.md). Komento `glfm-download` tekee saman.
 

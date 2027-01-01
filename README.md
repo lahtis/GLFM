@@ -176,7 +176,7 @@ The finished datasets are in a directory of their own, because the cache can be 
 > Note: Bundled data (`iso639_5_glottolog_map.json`, `override_scripts.json`, `uralic_languages.json`) is shipped with the package (`src/glfm/data/`).
 
 > `download` is **not** part of the default pipeline.
-> - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
+> - `download`: use `python3 -m glfm.download --install --tier consumer|research` separately.
 > - POS statistics are optional; use `--with-pos` (downloads ~3 GB of raw data if it is missing).
 
 ---
@@ -323,7 +323,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | `glfm --version` | Show the version |
 
 ```bash
-glfm download
+glfm download --install
 glfm show fi
 ```
 
@@ -449,8 +449,8 @@ require the optional `data` extra.
 
 Option A: Download pre-built data (recommended)
 ```bash
-python3 -m glfm.download                    # consumer (1,893.5 kB in version 3.0.2)
-python3 -m glfm.download --tier research    # research (4,126.9 kB in version 3.0.2)
+python3 -m glfm.download --install                    # consumer (1,893.5 kB in version 3.0.2)
+python3 -m glfm.download --install --tier research    # research (4,126.9 kB in version 3.0.2)
 ```
 Option B: Generate data from sources (slow, requires network)
 ```bash
@@ -521,7 +521,7 @@ import gzip
 import json
 from pathlib import Path
 
-# Both `glfm download --tier research` and `glfm pipeline`
+# Both `glfm download --install --tier research` and `glfm pipeline`
 # write the file here
 cache = Path.home() / ".local/share/glfm"
 

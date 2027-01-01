@@ -90,7 +90,8 @@ def find_dataset(tier: str | None = None) -> Path:
             return path
     option = f" --tier {tier}" if tier else ""
     raise OperationalError(
-        f"No dataset in {output_dir}. Download it first: glfm download{option}",
+        f"No dataset in {output_dir}. Download it first: "
+        f"glfm download{option} --install",
         source="filesystem",
         kind="transport",
     )

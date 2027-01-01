@@ -98,7 +98,7 @@ Valmiit aineistot ovat omassa kansiossaan, koska välimuistin voi tyhjentää:
 > Huomaa: ohjelman mukana tuleva data (`iso639_5_glottolog_map.json`, `override_scripts.json`, `uralic_languages.json`) on paketissa (`src/glfm/data/`).
 
 > `download` **ei** kuulu putken oletusvaiheisiin.
-> - `download`: aja erikseen `python3 -m glfm.download --tier consumer|research`.
+> - `download`: aja erikseen `python3 -m glfm.download --install --tier consumer|research`.
 > - Sanaluokkatilastot ovat valinnaisia; käytä valitsinta `--with-pos` (lataa noin 3 Gt raakadataa, jos se puuttuu).
 
 ---

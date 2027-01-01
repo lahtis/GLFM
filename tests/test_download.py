@@ -231,6 +231,30 @@ def test_own_dataset_is_replaced_only_with_force(
     assert saved.read_bytes() == DATASET
 
 
+def test_own_dataset_that_is_the_published_one_is_up_to_date(
+    servers, monkeypatch, tmp_path, caplog
+):
+    from glfm.download import download_data
+
+    saved = tmp_path / "languages_top20.json.gz"
+    saved.write_bytes(DATASET)  # Built here and then published.
+    digest = hashlib.sha256(DATASET).hexdigest()
+    monkeypatch.setenv("GLFM_CONSUMER_SHA256", digest.upper())
+    with caplog.at_level("INFO"):
+        download_data()
+    assert "already here" in caplog.text
+    assert "--force" not in caplog.text
+
+    # The next published data replaces it without --force.
+    monkeypatch.setenv("GLFM_CONSUMER_URL", "https://example.com/new.json.gz")
+    monkeypatch.setenv(
+        "GLFM_CONSUMER_SHA256", hashlib.sha256(OTHER).hexdigest()
+    )
+    servers.append(FakeResponse(OTHER))
+    download_data()
+    assert saved.read_bytes() == OTHER
+
+
 def test_download_goes_to_the_configured_directory(monkeypatch, tmp_path):
     """The file is saved where the other programs read it."""
     from glfm import paths, show
@@ -264,6 +288,97 @@ def test_download_goes_to_the_configured_directory(monkeypatch, tmp_path):
     assert saved.read_bytes() == DATASET
     assert not (tmp_path / "cache").exists()
     assert not (tmp_path / "data").exists()
+
+
+@pytest.fixture
+def here(servers, monkeypatch, tmp_path):
+    """Give the command in a directory that is not that of the datasets."""
+    directory = tmp_path / "here"
+    directory.mkdir()
+    monkeypatch.chdir(directory)
+    return directory
+
+
+NAME = "languages_top20.json.gz"
+
+
+def _publish(monkeypatch, data, address="https://example.com/1.json.gz"):
+    monkeypatch.setenv("GLFM_CONSUMER_URL", address)
+    monkeypatch.setenv(
+        "GLFM_CONSUMER_SHA256", hashlib.sha256(data).hexdigest()
+    )
+
+
+def test_command_downloads_to_the_current_directory(
+    servers, monkeypatch, here, tmp_path, capsys
+):
+    from glfm.download import main
+
+    _publish(monkeypatch, DATASET)
+    servers.append(FakeResponse(DATASET))
+    assert main([]) == 0
+    assert [path.name for path in here.iterdir()] == [NAME]
+    assert (here / NAME).read_bytes() == DATASET
+    assert str(here / NAME) in capsys.readouterr().out
+    assert not (tmp_path / NAME).exists()
+
+    assert main([]) == 0  # Would fail if it downloaded the same file again.
+
+
+def test_install_saves_the_data_for_show(
+    servers, monkeypatch, here, tmp_path, capsys
+):
+    from glfm.download import main
+
+    _publish(monkeypatch, DATASET)
+    servers.append(FakeResponse(DATASET))
+    assert main(["--install"]) == 0
+    assert (tmp_path / NAME).read_bytes() == DATASET
+    assert str(tmp_path / NAME) in capsys.readouterr().out
+    assert list(here.iterdir()) == []
+
+
+def test_own_dataset_does_not_prevent_the_download(
+    servers, monkeypatch, here, tmp_path
+):
+    from glfm.download import main
+
+    (tmp_path / NAME).write_bytes(OTHER)  # As if the pipeline had built it.
+    _publish(monkeypatch, DATASET)
+    servers.append(FakeResponse(DATASET))
+    assert main([]) == 0
+    assert (here / NAME).read_bytes() == DATASET
+    assert (tmp_path / NAME).read_bytes() == OTHER
+
+    servers.append(FakeResponse(DATASET))
+    assert main(["--install", "--force"]) == 0
+    assert (tmp_path / NAME).read_bytes() == DATASET
+
+
+def test_newer_data_replaces_the_file_here(servers, monkeypatch, here):
+    from glfm.download import main
+
+    _publish(monkeypatch, DATASET)
+    servers.append(FakeResponse(DATASET))
+    assert main([]) == 0
+    _publish(monkeypatch, OTHER, "https://example.com/2.json.gz")
+    servers.append(FakeResponse(OTHER))
+    assert main([]) == 0
+    assert (here / NAME).read_bytes() == OTHER
+    assert (here / f"{NAME}.old").read_bytes() == DATASET
+
+
+def test_failed_download_keeps_the_file_in_the_current_directory(
+    servers, monkeypatch, here
+):
+    from glfm.download import main
+
+    (here / NAME).write_bytes(OTHER)
+    _publish(monkeypatch, DATASET)
+    servers += [FakeResponse(b""), FakeResponse(b"")]
+    assert main([]) == 1
+    assert [path.name for path in here.iterdir()] == [NAME]
+    assert (here / NAME).read_bytes() == OTHER
 
 
 def test_help_tells_the_sizes_in_the_settings(monkeypatch, tmp_path, capsys):

@@ -108,7 +108,7 @@ glfm pipeline --only related merge consumer report output
 
 The output step copies the two packed datasets to the
 [directory of the datasets](configuration.md#directories), by default `~/.local/share/glfm/`.
-`glfm show` and `glfm download` use only that directory. The files of the data directory are
+`glfm show` reads only that directory, and `glfm download --install` saves there. The files of the data directory are
 for the pipeline. Only validated datasets are copied: the report must have been made of the
 same files, and no validator may have found errors. Otherwise the step stops and the old
 datasets stay there.
@@ -141,7 +141,7 @@ glfm pipeline --only consumer report output
 ```
 
 > `download` is **not** part of the default pipeline.
-> - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
+> - `download`: use `python3 -m glfm.download --install --tier consumer|research` separately.
 > - POS statistics are optional; use `--with-pos` (downloads ~3 GB of raw data if it is missing).
 
 See [Command line](cli.md) for the options and

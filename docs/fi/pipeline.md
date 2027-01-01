@@ -106,7 +106,8 @@ glfm pipeline --only related merge consumer report output
 ## Valmiit aineistot
 
 Vaihe output kopioi molemmat pakatut aineistot [aineistojen kansioon](configuration.md#kansiot),
-joka on oletuksena `~/.local/share/glfm/`. `glfm show` ja `glfm download` käyttävät vain sitä.
+joka on oletuksena `~/.local/share/glfm/`. `glfm show` lukee vain sitä, ja
+`glfm download --install` tallentaa sinne.
 Datakansion tiedostot ovat putkea varten. Vain tarkistetut aineistot kopioidaan: raportin on oltava
 tehty samoista tiedostoista, eikä mikään tarkistus saa olla löytänyt virheitä. Muuten vaihe
 pysähtyy ja vanhat aineistot jäävät paikoilleen.
@@ -137,7 +138,7 @@ glfm pipeline --only consumer report output
 ```
 
 > `download` **ei** kuulu putken oletusvaiheisiin.
-> - `download`: aja erikseen `python3 -m glfm.download --tier consumer|research`.
+> - `download`: aja erikseen `python3 -m glfm.download --install --tier consumer|research`.
 > - Sanaluokkatilastot ovat valinnaisia; käytä valitsinta `--with-pos` (lataa noin 3 Gt raakadataa, jos se puuttuu).
 
 Valitsimista kerrotaan sivulla [Komentorivi](cli.md) ja tarkistuksista sivulla

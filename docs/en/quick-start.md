@@ -12,8 +12,8 @@ require the optional `data` extra.
 
 Option A: Download pre-built data (recommended)
 ```bash
-python3 -m glfm.download                    # consumer (1,893.5 kB in version 3.0.2)
-python3 -m glfm.download --tier research    # research (4,126.9 kB in version 3.0.2)
+python3 -m glfm.download --install                    # consumer (1,893.5 kB in version 3.0.2)
+python3 -m glfm.download --install --tier research    # research (4,126.9 kB in version 3.0.2)
 ```
 Option B: Generate data from sources (slow, requires network)
 ```bash

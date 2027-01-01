@@ -50,7 +50,7 @@ glfm --research fin --neighbors 10
 ```
 The language can be given in the same ways as to `glfm show`, and the data is always
 JSON. Add `--json` to get the errors and the lists of languages as JSON too. The
-command needs the research dataset: `glfm download --tier research`.
+command needs the research dataset: `glfm download --install --tier research`.
 
 ## Output for programs and AI
 ```bash
@@ -97,8 +97,10 @@ standard error. Wrong options give the exit code 2 and a text, not JSON.
 
 ## Download a dataset
 ```bash
-glfm download                   # consumer
-glfm download --tier research
+glfm download                        # consumer, to the current directory
+glfm download --tier research        # research, to the current directory
+glfm download --install              # consumer, for glfm show
+glfm download --install --tier research
 ```
 See [Datasets](datasets.md). The `glfm-download` command does the same.
 

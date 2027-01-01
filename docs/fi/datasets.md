@@ -10,12 +10,12 @@ Kentistä kerrotaan sivulla [Datan rakenne](data-structure.md#liitetyt-kentät).
 Valmiin aineiston lataaminen ei tarvitse valinnaista lisäosaa `data`.
 
 ```bash
-python3 -m glfm.download                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.2)
-python3 -m glfm.download --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.2)
+python3 -m glfm.download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.2)
+python3 -m glfm.download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.2)
 ```
 
 > `download` **ei** kuulu putken oletusvaiheisiin.
-> - `download`: aja erikseen `python3 -m glfm.download --tier consumer|research`.
+> - `download`: aja erikseen `python3 -m glfm.download --install --tier consumer|research`.
 
 - **Epäonnistuneet lataukset:** keskeytynyttä latausta, virhesivua tai tiedostoa, jossa ei ole
   kieliä, ei tallenneta. Seuraavaksi kokeillaan peilipalvelinta, ja jos sekin epäonnistuu,
@@ -28,15 +28,15 @@ python3 -m glfm.download --tier research    # tutkimusaineisto (4 126,9 kt versi
 
 Komennot `glfm download` ja `glfm-download` tekevät saman kuin `python3 -m glfm.download`.
 
-- Olemassa oleva tiedosto ladataan uudelleen vain, jos asetuksissa oleva osoite on muuttunut,
-  esimerkiksi koska GLFM:n uudessa versiossa on uudempi data.
-- Putken rakentamaa aineistoa ei korvata. Ei myöskään tiedostoa, jonka on ladannut niin vanha
-  GLFM:n versio, ettei se tallentanut osoitetta. Valitsin `--force` korvaa ne.
+- `glfm download` tallentaa tiedoston siihen kansioon, jossa olet. Jos siellä on jo uusin
+  tiedosto, sitä ei ladata uudelleen. Muun samannimisen tiedoston nimen loppuun lisätään `.old`.
+- `glfm download --install` tallentaa tiedoston [aineistojen kansioon](configuration.md#kansiot),
+  joka on oletuksena `~/.local/share/glfm/` ja josta `glfm show` lukee sen. Tiedoston sisällä
+  olevat [tarkistusraportit](validation.md#raportit-aineistojen-sisällä) kirjoitetaan sen viereen.
+- `--install` lataa uudemman datan, kun asetuksissa oleva osoite on muuttunut. Se ei korvaa
+  putken rakentamaa erilaista aineistoa, ellet lisää valitsinta `--force`.
 - Kohdan `[download.<tier>.mirrors]` peilipalvelimia kokeillaan, kun ensimmäinen osoite ei
   toimi.
-- Tiedostot tallennetaan pakattuina [aineistojen kansioon](configuration.md#kansiot), joka on
-  oletuksena `~/.local/share/glfm/`. Niiden sisällä olevat
-  [tarkistusraportit](validation.md#raportit-aineistojen-sisällä) kirjoitetaan niiden viereen.
 
 Lataaminen Pythonista:
 
@@ -50,7 +50,8 @@ except OperationalError as error:
     print(error, error.retryable)
 ```
 
-`download_data` palauttaa tiedoston kansion. `retryable` kertoo, kannattaako myöhemmin yrittää
+`download_data` tallentaa tiedoston kuten `--install` ja palauttaa sen kansion. `download_here`
+tallentaa sen nykyiseen kansioon ja palauttaa sen polun. `retryable` kertoo, kannattaako myöhemmin yrittää
 uudelleen.
 
 ## Kuluttaja-aineisto
@@ -105,7 +106,7 @@ import gzip
 import json
 from pathlib import Path
 
-# Sekä `glfm download --tier research` että `glfm pipeline`
+# Sekä `glfm download --install --tier research` että `glfm pipeline`
 # kirjoittavat tiedoston tänne
 cache = Path.home() / ".local/share/glfm"
 

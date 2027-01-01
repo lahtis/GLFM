@@ -99,7 +99,7 @@ The finished datasets are in a directory of their own, because the cache can be 
 > Note: Bundled data (`iso639_5_glottolog_map.json`, `override_scripts.json`, `uralic_languages.json`) is shipped with the package (`src/glfm/data/`).
 
 > `download` is **not** part of the default pipeline.
-> - `download`: use `python3 -m glfm.download --tier consumer|research` separately.
+> - `download`: use `python3 -m glfm.download --install --tier consumer|research` separately.
 > - POS statistics are optional; use `--with-pos` (downloads ~3 GB of raw data if it is missing).
 
 ---

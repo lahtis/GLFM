@@ -11,9 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking: `glfm download` saves to the current directory.** The new option `--install` saves
+  the data to `~/.local/share/glfm/`, where `glfm show` reads it. Before this, an own dataset
+  there could prevent the download. `download_data()` works as before, and the new
+  `download_here()` saves to the current directory.
 - **New data:** `glfm download` fetches the datasets of release 3.0.2, which have all data of
   the languages, such as the alphabets, own names and related languages. The documentation has
   the figures of this data.
+
+### Fixed
+
+- **`glfm download --install`:** a dataset that was built on this computer and is the same as the
+  published one is up to date. It used to cause a warning to use `--force`, and newer data
+  did not replace it.
 
 ## [3.0.1] — 2027-01-01
 

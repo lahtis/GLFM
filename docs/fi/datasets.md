@@ -10,8 +10,8 @@ Kentistä kerrotaan sivulla [Datan rakenne](data-structure.md#liitetyt-kentät).
 Valmiin aineiston lataaminen ei tarvitse valinnaista lisäosaa `data`.
 
 ```bash
-python3 -m glfm.download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.2)
-python3 -m glfm.download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.2)
+python3 -m glfm.download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.3)
+python3 -m glfm.download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.3)
 ```
 
 > `download` **ei** kuulu putken oletusvaiheisiin.

@@ -125,7 +125,7 @@ The value depends on `distance_type`:
 URIEL (the underlying database) covers 3,764 of the 7,282 written languages in GLFM.
 Languages not in URIEL receive an empty `nearest_languages` list.
 
-In the data of version 3.0.2:
+In the data of version 3.0.3:
 - 7,282 written languages total
 - 3,764 have URIEL feature vectors
 - 3,518 written languages are missing from URIEL

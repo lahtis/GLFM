@@ -10,8 +10,8 @@ the [nearest languages](nearest-languages.md) of lang2vec.
 Downloading a prebuilt dataset does not require the optional `data` extra.
 
 ```bash
-python3 -m glfm.download --install                    # consumer (1,893.5 kB in version 3.0.2)
-python3 -m glfm.download --install --tier research    # research (4,126.9 kB in version 3.0.2)
+python3 -m glfm.download --install                    # consumer (1,893.5 kB in version 3.0.3)
+python3 -m glfm.download --install --tier research    # research (4,126.9 kB in version 3.0.3)
 ```
 
 > `download` is **not** part of the default pipeline.

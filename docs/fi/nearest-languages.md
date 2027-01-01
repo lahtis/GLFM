@@ -119,7 +119,7 @@ Luettelee tietolähteet, joista etäisyys on laskettu. Arvo riippuu kentästä `
 URIEL, johon laskenta perustuu, kattaa 3 764 GLFM:n 7 282 kirjoitetusta kielestä. Kielillä, joita ei ole
 URIELissa, on tyhjä `nearest_languages`.
 
-Datan versiossa 3.0.2:
+Datan versiossa 3.0.3:
 - kirjoitettuja kieliä on yhteensä 7 282
 - 3 764 kielellä on URIELin piirrevektori
 - 3 518 kirjoitettua kieltä puuttuu URIELista

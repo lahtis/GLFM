@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.1] — 2027-01-01
+
 ### Added
 
 - **Documentation in Finnish:** `docs/fi/` has all pages of `docs/en/`. Tests check that both

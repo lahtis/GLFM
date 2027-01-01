@@ -238,6 +238,32 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
 - `iso639_5` is an ISO 639-5 family/group code when the Glottolog lineage
   maps to one (e.g. `urj` for Uralic); it is empty when the data has no
   unambiguous match.
+- `official_name` is the name in `wiktionary_languages.json`, or else `name`.
+- `glottolog` contains the Glottolog metadata: `glottocode`, `iso639_3`,
+  `family`, `macroarea`, `latitude`, `longitude`, `lineage`, `lineage_names`
+  and `status`. `lineage` goes from the nearest group up to the family.
+- `pos_stats` contains the number of Wiktionary entries for each part of speech.
+  See [POS statistics](docs/en/pos-statistics.md).
+
+An unknown fact is an empty string, an empty list, an empty object or `null`.
+
+### Merged fields
+
+The `merge` step of the pipeline adds the text directions, formats, own names, alphabets,
+relatives and other data to every language. A field is missing if the step that makes its
+file has not been run.
+
+| Fields | File of the pipeline |
+| :---- | :---- |
+| `writing_status`, `sil_unwritten`, `scripts_in_use`, `main_script` | [`writing_status.json`](docs/en/language-tags.md#written-and-unwritten-languages) |
+| `text_direction`, `date_locale`, `date_formats`, `date_numbers` | [`language_formats.json`](docs/en/language-tags.md#text-direction-and-date-formats) |
+| `native_name`, `name_locale` | [`language_names.json`](docs/en/language-tags.md#own-names-of-the-languages) |
+| `plural_locale`, `plural_rules` | [`plural_rules.json`](docs/en/language-tags.md#plural-rules) |
+| `punctuation_locale`, `punctuation` | [`punctuation.json`](docs/en/language-tags.md#quotation-and-punctuation-marks) |
+| `alphabet_locale`, `alphabets` | [`alphabets.json`](docs/en/language-tags.md#alphabets) |
+| `lineage_of`, `related_languages`, `region_language` | [`related_languages.json`](docs/en/nearest-languages.md#related-languages) |
+| `region_formats` | [`region_formats.json`](docs/en/language-tags.md#formats-of-the-regions). The keys are locales |
+| `script_properties` | [`scripts.json`](docs/en/language-tags.md#table-of-scripts). The keys are the scripts in `written_scripts` |
 
 ### ISO 639-5 family and group assignment
 
@@ -253,6 +279,8 @@ The assignment is necessarily partial: ISO 639-5 contains collection codes,
 not a code for every Glottolog family or language. Unmapped languages keep
 an empty `iso639_5` value. In a full-pipeline run on 2026-11-21, GLFM
 assigned a code to 5,311 of 7,928 languages.
+
+See [ISO 639-5 assignment](docs/en/iso-639-5.md) for the order in which the matches are looked for.
 
 **Distance fields:**
 
@@ -287,7 +315,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
-| generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
+| generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources and write their codes to `iso_639_*_generated.json` |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
 | writing | `glfm.tools.build_writing_status` | Tell which languages are written and in which scripts, from the data of SIL and Google (optional) |
 | pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
@@ -308,6 +336,10 @@ generate ISO → build glottolog → build writing status → build unified → 
 | output | `glfm.tools.copy_datasets` | Copy the validated datasets and their reports to `~/.local/share/glfm/`, from which `glfm show` reads them |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
+The output step does not copy datasets that have errors. See
+[Pipeline overview](docs/en/pipeline.md) for what happens when a step fails and for the backups,
+and [Validation and reports](docs/en/validation.md) for the checks.
+
 ---
 
 ## CLI
@@ -326,6 +358,30 @@ generate ISO → build glottolog → build writing status → build unified → 
 glfm download --install
 glfm show fi
 ```
+
+### Show a language
+```bash
+glfm show fi                    # ISO 639-1, 639-2 or 639-3 code
+glfm show fi-Latn-FI            # language tag; fi-FI and fi_FI work too
+glfm show finn1318              # Glottocode
+glfm show Northern Sami         # the whole English name
+glfm show Greek                 # part of a name: lists the languages
+glfm show fin --neighbors 10
+glfm show fin --json            # all data, for programs and AI
+```
+The research dataset is used if it exists, and otherwise the consumer dataset. Choose one
+with `--tier`. See [Command line](docs/en/cli.md) for the JSON output and the exit codes, and
+[Use with AI assistants](docs/en/ai.md) for instructions to copy to other projects.
+
+### Download a dataset
+```bash
+glfm download                        # consumer, to the current directory
+glfm download --tier research        # research, to the current directory
+glfm download --install              # consumer, for glfm show
+glfm download --install --tier research
+```
+
+### Build the datasets
 
 `glfm pipeline` does the same as `python3 -m glfm.run_full_pipeline`, which the
 examples below use, and takes the same options.
@@ -357,7 +413,7 @@ python3 -m glfm.run_full_pipeline --list --with-pos
 ```bash
 python3 -m glfm.run_full_pipeline --skip compute
 ```
-The build step writes the datasets anew with empty `nearest_languages` lists.
+The build step writes the research dataset anew with empty `nearest_languages` lists.
 Without the compute step they stay empty.
 ### Continue an interrupted run
 ```bash
@@ -433,6 +489,10 @@ by itself: copy it to the path above, or set `GLFM_CONFIG` to its path.
   `[download.consumer]` or `[download.research]`, change `sha256` too, or set it to `""`
   to leave the sum unchecked. If an old configuration file causes a mismatch, remove
   its `url`, `sha256` and mirrors.
+
+See [Configuration](docs/en/configuration.md) for the order of the settings, all environment
+variables and the directories.
+
 ---
 
 ## Quick Start
@@ -460,6 +520,14 @@ python3 -m glfm.run_full_pipeline
 To download only the ISO 639 and Glottolog sources, without building the
 datasets, use `--only generate glottolog`.
 
+`glfm download --install` and the pipeline save the finished datasets to
+`~/.local/share/glfm/`. `.local` is a hidden directory. To open the directory on a Linux
+desktop:
+```bash
+xdg-open ~/.local/share/glfm
+```
+`glfm --about` shows the directory in use. Without `--install`, the file is saved to the
+current directory. See [Consumer and research datasets](docs/en/datasets.md) for the details.
 
 ### 3. (Optional) Generate or rebuild the datasets
 
@@ -493,6 +561,10 @@ print(fin["related_languages"][:5])  # 5 nearest relatives
 ```
 
 ### 5. Consumer dataset
+
+The consumer dataset contains only living and constructed written languages, without sign
+languages. It has all fields of the research dataset except the ones of lang2vec.
+
 ```python
 import gzip
 import json
@@ -515,6 +587,9 @@ print(fin["region_language"])
 ```
 
 ### 6. Research dataset (up to 100 neighbors)
+
+The research dataset contains all languages of ISO 639-3, also extinct, historical,
+constructed, unwritten and sign languages.
 
 ```python
 import gzip
@@ -582,7 +657,7 @@ If you only need the package and pre-built data:
 ```bash
 pip install glfm
 ```
-Then download the data (see Quick Start).
+Then download the data (see [Quick Start](#quick-start)).
 
 To generate datasets or compute nearest-language data from sources, install
 the optional data dependencies:
@@ -597,8 +672,8 @@ pip install "glfm[data]"
 ```bash
 git clone https://codeberg.org/lahtis/GLFM.git
 cd GLFM
-python3 -m venv .venv
-source .venv/bin/activate    # Linux/macOS
+python3 -m venv venv
+source venv/bin/activate    # Linux/macOS
 # venv\Scripts\activate     # Windows
 
 # Install package in editable mode
@@ -681,6 +756,16 @@ A 6-decimal version of `distance`. Use it for precise sorting
 
 ---
 
+## Related languages
+
+`related_languages` has the nearest relatives of the language: first the ones that share the
+most groups in the family tree of Glottolog, and then the nearest on the map. It is in both datasets, and
+it is also the [fallback chain](docs/en/language-tags.md#fallback) of the language.
+`region_language` is the main language of the region of the language. See
+[Related languages](docs/en/nearest-languages.md#related-languages) for the fields.
+
+---
+
 ## Data Sources & Acknowledgments
 
 - **Glottolog:** Hammarström, Harald & Forkel, Robert & Haspelmath, Martin & Bank, Sebastian. [Glottolog 5.4](https://glottolog.org/download) – classification tree and languoid catalogue; Wikidata is used only with `--wikidata`.
@@ -703,4 +788,4 @@ A 6-decimal version of `distance`. Use it for precise sorting
 ## License
 
 Copyright © 2026 Tuomas Lähteenmäki  
-MIT License. See LICENSE for details.
+MIT License. See [LICENSE](LICENSE) for details.

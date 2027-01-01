@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation:** the README tells the same as `docs/en/`. It has the merged fields, the
+  related languages, the directory of the datasets and examples of `glfm show` and
+  `glfm download`, and its sections link to the pages that tell more.
+
 ## [3.0.4] — 2027-01-01
 
 ### Added

@@ -236,3 +236,36 @@ def test_research_needs_a_language(data_dir, capsys):
         cli.main(["--research"])
     assert error.value.code == 2
     assert "usage: glfm --research " in capsys.readouterr().err
+
+
+def test_find_by_part_puts_the_starts_of_words_first():
+    languages = {
+        "aaa": {"name": "Xgreek"},
+        "bbb": {"name": "Old Greek (to 1)"},
+        "ccc": {"name": "Greek Two"},
+        "ddd": {"name": "Other", "official_name": "Greekish"},
+        "eee": {"name": "Else"},
+        "fff": {},
+    }
+    found = show.find_by_part(languages, " GREEK")
+    assert found == ["ccc", "bbb", "ddd", "aaa"]
+    assert show.find_by_part(languages, "(to") == ["bbb"]
+    assert show.find_by_part(languages, " ") == []
+
+
+@pytest.mark.parametrize("command", [["show"], ["--research"]])
+def test_part_of_a_name_lists_the_languages(dataset, capsys, command):
+    assert cli.main([*command, "alph"]) == 1
+    output = capsys.readouterr()
+    # One match is listed too, and its data is not shown.
+    assert output.out == ""
+    assert "  Alpha (aaa)" in output.err
+
+
+def test_the_list_has_a_limit(dataset, monkeypatch, capsys):
+    monkeypatch.setenv("GLFM_SHOW_MATCHES", "1")
+    assert cli.main(["show", "sam"]) == 1
+    text = capsys.readouterr().err
+    assert "Same (ccc)" in text
+    assert "Same (ddd)" not in text
+    assert "and 1 more" in text

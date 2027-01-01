@@ -4,7 +4,7 @@
 # config_version tracks the structure of DEFAULT_CONFIG in config.py.
 # Bump it when the structure changes (not on every package release).
 
-config_version = 8
+config_version = 9
 
 [sources.iso_639_3]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
@@ -76,6 +76,8 @@ matrix_chunk_size = 128
 [show]
 # Nearest languages that `glfm show` prints
 neighbors = 5
+# Languages that `glfm show` lists when only a part of the name matches
+matches = 20
 
 [http]
 # user_agent is built from __version__ in config.py — do not override here.

@@ -35,7 +35,8 @@ log = logging.getLogger(__name__)
 #   6 — added sources.glottolog.tree_url and csv_url
 #   7 — added nearest.matrix_chunk_size
 #   8 — added show.neighbors
-CONFIG_VERSION = 8
+#   9 — added show.matches
+CONFIG_VERSION = 9
 
 # Default configuration — overridden by config.toml and env vars
 DEFAULT_CONFIG = {
@@ -148,6 +149,7 @@ DEFAULT_CONFIG = {
     },
     "show": {
         "neighbors": 5,
+        "matches": 20,
     },
     "http": {
         # User-Agent built from version — not hardcoded
@@ -206,6 +208,7 @@ ENV_MAP = {
         "nearest", "matrix_chunk_size"
     ),
     "GLFM_SHOW_NEIGHBORS": ("show", "neighbors"),
+    "GLFM_SHOW_MATCHES": ("show", "matches"),
     "GLFM_USER_AGENT": ("http", "user_agent"),
     "GLFM_HTTP_TIMEOUT": ("http", "timeout"),
     "GLFM_CACHE_DIR": ("paths", "cache_dir"),
@@ -329,7 +332,7 @@ def _parse_env_value(key: str, value: str):
     # Integer-valued keys
     int_keys = (
         "_TIMEOUT", "_NEIGHBORS", "_CHECKPOINT_INTERVAL",
-        "_SIZE_KT", "_SIZE_MB",
+        "_SIZE_KT", "_SIZE_MB", "_MATCHES",
     )
     if any(key.endswith(suffix) for suffix in int_keys):
         try:

@@ -19,6 +19,7 @@ glfm show fi                    # ISO 639-1, 639-2 or 639-3 code
 glfm show fi-Latn-FI            # language tag; fi-FI and fi_FI work too
 glfm show finn1318              # Glottocode
 glfm show Northern Sami         # the whole English name
+glfm show Greek                 # part of a name: lists the languages
 glfm show fin --neighbors 10
 glfm show fin --json            # all data
 ```
@@ -29,6 +30,10 @@ glfm show fin --json            # all data
   too.
 - Codes are looked up before names. If several languages have the same name, they
   are listed, and you can choose one by its code.
+- If nothing matches, the languages whose name contains the text are listed with
+  their codes. The data is not shown even if there is only one, so that a program
+  that gives a wrong code does not get another language. `show.matches` in the
+  [settings](configuration.md) is the length of the list.
 - Unknown facts are left out of the summary.
 - `show.neighbors` in the [settings](configuration.md) is the number of nearest
   languages in the summary. With `--json`, all of them are printed unless you use

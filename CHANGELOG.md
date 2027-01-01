@@ -71,8 +71,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `research.py` does, but also finds languages by other codes and names.
 - **`glfm --about`:** shows the version, author, license and links, and the paths of
   the settings and the data. `glfm --version` shows only the version.
+- **Search by a part of a name:** `glfm show Greek` and `glfm --research Greek` list
+  the languages whose name contains the text. `show.matches` and
+  `GLFM_SHOW_MATCHES` are the length of the list.
 - **`show.neighbors`** and `GLFM_SHOW_NEIGHBORS`: the number of nearest languages
-  that `glfm show` prints. `config_version` is now 8.
+  that `glfm show` prints. `config_version` is now 9.
 - **Documentation:** `docs/en/language-tags.md` and `docs/en/tools.md`, all
   environment variables, the step types and the checks of the validators.
 - **Roadmap:** `docs/en/roadmap.md` lists the plans, the known bugs and

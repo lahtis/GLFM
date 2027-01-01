@@ -114,6 +114,27 @@ def find_languages(languages: dict, query: str) -> list[str]:
     return []
 
 
+def find_by_part(languages: dict, query: str) -> list[str]:
+    """Return the codes of the languages whose name contains the query.
+
+    The names in which a word starts with the query come first.
+    """
+    wanted = query.strip().casefold()
+    if not wanted:
+        return []
+    word_start = re.compile(rf"\b{re.escape(wanted)}")
+    found = []
+    for code, entry in languages.items():
+        names = [
+            str(entry.get(field) or "").casefold()
+            for field in ("name", "official_name")
+        ]
+        if any(wanted in name for name in names):
+            starts = any(word_start.search(name) for name in names)
+            found.append((not starts, names[0], code))
+    return [code for _later, _name, code in sorted(found)]
+
+
 def _name(languages: dict, code: str) -> str:
     name = languages.get(code, {}).get("name")
     return f"{name} ({code})" if name else code
@@ -157,7 +178,8 @@ def format_language(languages: dict, code: str, neighbors: int) -> str:
 
 
 def main(argv: list[str] | None = None, prog: str | None = None) -> int:
-    default_neighbors = load_config()["show"]["neighbors"]
+    settings = load_config()["show"]
+    default_neighbors = settings["neighbors"]
     parser = argparse.ArgumentParser(
         prog=prog,
         description="Show the data of a language.",
@@ -201,6 +223,18 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     found = find_languages(languages, query)
     if not found:
         print(f"Language not found: {query}", file=sys.stderr)
+        # Only a list, even for one name: a program that gives an unknown code
+        # must not get another language.
+        similar = find_by_part(languages, query)
+        if similar:
+            print("Names that contain it:", file=sys.stderr)
+            shown = similar[:max(settings["matches"], 0)]
+            for code in shown:
+                print(f"  {_name(languages, code)}", file=sys.stderr)
+            if len(similar) > len(shown):
+                print(
+                    f"  and {len(similar) - len(shown)} more", file=sys.stderr
+                )
         return 1
     if len(found) > 1:
         print(f"Several languages have the name {query}:", file=sys.stderr)

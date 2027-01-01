@@ -139,6 +139,16 @@ def load_iso_639() -> Dict[str, Any]:
             source="iso_639_3",
         )
 
+    if not iso_639_3:
+        # Without this, the build step would replace the database with an
+        # empty one.
+        raise DataError(
+            f"iso_639_3.py has no languages: "
+            f"{get_data_dir() / 'iso_639_3.py'}. "
+            f"Run first: python3 -m glfm.tools.generate_iso_files",
+            source="iso_639_3",
+        )
+
     sil_types = load_sil_types()
     unified: Dict[str, Any] = {}
 

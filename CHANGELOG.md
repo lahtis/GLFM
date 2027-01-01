@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Broken ISO 639 sources:** an error page in place of a source used to empty the
+  list of languages, and the build step then replaced the database with an empty
+  one. Now the old files are kept and the step fails. The build step does not accept
+  an empty list either.
 - **Broken downloads:** every download checks that the whole file arrived.
   `glfm.download` also checks that the file is gzipped JSON with languages, and
   `download_wiktextract` that the dump is gzipped. A broken file does not replace the

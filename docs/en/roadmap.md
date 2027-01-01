@@ -21,10 +21,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ### Can lose or damage data
 
-- **An error page can empty the database:** `glfm.tools.generate_iso_files` accepts
-  any answer of at least 500 bytes. A page that is not an ISO table gives no
-  languages, and the build step then replaces the database with an empty one. Stop
-  if a source has no languages.
 - **Wikidata is used without asking:** `glfm.tools.build_glottolog_json` sends a query
   to Wikidata if Glottolog does not answer. Too many queries get the user banned,
   and the result has no lineages. Use Wikidata only with `--wikidata`.

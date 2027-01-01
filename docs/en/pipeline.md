@@ -31,6 +31,13 @@ generate ISO → build glottolog → build unified → compute nearest → build
 Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
 
+## Broken sources
+
+The generate step replaces the old ISO 639 files only when all new ones have been
+downloaded and have records. If one of them is an error page or is interrupted, the
+step stops and the old files do not change. The build step does not accept an empty
+list of languages.
+
 ## Backups
 
 The build step replaces the database, and its nearest languages are empty until the

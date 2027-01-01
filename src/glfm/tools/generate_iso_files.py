@@ -21,11 +21,12 @@
 
 import logging
 import os
+import tempfile
 import urllib.request
 from pathlib import Path
 
 from glfm.config import load_config
-from glfm.errors import OperationalError
+from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 from glfm.responses import read_complete_response
@@ -97,13 +98,15 @@ def safe_download(
     url_key: str,
     config: dict,
     timeout: int | None = None,
+    directory: Path | None = None,
 ) -> Path:
-    """Download one source from config and save it to data/.
+    """Download one source from config and save it to a directory.
 
     Args:
         url_key: config['sources'][key] — e.g. "iso_639_3"
         config: load_config() result
         timeout: overrides config['http']['timeout']
+        directory: where to save the file (default: the data directory)
     """
     source = _get_source_config(config, url_key)
     url = source.get("url")
@@ -129,7 +132,7 @@ def safe_download(
     user_agent = http["user_agent"]
     timeout = timeout or http.get("timeout", 60)
 
-    data_dir = get_data_dir()
+    data_dir = directory or get_data_dir()
     suffix = ".tsv" if url_key == "iso_639_5" else ".tab"
     out = data_dir / f"{url_key}{suffix}"
 
@@ -168,6 +171,17 @@ def safe_download(
     return out
 
 
+def _check_not_empty(data: dict) -> None:
+    """Raise DataError if a source gave no records, such as an error page."""
+    empty = [name for name, records in data.items() if not records]
+    if empty:
+        raise DataError(
+            f"No records in the ISO sources: {', '.join(empty)}. "
+            f"The old files were not changed.",
+            source="iso_639",
+        )
+
+
 def generate_iso_modules() -> None:
     config = load_config()
     data_dir = get_data_dir()
@@ -175,16 +189,48 @@ def generate_iso_modules() -> None:
     log.info("=== Downloading ISO sources ===")
     log.info("Data directory: %s", data_dir)
 
-    tab3 = safe_download("iso_639_3", config)
-    tab_names = safe_download("iso_639_3_names", config)
-    tab_macro = safe_download("iso_639_3_macrolanguages", config)
-    tsv5 = safe_download("iso_639_5", config)
-
-    log.info("=== Parsing ISO files ===")
-
     from glfm.tools.parse_iso_files import parse_all_iso_files
 
-    data = parse_all_iso_files(tab3, tab_names, tab_macro, tsv5)
+    try:
+        data_dir.mkdir(parents=True, exist_ok=True)
+        staging = tempfile.TemporaryDirectory(dir=data_dir, prefix=".iso-")
+    except OSError as e:
+        raise OperationalError(
+            f"Could not write to {data_dir}: {e}",
+            source="filesystem",
+            kind="transport",
+        ) from e
+
+    # The old files are replaced only when all new ones are usable.
+    with staging as name:
+        files = [
+            safe_download(key, config, directory=Path(name))
+            for key in (
+                "iso_639_3",
+                "iso_639_3_names",
+                "iso_639_3_macrolanguages",
+                "iso_639_5",
+            )
+        ]
+
+        log.info("=== Parsing ISO files ===")
+        try:
+            data = parse_all_iso_files(*files)
+        except UnicodeDecodeError as e:
+            raise DataError(
+                f"An ISO source is not UTF-8 text: {e}", source="iso_639"
+            ) from e
+        _check_not_empty(data)
+
+        try:
+            for file in files:
+                file.replace(data_dir / file.name)
+        except OSError as e:
+            raise OperationalError(
+                f"Could not write to {data_dir}: {e}",
+                source="filesystem",
+                kind="transport",
+            ) from e
 
     log.info("=== Writing Python modules to data/ ===")
 
@@ -217,6 +263,9 @@ def main() -> int:
         log.error("Source error: %s", exc)
         if exc.retryable:
             log.error("Error is temporary — try again later.")
+        return 1
+    except DataError as exc:
+        log.error("Data error: %s", exc)
         return 1
 
     return 0

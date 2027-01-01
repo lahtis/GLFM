@@ -19,6 +19,7 @@ from pathlib import Path
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
+from glfm.show import WRITING_FILENAME
 
 log = logging.getLogger(__name__)
 
@@ -36,6 +37,30 @@ def is_living_written_language(lang_data: dict) -> bool:
     if ltype:
         return bool(ltype == "L")
     return True
+
+
+def load_unwritten(path: Path) -> set[str]:
+    """Return the languages that writing_status.json tells to be unwritten.
+
+    A language whose status is not known is not in the result. The file is
+    optional: without it, the result is empty.
+    """
+    try:
+        statuses = json.loads(path.read_text(encoding="utf-8"))
+        return {
+            code for code, item in statuses.items()
+            if item["writing_status"] == "unwritten"
+        }
+    except FileNotFoundError:
+        problem = "it does not exist"
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
+        problem = f"{type(e).__name__}: {e}"
+    log.warning(
+        "Unwritten languages are not left out, because %s cannot be used: %s. "
+        "Build it with: python3 -m glfm.tools.build_writing_status",
+        path, problem,
+    )
+    return set()
 
 
 def _neighbor_distance(n: dict, default: float = 1.0) -> float:
@@ -139,8 +164,9 @@ def build_consumer_dataset(
             source="unified_languages.json",
         )
 
+    unwritten = load_unwritten(input_path.parent / WRITING_FILENAME)
     living_cache = {
-        code: is_living_written_language(data)
+        code: is_living_written_language(data) and code not in unwritten
         for code, data in full_data.items()
     }
     living_count = sum(1 for v in living_cache.values() if v)
@@ -156,7 +182,10 @@ def build_consumer_dataset(
 
     for code, data in full_data.items():
         if not living_cache[code]:
-            skip_reasons["not_living_written"] += 1
+            skip_reasons[
+                "unwritten" if is_living_written_language(data)
+                else "not_living_written"
+            ] += 1
             continue
 
         entry = dict(data)

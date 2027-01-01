@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the status. The field `written` of `unified_languages.json` does not change.
   `config_version` is now 15.
 
+### Changed
+
+- **Breaking: the consumer dataset has no unwritten languages.** Languages whose status in
+  `writing_status.json` is `unwritten` are left out, also from the nearest languages of the
+  others. Languages whose status is not known are kept. The research dataset does
+  not change.
+
 ## [2.1.0] — 2027-01-01
 
 ### Added

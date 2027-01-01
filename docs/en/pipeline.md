@@ -13,7 +13,7 @@ generate ISO → build glottolog → build unified → build formats → build w
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
 | writing | `glfm.tools.build_writing_status` | Tell which languages are written, from the data of SIL and Google (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
-| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
+| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |

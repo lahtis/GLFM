@@ -51,7 +51,13 @@ makes sense to try again later.
 ## Consumer dataset (top-20 neighbors)
 
 The consumer dataset contains only living written languages, and only such
-languages are their neighbors.
+languages are their neighbors. These are left out:
+- languages that are not living (`language_type` is not `L`)
+- languages without a known script (`written` is `false`)
+- languages that are not written according to
+  [`writing_status.json`](language-tags.md#written-and-unwritten-languages). If the status
+  is empty, the language is kept, because it is not known. If the file is missing,
+  a warning tells that these languages are not left out.
 
 ```python
 import gzip
@@ -76,7 +82,7 @@ for nb in fin["nearest_languages"]:
 ## Research dataset (up to 100 neighbors)
 
 The research dataset contains all languages of ISO 639-3, also extinct,
-historical and constructed ones.
+historical, constructed and unwritten ones.
 
 To look at one language, use [`glfm show`](cli.md#show-a-language).
 

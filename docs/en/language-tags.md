@@ -316,7 +316,9 @@ The pipeline does this in the writing step.
 | `unwritten` | SIL marks the language as not written, and Google has no script |
 | empty | The sources disagree, as in the example, or neither of them knows |
 
-The other fields of the database and the nearest languages do not depend on this file.
+Languages with the status `unwritten` are left out of the
+[consumer dataset](datasets.md#consumer-dataset-top-20-neighbors). The research dataset and its
+nearest languages do not depend on this file.
 
 ## Optional source files
 

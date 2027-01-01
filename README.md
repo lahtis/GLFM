@@ -1,7 +1,8 @@
 # Global Language Family Mapper (GLFM)
 
 A JSON language database and validation pipeline covering 6,554 languages
-in the consumer dataset and 7,928 in the research dataset, with extra
+in the consumer dataset and 7,928 in the research dataset (version 1.2.0 of
+the data), with extra
 coverage of Uralic languages. The core has no dependencies; an optional
 extra enables nearest-language computation. Built for RSS feeds,
 localization, and NLP workflows.
@@ -58,7 +59,7 @@ localization, and NLP workflows.
 
 ## Features
 
-- **6,554–7,928 Languages:** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
+- **6,554–7,928 Languages (version 1.2.0 of the data):** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
 - **ISO 639-5 Family and Group Codes:** The full pipeline loads the LOC ISO 639-5 code list and maps languages through their Glottolog classification lineage.
 - **Audit Reports:** Markdown and HTML reports include code-list membership, ISO 639-5 coverage, Glottolog source selection, metadata checks, and lineage coverage.
 - **Nearest Language Neighbors:** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
@@ -274,7 +275,7 @@ generate ISO → build glottolog → build unified → build formats → build w
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
 | writing | `glfm.tools.build_writing_status` | Tell which languages are written, from the data of SIL and Google (optional) |
 | compute | `glfm.tools.compute_nearest_languages` | Compute neighbors (lang2vec) |
-| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (top-20) |
+| consumer | `glfm.tools.build_consumer_dataset` | Build consumer dataset (living written languages, top-20) |
 | bcp47 | `glfm.tools.validate_bcp47` | Validate BCP-47 |
 | fallbacks | `glfm.tools.validate_fallbacks` | Validate fallbacks |
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |

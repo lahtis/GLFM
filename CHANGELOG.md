@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Roadmap:** `docs/en/roadmap.md` lists the plans and the known bugs. The
+  source distribution includes `VENDORED.md`, which the roadmap links to.
 - **Documentation in `docs/en/`:** the contents of the README are now also in
   a file of their own for each feature, with a table of contents in
   `docs/en/README.md`. The README links to the files and keeps its contents.

@@ -37,6 +37,12 @@ localization, and NLP workflows.
 | [Configuration](configuration.md) | `config.toml` and environment variables |
 | [Directory structure](directory-structure.md) | Where the files are |
 
+## Development
+
+| Document | Contents |
+| :---- | :---- |
+| [Roadmap](roadmap.md) | Plans and known bugs |
+
 ## Primary Links
 
 - [Canonical Repository (Codeberg)](https://codeberg.org/lahtis/GLFM)

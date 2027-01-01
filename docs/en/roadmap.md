@@ -42,8 +42,6 @@ Not planned:
 
 ## Known bugs
 
-- **Old error lists remain:** the validators do not remove their file in
-  `validation/` when the errors are gone.
 - **`distance_type` of languages without distances:** the build step writes `fam`, and
   the compute step changes it only for written languages.
 

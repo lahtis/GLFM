@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Old lists of errors:** a validator removes its file in `validation/` when there are
+  no errors any more. The old file used to remain.
 - **SHA-256 sums of the datasets:** the settings have the sums of the files of version
   1.2.0, so `glfm download` checks that a file is the published one. Settings that
   change only the `url` of a dataset must now change `sha256` too, or clear it.

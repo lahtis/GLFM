@@ -23,7 +23,7 @@ The files are written to `validation/` in the data directory, by default
 | :---- | :---- |
 | `validation_report.md`, `validation_report.html` | The report |
 | `validation_errors.json` | The errors and coverage figures of the report |
-| `iso_errors.json`, `fallback_errors.json`, `glottolog_errors.json`, `pos_stats_errors.json` | The errors of one validator, written only if there are errors |
+| `iso_errors.json`, `fallback_errors.json`, `glottolog_errors.json`, `pos_stats_errors.json` | The errors of one validator. The validator removes its old file if there are no errors |
 | `fallback_graph.dot` | The fallback graph, written only if a language has another language as its fallback |
 
 ## What is checked

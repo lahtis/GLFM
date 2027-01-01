@@ -16,6 +16,7 @@ import os
 import sys
 from pathlib import Path
 
+from glfm.error_lists import remove_error_list
 from glfm.errors import OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
@@ -126,6 +127,11 @@ def main() -> int:
             print(f"  ... and {len(errors) - 10} more")
         return 1
 
+    try:
+        remove_error_list(args.errors)
+    except OperationalError as exc:
+        log.error("%s", exc)
+        return 1
     print("POS stats validation OK")
     return 0
 

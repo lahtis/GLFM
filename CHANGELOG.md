@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Hints in messages:** the warning about an old `config_version` mentions the
+  `config.toml` of the repository, and `research.py` the `glfm-download` command.
 - **Default paths:** `all_language_tests`, `convert_to_msgpack` and
   `compress_stdlib` read the datasets from the data directory, and not from
   `unified/` in it, which does not exist. `compress_stdlib` writes to

@@ -35,3 +35,19 @@ def test_config_version_is_current():
     from glfm.config import load_config, CONFIG_VERSION
     c = load_config()
     assert c["config_version"] == CONFIG_VERSION
+
+def test_old_config_version_warning_names_an_existing_file(
+    monkeypatch, tmp_path, caplog
+):
+    from pathlib import Path
+
+    from glfm.config import load_config
+
+    path = tmp_path / "my-settings.toml"
+    path.write_text("config_version = 1\n")
+    monkeypatch.setenv("GLFM_CONFIG", str(path))
+    load_config()
+    assert "older config version" in caplog.text
+    assert "config.toml in the GLFM repository" in caplog.text
+    assert ".example" not in caplog.text
+    assert (Path(__file__).resolve().parent.parent / "config.toml").exists()

@@ -47,7 +47,7 @@ def load_database(tier: str) -> dict:
     if not path.exists():
         raise OperationalError(
             f"Database not found: {path}. "
-            f"Download it first: glfm download --tier {tier}",
+            f"Download it first: glfm-download --tier {tier}",
             source="research",
             kind="transport",
         )

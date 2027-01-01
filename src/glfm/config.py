@@ -283,7 +283,8 @@ def _check_config_version(config: dict, config_path: Path) -> None:
             "config.toml is from an older config version "
             "(config_version=%d, current=%d). "
             "Missing keys will use defaults. "
-            "See config.toml.example for the latest structure. "
+            "See config.toml in the GLFM repository for the latest "
+            "structure. "
             "(path: %s)",
             user_version, CONFIG_VERSION, config_path,
         )

@@ -17,9 +17,6 @@ Plans and known bugs of GLFM. An item is removed when it is done, because the
 
 ## Known bugs
 
-- **Wrong hints:** the warning about an old `config_version` mentions
-  `config.toml.example`, which does not exist. `research.py` tells to run
-  `glfm download`, but the command is `glfm-download`.
 - **Old download sizes:** the help of `glfm.download` and the settings `size_kt`
   and `size_mb` have the sizes of an older release.
 - **Unused packages:** the `data` extra installs `requests` and `graphviz`, which

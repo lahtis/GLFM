@@ -24,18 +24,28 @@ The files are written to `validation/` in the data directory, by default
 
 | File | Contents |
 | :---- | :---- |
-| `validation_report.md`, `validation_report.html` | The report |
-| `validation_errors.json` | The errors and coverage figures of the report |
+| `unified_languages_validation_report.md`, `.html` | The report of the research dataset |
+| `languages_top20_validation_report.md`, `.html` | The report of the consumer dataset |
+| `validation_errors.json` | The errors and coverage figures of both reports, in `research` and `consumer` |
 | `iso_errors.json`, `fallback_errors.json`, `glottolog_errors.json`, `pos_stats_errors.json`, `dataset_errors.json`, `language_file_errors.json` | The errors of one validator. The validator removes its old file if there are no errors |
+| `consumer_iso_errors.json`, `consumer_fallback_errors.json`, `consumer_glottolog_errors.json`, `consumer_pos_stats_errors.json` | The same for the consumer dataset |
 | `fallback_graph.dot` | The fallback graph, written only if a language has another language as its fallback |
+
+Each dataset has a report of its own, with its own number of languages and its own coverage.
+The report step runs the BCP-47, fallback, ISO, POS statistics and Glottolog validators for
+both datasets. The validators of the datasets and of the language files are run once, because
+they compare the datasets and files with each other. Their results are in both reports, with
+the words "both" and "shared".
+
+When a validator is a step of its own, it checks the research dataset.
 
 The reports have only the names of the files, and not their directories, because the
 directories can tell the name of the user.
 
 ## Reports in the datasets
 
-`validation_report.md` and `validation_report.html` are also inside both packed datasets, so
-that they are always with the data. They are in the extra field of the gzip header, as the
+Each packed dataset has its own report inside it, as Markdown and HTML, so that the report is
+always with the data. The reports are in the extra field of the gzip header, as the
 subfields `GM` and `GH`. Programs that read the JSON skip it, so nothing changes for them. A
 file that is unpacked and packed again loses the reports.
 

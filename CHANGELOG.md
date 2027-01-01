@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- The validation reports are inside both packed datasets, in the header of the gzip file. The
+- Each packed dataset has its validation report inside it, in the header of the gzip file. The
   JSON does not change. `glfm download` and the `output` step also write them next to the
   datasets.
 - **Validation of the scripts:** the `files` step checks the codes and values in `scripts.json`,
@@ -57,6 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking: each dataset has a validation report of its own,** with its own title, number of
+  languages and coverage. Earlier both had the same report, which told about the research
+  dataset. The report step runs all validators also for the consumer dataset. The reports are
+  now `unified_languages_validation_report` and `languages_top20_validation_report`, and
+  `validation_errors.json` has the results in `research` and `consumer`.
 - **Breaking: the finished datasets are in `~/.local/share/glfm/`**, and not in the cache, which
   can be emptied. `glfm show` reads only them, and `glfm download` saves them there. A dataset
   that was downloaded with an older version must be downloaded again. The new `output` step of

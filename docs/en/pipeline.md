@@ -110,7 +110,7 @@ for the pipeline. Only validated datasets are copied: the report must have been 
 same files, and no validator may have found errors. Otherwise the step stops and the old
 datasets stay there.
 
-The step puts the [validation reports inside the datasets](validation.md#reports-in-the-datasets).
+The step puts the [validation report of each dataset inside it](validation.md#reports-in-the-datasets).
 
 ## Backups
 

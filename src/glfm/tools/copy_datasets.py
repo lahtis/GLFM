@@ -24,9 +24,9 @@ from glfm.download import TIER_FILENAMES
 from glfm.error_lists import read_json_object
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
-from glfm.packages import REPORT_FIELDS, add_reports, write_reports
+from glfm.packages import REPORT_FIELDS, add_reports, report_path, write_reports
 from glfm.paths import get_data_dir, get_output_dir
-from glfm.tools.generate_report import ERRORS_FILENAME, REPORT_NAME, file_sum
+from glfm.tools.generate_report import ERRORS_FILENAME, file_sum
 
 log = logging.getLogger(__name__)
 
@@ -35,44 +35,55 @@ def check_report(data_dir: Path) -> None:
     """Raise DataError if the datasets have not passed the validation."""
     path = data_dir / "validation" / ERRORS_FILENAME
     report = read_json_object(path)
-    codes, sums = report.get("returncodes"), report.get("datasets_sha256")
-    if not isinstance(codes, dict) or not isinstance(sums, dict) or not codes:
-        raise DataError(
-            f"{path} is from an older version. Run first: "
-            f"glfm pipeline --only report", source=path.name,
-        )
-    if failed := [name for name, code in codes.items() if code != 0]:
-        raise DataError(
-            f"The validation found errors: {', '.join(failed)}. See {path}",
-            source=path.name,
-        )
+    sums = report.get("datasets_sha256")
+    for tier in TIER_FILENAMES:
+        errors = report.get(tier)
+        codes = errors.get("returncodes") if isinstance(errors, dict) else None
+        if not isinstance(sums, dict) or not isinstance(codes, dict) or not codes:
+            raise DataError(
+                f"{path} is from an older version. Run first: "
+                f"glfm pipeline --only report", source=path.name,
+            )
+        if failed := [name for name, code in codes.items() if code != 0]:
+            raise DataError(
+                f"The validation of the {tier} dataset found errors: "
+                f"{', '.join(failed)}. See {path}", source=path.name,
+            )
     for name in TIER_FILENAMES.values():
-        if sums.get(name) is None or file_sum(data_dir / name) != sums[name]:
+        checked = sums.get(name) if isinstance(sums, dict) else None
+        if checked is None or file_sum(data_dir / name) != checked:
             raise DataError(
                 f"{name} is missing or has changed after the validation. Run "
                 f"first: glfm pipeline --only report", source=name,
             )
 
 
+def read_dataset_reports(data_dir: Path, name: str) -> dict[str, bytes]:
+    """Read the reports of one dataset. They must not tell the directories."""
+    dataset = data_dir / "validation" / name
+    reports = {
+        ending: report_path(dataset, ending).read_bytes()
+        for ending in REPORT_FIELDS.values()
+    }
+    for directory in (data_dir, Path.home()):
+        if any(str(directory).encode() in text for text in reports.values()):
+            raise DataError(
+                "The report has directories of this computer. Run first: "
+                "glfm pipeline --only report", source=name,
+            )
+    return reports
+
+
 def copy_datasets(data_dir: Path, output_dir: Path) -> list[Path]:
-    """Copy the datasets with the reports inside them.
+    """Copy the datasets with their own reports inside them.
 
     The old ones are replaced when all have been copied.
     """
     copies = []
     try:
-        reports = {
-            ending: (data_dir / "validation" / f"{REPORT_NAME}{ending}").read_bytes()
-            for ending in REPORT_FIELDS.values()
-        }
-        for directory in (data_dir, Path.home()):
-            if any(str(directory).encode() in text for text in reports.values()):
-                raise DataError(
-                    "The report has directories of this computer. Run first: "
-                    "glfm pipeline --only report", source=REPORT_NAME,
-                )
         output_dir.mkdir(parents=True, exist_ok=True)
         for name in TIER_FILENAMES.values():
+            reports = read_dataset_reports(data_dir, name)
             package = add_reports((data_dir / name).read_bytes(), reports)
             tmp = output_dir / f"{name}.tmp"
             with open(tmp, "wb") as f:

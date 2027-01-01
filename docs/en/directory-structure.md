@@ -79,7 +79,7 @@ directory, not in the repo:
 ├── pos_stats.json                 # POS statistics (optional)
 ├── pipeline_state.json            # Steps that are left of an interrupted run
 ├── backups/                       # Copies of the old database
-├── validation/                    # validation_report.md/html, errors
+├── validation/                    # Validation reports and errors
 └── logs/                          # One log for each run of the pipeline
 ```
 

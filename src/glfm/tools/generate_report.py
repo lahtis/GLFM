@@ -7,8 +7,8 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Run validators and generate a unified pipeline report
-# (Markdown + HTML + JSON).
+# Run the validators and generate a report of its own for each dataset
+# (Markdown + HTML), and the errors of both (JSON).
 #
 
 import hashlib
@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from glfm.download import TIER_FILENAMES
 from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_iso_639 import load_iso_639_5
 from glfm.logs import configure_logging
+from glfm.packages import report_path
 from glfm.paths import get_bundled_data_dir, get_data_dir
 from glfm.tools.validate_language_files import NOT_CHECKED
 
@@ -33,8 +35,8 @@ log = logging.getLogger(__name__)
 
 TOOLS = Path(__file__).resolve().parent
 ERRORS_FILENAME = "validation_errors.json"
-# The report without .md and .html
-REPORT_NAME = "validation_report"
+# The reports of the earlier versions, which had one report for both datasets
+OLD_REPORTS = ("validation_report.md", "validation_report.html")
 # A path with at least two parts. The addresses of web pages do not match.
 ABSOLUTE_PATH = re.compile(
     r"""(?<![\w.~/:<-])(?:~|/[^\s/:'"<>]+)(?:/[^\s/:'"<>]+)*/([^\s/:'"<>]+)"""
@@ -50,6 +52,22 @@ VALIDATORS = {
     "language_files": TOOLS / "validate_language_files.py",
 }
 
+# These are run for each dataset. The values are the names of their lists of
+# errors, if they write one.
+DATASET_VALIDATORS = {
+    "bcp47": "",
+    "fallbacks": "fallback_errors.json",
+    "iso": "iso_errors.json",
+    "pos_stats": "pos_stats_errors.json",
+    "glottolog": "glottolog_errors.json",
+}
+
+# The titles of the reports
+DATASET_TITLES = {
+    "research": "GLFM Research Dataset",
+    "consumer": "GLFM Consumer Dataset",
+}
+
 # The titles of the validators in the reports
 TITLES = {
     "bcp47": "BCP‑47",
@@ -57,8 +75,8 @@ TITLES = {
     "iso": "ISO",
     "pos_stats": "POS statistics",
     "glottolog": "Glottolog",
-    "datasets": "Datasets",
-    "language_files": "Language files",
+    "datasets": "Datasets (both)",
+    "language_files": "Language files (shared)",
 }
 # What these validators print when there are no errors
 OK_MARKERS = {
@@ -157,10 +175,12 @@ def hide_paths(text: str, data_dir: Path) -> str:
     return ABSOLUTE_PATH.sub(r"\1", text).replace("/\0", ".")
 
 
-def run_validation(script: Path, timeout: int = 120) -> tuple[str, str, int]:
+def run_validation(
+    script: Path, options: Sequence[str] = (), timeout: int = 120
+) -> tuple[str, str, int]:
     try:
         result = subprocess.run(
-            [sys.executable, str(script)],
+            [sys.executable, str(script), *options],
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -191,44 +211,88 @@ def _validator_errors(result: dict, ok_markers: list[str]) -> list[str]:
     return errors
 
 
-def generate_report() -> None:
-    output_root = get_data_dir()
-    output_root.mkdir(parents=True, exist_ok=True)
+def _run_validator(key: str, data_dir: Path, tier: str = "") -> dict:
+    """Run a validator for one dataset, or for all of them without a tier."""
+    options = []
+    if tier:
+        name = TIER_FILENAMES[tier].removesuffix(".gz")
+        options = ["--input", str(data_dir / name)]
+        if errors_name := DATASET_VALIDATORS[key]:
+            prefix = "" if tier == "research" else f"{tier}_"
+            path = data_dir / "validation" / f"{prefix}{errors_name}"
+            options += ["--errors", str(path)]
+    script = VALIDATORS[key]
+    log.info("Running: %s %s", script.name, tier)
+    stdout, stderr, rc = run_validation(script, options)
+    return {
+        "stdout": hide_paths(stdout, data_dir),
+        "stderr": hide_paths(stderr, data_dir),
+        "returncode": rc,
+    }
 
-    unified = output_root / "unified_languages.json"
-    glottolog_source_path = output_root / "glottolog_source.json"
-    validation_errors_json = (
-        output_root / "validation" / ERRORS_FILENAME
-    )
+
+def _read_glottolog_source(path: Path) -> dict:
+    """Return where the Glottolog metadata came from."""
+    if not path.exists():
+        return {"source": "not_recorded"}
+    try:
+        source = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        log.warning("Could not read Glottolog source metadata: %s", exc)
+        return {"source": "invalid_metadata"}
+    return source if isinstance(source, dict) else {"source": "invalid_metadata"}
+
+
+def generate_report() -> None:
+    """Write a report for each dataset, and the errors of both to one file."""
+    data_dir = get_data_dir()
+    validation_dir = data_dir / "validation"
+    timestamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+    glottolog_source = _read_glottolog_source(data_dir / "glottolog_source.json")
+
+    # Before the validators: a file that changes during them has another sum.
+    sums = {name: file_sum(data_dir / name) for name in TIER_FILENAMES.values()}
+
+    # These read both datasets, so they are run once.
+    shared = {
+        key: _run_validator(key, data_dir)
+        for key in VALIDATORS if key not in DATASET_VALIDATORS
+    }
+    errors: dict = {}
+    for tier in DATASET_TITLES:
+        results = {
+            key: _run_validator(key, data_dir, tier) for key in DATASET_VALIDATORS
+        }
+        errors[tier] = _write_dataset_report(
+            tier, results | shared, data_dir, timestamp, glottolog_source
+        )
+    # copy_datasets copies only the files that these validators have checked.
+    errors["datasets_sha256"] = sums
+    _atomic_write_json(validation_dir / ERRORS_FILENAME, errors)
+    for name in OLD_REPORTS:
+        (validation_dir / name).unlink(missing_ok=True)
+    log.info("Errors JSON: %s", validation_dir / ERRORS_FILENAME)
+
+
+def _write_dataset_report(
+    tier: str,
+    results: dict,
+    data_dir: Path,
+    timestamp: str,
+    glottolog_source: dict,
+) -> dict:
+    """Write the report of one dataset and return its errors and figures."""
+    dataset = data_dir / TIER_FILENAMES[tier].removesuffix(".gz")
+    report_title = f"{DATASET_TITLES[tier]} – Validation Report"
     # uralic_languages.json is bundled with the package, not in the
     # data directory.
     uralic_file = get_bundled_data_dir() / "uralic_languages.json"
-
-    timestamp = datetime.now(UTC).strftime(
-        "%Y-%m-%d %H:%M:%S UTC"
-    )
-
     uralic_warning = None
     if not uralic_file.exists() or uralic_file.stat().st_size == 0:
         uralic_warning = (
             "Warning: uralic_languages.json missing or empty. "
             "All languages will have uralicNLP=False"
         )
-
-    # Before the validators: a file that changes during them has another sum.
-    sums = {
-        name: file_sum(output_root / name) for name in TIER_FILENAMES.values()
-    }
-
-    results: dict = {}
-    for key, script in VALIDATORS.items():
-        log.info("Running: %s", script.name)
-        stdout, stderr, rc = run_validation(script)
-        results[key] = {
-            "stdout": hide_paths(stdout, output_root),
-            "stderr": hide_paths(stderr, output_root),
-            "returncode": rc,
-        }
 
     iso_errors = _validator_errors(
         results["iso"],
@@ -282,44 +346,27 @@ def generate_report() -> None:
         key: result["returncode"] for key, result in results.items()
     }
 
-    # copy_datasets copies only the files that these validators have checked.
-    errors_json["datasets_sha256"] = sums
-
     lang_count = 0
-    unified_data = {}
-    if unified.exists():
+    languages = {}
+    if dataset.exists():
         try:
-            with open(unified, encoding="utf-8") as f:
-                unified_data = json.load(f)
-                if isinstance(unified_data, dict):
-                    lang_count = len(unified_data)
+            with open(dataset, encoding="utf-8") as f:
+                languages = json.load(f)
+                if isinstance(languages, dict):
+                    lang_count = len(languages)
                 else:
-                    unified_data = {}
+                    languages = {}
         except (json.JSONDecodeError, OSError) as e:
-            log.warning("Could not read %s: %s", unified, e)
+            log.warning("Could not read %s: %s", dataset, e)
     else:
-        log.warning("unified_languages.json missing: %s", unified)
-
-    glottolog_source = {"source": "not_recorded"}
-    if glottolog_source_path.exists():
-        try:
-            with glottolog_source_path.open("r", encoding="utf-8") as f:
-                loaded_source = json.load(f)
-            if isinstance(loaded_source, dict):
-                glottolog_source = loaded_source
-            else:
-                glottolog_source = {"source": "invalid_metadata"}
-        except (json.JSONDecodeError, OSError) as exc:
-            log.warning("Could not read Glottolog source metadata: %s", exc)
-            glottolog_source = {"source": "invalid_metadata"}
+        log.warning("The dataset is missing: %s", dataset)
 
     audit_summary = summarize_audit(
-        unified_data,
+        languages,
         len(load_iso_639_5()),
     )
     audit_summary["glottolog_source"] = glottolog_source
     errors_json["audit_summary"] = audit_summary
-    _atomic_write_json(validation_errors_json, errors_json)
 
     def status(key: str) -> str:
         if errors_json[key]:
@@ -330,8 +377,10 @@ def generate_report() -> None:
         )
         return f"OK, but files not checked: {missing}" if missing else "OK"
 
-    md = f"""# Unified Pipeline Report
+    md = f"""# {report_title}
 **Generated:** {timestamp}
+
+**Dataset:** {dataset.name}
 
 ## Summary
 - Total languages: **{lang_count}**
@@ -341,8 +390,8 @@ def generate_report() -> None:
 - ISO 639-5 registry check: {status("iso639_5_codes")}
 - POS statistics validation: {status("pos_stats")}
 - Glottolog validation: {status("glottolog")}
-- Datasets validation: {status("datasets")}
-- Language files validation: {status("language_files")}
+- {TITLES["datasets"]} validation: {status("datasets")}
+- {TITLES["language_files"]} validation: {status("language_files")}
 - Glottolog source: **{glottolog_source.get("source", "unknown")}**
 - Glottolog source records: **{glottolog_source.get("record_count", "unknown")}**; source lineages: **{glottolog_source.get("lineage_count", "unknown")}**
 - ISO 639-5 assignment: **{audit_summary["iso639_5_assigned"]}/{lang_count}** ({audit_summary["iso639_5_coverage_percent"]}%)
@@ -361,7 +410,8 @@ def generate_report() -> None:
             md += f"\n**stderr:**\n```\n{err}\n```\n"
 
     md += "\n---\n"
-    md_path = output_root / "validation" / f"{REPORT_NAME}.md"
+    packed = data_dir / "validation" / TIER_FILENAMES[tier]
+    md_path = report_path(packed, ".md")
     _atomic_write_text(md_path, md)
 
     def render_errors(title: str, error_list: list[str]) -> str:
@@ -395,7 +445,7 @@ def generate_report() -> None:
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Unified Pipeline Report</title>
+<title>{report_title}</title>
 <style>
 body {{ font-family: Arial, sans-serif; margin: 40px; }}
 pre {{ background: #f0f0f0; padding: 10px; border-radius: 6px; white-space: pre-wrap; }}
@@ -406,8 +456,9 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
 </style>
 </head>
 <body>
-<h1>Unified Pipeline Report</h1>
+<h1>{report_title}</h1>
 <p><strong>Generated:</strong> {timestamp}</p>
+<p><strong>Dataset:</strong> {dataset.name}</p>
 
 <h2>Summary</h2>
 <ul>
@@ -418,8 +469,8 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
   <li>ISO 639-5 registry check: <span class="{'ok' if not errors_json['iso639_5_codes'] else 'err'}">{status('iso639_5_codes')}</span></li>
   <li>POS statistics validation: <span class="{'ok' if not errors_json['pos_stats'] else 'err'}">{status('pos_stats')}</span></li>
   <li>Glottolog validation: <span class="{'ok' if not errors_json['glottolog'] else 'err'}">{status('glottolog')}</span></li>
-  <li>Datasets validation: <span class="{'ok' if not errors_json['datasets'] else 'err'}">{status('datasets')}</span></li>
-  <li>Language files validation: <span class="{'ok' if not errors_json['language_files'] else 'err'}">{status('language_files')}</span></li>
+  <li>{TITLES["datasets"]} validation: <span class="{'ok' if not errors_json['datasets'] else 'err'}">{status('datasets')}</span></li>
+  <li>{TITLES["language_files"]} validation: <span class="{'ok' if not errors_json['language_files'] else 'err'}">{status('language_files')}</span></li>
   <li>Glottolog source: <strong>{html.escape(str(glottolog_source.get('source', 'unknown')))}</strong>; source records: <strong>{glottolog_source.get('record_count', 'unknown')}</strong></li>
   <li>ISO 639-5 assignment: <strong>{audit_summary['iso639_5_assigned']}/{lang_count}</strong> ({audit_summary['iso639_5_coverage_percent']}%); registry codes: <strong>{audit_summary['iso639_5_registry_codes']}</strong></li>
   <li>Glottocode records: <strong>{audit_summary['glottocode_records']}/{lang_count}</strong>; lineages: <strong>{audit_summary['lineage_records']}/{lang_count}</strong></li>
@@ -447,14 +498,14 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
         f"{errors_html}\n</body></html>"
     )
 
-    html_path = output_root / "validation" / f"{REPORT_NAME}.html"
+    html_path = report_path(packed, ".html")
     _atomic_write_text(html_path, html_content)
 
     log.info("Markdown: %s", md_path)
     log.info("HTML: %s", html_path)
-    log.info("Errors JSON: %s", validation_errors_json)
 
     print()
+    print(DATASET_TITLES[tier])
     print(f"Languages: {lang_count}")
     print(f"BCP-47: {status('bcp47')}")
     print(f"Fallback: {status('fallbacks')}")
@@ -466,6 +517,7 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
         f"{audit_summary['iso639_5_assigned']}/{lang_count} "
         f"({audit_summary['iso639_5_coverage_percent']}%)"
     )
+    return errors_json
 
 
 def main() -> int:

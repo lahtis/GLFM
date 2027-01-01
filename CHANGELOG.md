@@ -64,8 +64,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **`glfm show`:** shows the data of a language, which is given as an ISO 639 code
-  or an English name. `glfm download` and `python3 -m glfm` are new too.
+- **`glfm show`:** shows the data of a language, which is given as an ISO 639 code,
+  a language tag such as `fi-Latn-FI`, a Glottocode or an English name.
+  `glfm download` and `python3 -m glfm` are new too.
 - **`glfm --research`:** shows all data of a language in the research dataset, as
   `research.py` does, but also finds languages by other codes and names.
 - **`glfm --about`:** shows the version, author, license and links, and the paths of

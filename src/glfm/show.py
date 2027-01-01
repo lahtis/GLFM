@@ -12,6 +12,7 @@ import argparse
 import gzip
 import json
 import logging
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +26,11 @@ log = logging.getLogger(__name__)
 
 # The dataset with the most languages is used first.
 TIER_ORDER = ("research", "consumer")
+
+# A language with a script, a region or both: fi-FI, fi_FI, fi-Latn-FI
+TAG_PATTERN = re.compile(
+    r"([a-z]{2,3})(?=[-_])(?:[-_][a-z]{4})?(?:[-_](?:[a-z]{2}|[0-9]{3}))?"
+)
 
 # SIL Language_Type
 LANGUAGE_TYPES = {
@@ -73,8 +79,9 @@ def load_dataset(path: Path) -> dict:
 def find_languages(languages: dict, query: str) -> list[str]:
     """Return the ISO 639-3 codes of the languages that match the query.
 
-    The query is an ISO 639-3, 639-1 or 639-2 code or a whole name, in this
-    order. Only a name can match more than one language.
+    The query is an ISO 639-3, 639-1 or 639-2 code, a Glottocode, a whole name
+    or a language tag, in this order. Only a name can match more than one
+    language. The script and the region of a tag do not affect the result.
     """
     wanted = query.strip().casefold()
     if not wanted:
@@ -84,6 +91,7 @@ def find_languages(languages: dict, query: str) -> list[str]:
     for fields in (
         ("iso639_1",),
         ("iso639_2B", "iso639_2T"),
+        ("glottocode",),
         ("name", "official_name"),
     ):
         found = [
@@ -95,6 +103,14 @@ def find_languages(languages: dict, query: str) -> list[str]:
         ]
         if found:
             return found
+    if tag := TAG_PATTERN.fullmatch(wanted):
+        language = tag[1]
+        if language in languages:
+            return [language]
+        return [
+            code for code, entry in languages.items()
+            if entry.get("iso639_1") == language
+        ]
     return []
 
 
@@ -148,7 +164,10 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     )
     parser.add_argument(
         "language", nargs="+",
-        help="ISO 639 code or English name (e.g. fi, fin, Finnish)",
+        help=(
+            "ISO 639 code, language tag, Glottocode or English name "
+            "(e.g. fi, fin, fi-Latn-FI, finn1318, Finnish)"
+        ),
     )
     parser.add_argument(
         "--tier", "-t", choices=TIER_ORDER, default=None,

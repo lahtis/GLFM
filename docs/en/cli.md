@@ -16,6 +16,8 @@
 ## Show a language
 ```bash
 glfm show fi                    # ISO 639-1, 639-2 or 639-3 code
+glfm show fi-Latn-FI            # language tag; fi-FI and fi_FI work too
+glfm show finn1318              # Glottocode
 glfm show Northern Sami         # the whole English name
 glfm show fin --neighbors 10
 glfm show fin --json            # all data
@@ -23,6 +25,8 @@ glfm show fin --json            # all data
 - The dataset must be [downloaded](datasets.md) or built first. The research
   dataset is used if it exists, and otherwise the consumer dataset. Choose one
   with `--tier`.
+- The script and the region of a tag do not affect the result: `fi-SE` is Finnish
+  too.
 - Codes are looked up before names. If several languages have the same name, they
   are listed, and you can choose one by its code.
 - Unknown facts are left out of the summary.
@@ -36,7 +40,7 @@ glfm show fin --json            # all data
 glfm --research fin
 glfm --research fin --neighbors 10
 ```
-This is a shortcut for `glfm show fin --tier research --json`. It needs the
+The language can be given in the same ways as to `glfm show`. This is a shortcut for `glfm show fin --tier research --json`. It needs the
 research dataset: `glfm download --tier research`.
 
 ## Download a dataset

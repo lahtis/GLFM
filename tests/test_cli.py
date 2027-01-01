@@ -11,7 +11,7 @@ from glfm._version import __version__
 LANGUAGES = {
     "aaa": {
         "name": "Alpha", "iso639_1": "aa", "iso639_2B": "alp",
-        "iso639_3": "aaa", "bcp47": "aa-Latn", "language_type": "L",
+        "iso639_3": "aaa", "bcp47": "aa-Latn-XA", "glottocode": "alph1234", "language_type": "L",
         "family": "Made-up", "iso639_5": "", "fallback": "bbb",
         "nearest_languages": [
             {"lang": "bbb", "distance": 0.1, "distance_6": 0.1},
@@ -99,6 +99,9 @@ def test_commands_get_their_arguments(monkeypatch, tmp_path, capsys):
         ("aaa", ["aaa"]), (" AAA ", ["aaa"]), ("aa", ["aaa"]),
         ("alp", ["aaa"]), ("ALPHA", ["aaa"]), ("beta two", ["bbb"]),
         ("same", ["ccc", "ddd"]), ("Alph", []), ("", []),
+        ("aa-Latn-XA", ["aaa"]), ("aa-XA", ["aaa"]), ("AA_xa", ["aaa"]),
+        ("aaa-Latn", ["aaa"]), ("aa-Cyrl-001", ["aaa"]), ("alph1234", ["aaa"]),
+        ("zz-Latn-XA", []), ("aa-", []), ("aa-nonsense", []),
     ],
 )
 def test_find_languages(query, expected):
@@ -114,7 +117,7 @@ def test_show_prints_a_summary(dataset, capsys):
     assert "living" in text
     assert "0.1000  Beta Two (bbb)" in text
     # Unknown facts are left out.
-    assert "Glottocode" not in text
+    assert "Region" not in text
 
 
 def test_show_leaves_out_a_fallback_to_the_language_itself(dataset, capsys):

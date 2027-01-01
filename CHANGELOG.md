@@ -63,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **`glfm show`:** shows the data of a language, which is given as an ISO 639 code
   or an English name. `glfm download` and `python3 -m glfm` are new too.
+- **`glfm --about`:** shows the version, author, license and links, and the paths of
+  the settings and the data. `glfm --version` shows only the version.
 - **`show.neighbors`** and `GLFM_SHOW_NEIGHBORS`: the number of nearest languages
   that `glfm show` prints. `config_version` is now 8.
 - **Documentation:** `docs/en/language-tags.md` and `docs/en/tools.md`, all

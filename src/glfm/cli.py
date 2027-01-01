@@ -11,6 +11,7 @@
 import argparse
 import importlib
 import sys
+from importlib import metadata
 
 from glfm._version import __version__
 
@@ -25,6 +26,43 @@ COMMANDS = {
 }
 
 
+def about() -> str:
+    """Return the facts about the program and the paths that it uses.
+
+    The facts come from pyproject.toml through the metadata of the installed
+    package. Without an installation, they are left out.
+    """
+    from glfm.config import get_config_path
+    from glfm.paths import get_data_dir
+
+    lines = [f"GLFM - Global Language Family Mapper {__version__}"]
+    rows = []
+    try:
+        package = metadata.metadata("glfm")
+    except metadata.PackageNotFoundError:
+        pass
+    else:
+        if summary := package.get("Summary"):
+            lines.append(summary)
+        rows += [
+            ("Author", package.get("Author")),
+            ("License", package.get("License-Expression")),
+        ]
+        rows += [
+            tuple(url.split(", ", 1))
+            for url in package.get_all("Project-URL") or []
+        ]
+    config_path = get_config_path()
+    missing = "" if config_path.exists() else " (not created, defaults in use)"
+    rows += [
+        ("Settings", f"{config_path}{missing}"),
+        ("Data", str(get_data_dir())),
+    ]
+    lines.append("")
+    lines += [f"{label + ':':12}{value}" for label, value in rows if value]
+    return "\n".join(lines)
+
+
 def _build_parser() -> argparse.ArgumentParser:
     """Build the parser for the help and the errors of the main command."""
     parser = argparse.ArgumentParser(
@@ -34,6 +72,10 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--version", action="version", version=f"glfm {__version__}"
+    )
+    parser.add_argument(
+        "--about", action="store_true",
+        help="show the author, license, links and paths, and exit",
     )
     commands = parser.add_subparsers(
         title="commands", metavar="COMMAND", required=True
@@ -53,7 +95,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args:
         parser.print_help()
         return 0
-    if args[0].startswith("-") and args[0] not in ("-h", "--help", "--version"):
+    if args == ["--about"]:
+        print(about())
+        return 0
+    if args[0].startswith("-") and args[0] not in (
+        "-h", "--help", "--version", "--about"
+    ):
         # Before the subcommands, glfm took the options of the pipeline.
         parser.error(
             f"give a command before {args[0]}: {', '.join(COMMANDS)} "

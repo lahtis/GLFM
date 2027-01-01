@@ -162,3 +162,50 @@ def test_broken_dataset_is_reported(data_dir, caplog):
     (data_dir / "languages_top20.json.gz").write_bytes(b"not gzip")
     assert cli.main(["show", "aaa"]) == 1
     assert "Could not read" in caplog.text
+
+
+@pytest.fixture
+def paths(monkeypatch, tmp_path):
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "config.toml"))
+    monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path / "data")
+    return tmp_path
+
+
+def test_about_tells_the_facts_of_the_package(paths, monkeypatch, capsys):
+    from email.message import Message
+
+    package = Message()
+    package["Summary"] = "Made-up summary"
+    package["Author"] = "Made-up author"
+    package["License-Expression"] = "MIT"
+    package["Project-URL"] = "Homepage, https://example.com/a, b"
+    monkeypatch.setattr(cli.metadata, "metadata", lambda _name: package)
+
+    assert cli.main(["--about"]) == 0
+    text = capsys.readouterr().out
+    for fact in (
+        __version__, "Made-up summary", "Made-up author", "MIT",
+        "https://example.com/a, b", str(paths / "data"),
+        f"{paths / 'config.toml'} (not created",
+    ):
+        assert fact in text
+
+
+def test_about_works_without_an_installation(paths, monkeypatch, capsys):
+    def not_installed(name):
+        raise cli.metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(cli.metadata, "metadata", not_installed)
+    (paths / "config.toml").write_text("")
+    assert cli.main(["--about"]) == 0
+    text = capsys.readouterr().out
+    assert __version__ in text
+    assert "Author" not in text
+    assert "not created" not in text
+
+
+def test_help_mentions_about(capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["--help"])
+    assert error.value.code == 0
+    assert "--about" in capsys.readouterr().out

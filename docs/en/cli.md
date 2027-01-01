@@ -134,7 +134,8 @@ python3 -m glfm.run_full_pipeline --only build bcp47
 ```
 The keys of the steps are in the [pipeline overview](pipeline.md). The
 `pos_stats` step is available only together with `--with-pos`. If you give both
-`--only` and `--skip`, `--skip` has no effect.
+`--only` and `--skip`, `--skip` has no effect. An unknown key, or `--only` or `--skip`
+without keys, is an error, and no step is run.
 
 ## Limit the memory use and save more often
 ```bash

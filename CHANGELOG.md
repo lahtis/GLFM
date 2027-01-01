@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Names of the steps:** `--only` and `--skip` do not accept unknown names or an empty
+  list. A mistyped name in `--skip` used to run the step, and `--only` without names
+  ran all steps.
 - **Log of the pipeline:** the file in `logs/` has the output and the errors of the
   steps, and not only their names and results.
 - **Wikidata:** it is queried only with `build_glottolog_json --wikidata`. It used to be

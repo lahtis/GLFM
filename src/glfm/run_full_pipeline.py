@@ -302,12 +302,13 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=build_epilog(),
     )
+    keys = [step[0] for step in available_steps(with_pos=True)]
     parser.add_argument(
-        "--skip", nargs="*", default=[], metavar="KEY",
+        "--skip", nargs="+", default=[], metavar="KEY", choices=keys,
         help="Skip these steps (see available keys below)",
     )
     parser.add_argument(
-        "--only", nargs="*", default=[], metavar="KEY",
+        "--only", nargs="+", default=[], metavar="KEY", choices=keys,
         help="Run only these steps (see available keys below)",
     )
     parser.add_argument(
@@ -353,6 +354,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         parser.error("--matrix-chunk-size must be at least 1")
     if args.max_neighbors is not None and args.max_neighbors < 1:
         parser.error("--max-neighbors must be at least 1")
+    if POS_STEP[0] in args.only and not args.with_pos:
+        parser.error(f"--only {POS_STEP[0]} needs --with-pos")
 
     all_steps = available_steps(args.with_pos)
 
@@ -368,13 +371,6 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
 
     if args.only:
         steps = [s for s in all_steps if s[0] in args.only]
-        if not steps:
-            print(f"[ERROR] --only did not match any keys: {args.only}")
-            print(
-                f"        Available keys: "
-                f"{', '.join(s[0] for s in all_steps)}"
-            )
-            return 1
     else:
         steps = [s for s in all_steps if s[0] not in args.skip]
 

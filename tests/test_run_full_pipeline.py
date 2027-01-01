@@ -109,3 +109,52 @@ def test_long_output_does_not_stop_the_step(made_up_step):
     ok, text = made_up_step("for i in range(50_000): print('line', i)\n")
     assert ok
     assert "line 49999\n" in text
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["--only", "build", "comptue"], "comptue"),
+        (["--skip", "comptue"], "comptue"),
+        (["--only"], "--only"),
+        (["--skip"], "--skip"),
+        (["--only", "pos_stats"], "needs --with-pos"),
+    ],
+)
+def test_wrong_step_names_run_nothing(monkeypatch, tmp_path, capsys, args, message):
+    def no_step(*_args):
+        raise AssertionError("a step was run")
+
+    monkeypatch.setattr(pipeline, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(pipeline, "setup_logging", lambda log_dir: log_dir)
+    monkeypatch.setattr(pipeline, "run_step", no_step)
+    with pytest.raises(SystemExit) as error:
+        pipeline.main(args)
+    assert error.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+def test_right_step_names_are_used(monkeypatch, tmp_path):
+    # The steps run in their own order.
+    assert _run(monkeypatch, tmp_path, "--only", "compute", "build") == [
+        "build", "compute"
+    ]
+    every = [step[0] for step in pipeline.STEPS]
+    every.remove("compute")
+    # pos_stats is not in the run without --with-pos, but it can be skipped.
+    args = ["--skip", "compute", "pos_stats"]
+    assert _run(monkeypatch, tmp_path, *args) == every
+
+
+def test_quick_test_does_not_accept_wrong_step_names(monkeypatch, capsys):
+    from glfm.tools import run_full_pipeline_test as quick_test
+
+    def no_step(*_args):
+        raise AssertionError("a step was run")
+
+    monkeypatch.setattr(quick_test, "run_module", no_step)
+    monkeypatch.setattr(sys, "argv", ["run_full_pipeline_test", "--skip", "biuld"])
+    with pytest.raises(SystemExit) as error:
+        quick_test.main()
+    assert error.value.code == 2
+    assert "biuld" in capsys.readouterr().err

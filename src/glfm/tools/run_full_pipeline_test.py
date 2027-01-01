@@ -103,7 +103,8 @@ def main() -> int:
         ),
     )
     parser.add_argument(
-        "--skip", nargs="*", default=[],
+        "--skip", nargs="+", default=[], metavar="KEY",
+        choices=[k for k, *_ in STEPS],
         help=(
             "Skip these steps (keys: "
             + ", ".join(k for k, *_ in STEPS) + ")"

@@ -262,6 +262,7 @@ generate ISO → build glottolog → build unified → compute nearest → build
 | `glfm show LANGUAGE` | Show the data of a language |
 | `glfm download` | Download a prebuilt dataset |
 | `glfm pipeline` | Build the datasets from the sources |
+| `glfm --research LANGUAGE` | Show all data of a language in the research dataset |
 | `glfm --help` | Show the commands |
 | `glfm --about` | Show the author, license, links, and the paths of the settings and data |
 | `glfm --version` | Show the version |

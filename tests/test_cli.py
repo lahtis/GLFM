@@ -209,3 +209,27 @@ def test_help_mentions_about(capsys):
         cli.main(["--help"])
     assert error.value.code == 0
     assert "--about" in capsys.readouterr().out
+
+
+def test_research_shows_all_data_of_the_research_dataset(dataset, capsys):
+    consumer = {"aaa": {"name": "From the consumer dataset"}}
+    _write(dataset / "languages_top20.json.gz", consumer)
+    for query in ("aaa", "aa", "Alpha"):
+        assert cli.main(["--research", query]) == 0
+        assert json.loads(capsys.readouterr().out) == LANGUAGES["aaa"]
+
+    assert cli.main(["--research", "aaa", "--neighbors", "1"]) == 0
+    assert len(json.loads(capsys.readouterr().out)["nearest_languages"]) == 1
+
+
+def test_research_needs_the_research_dataset(data_dir, caplog):
+    _write(data_dir / "languages_top20.json.gz", LANGUAGES)
+    assert cli.main(["--research", "aaa"]) == 1
+    assert "glfm download --tier research" in caplog.text
+
+
+def test_research_needs_a_language(data_dir, capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["--research"])
+    assert error.value.code == 2
+    assert "usage: glfm --research " in capsys.readouterr().err

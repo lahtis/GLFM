@@ -5,6 +5,7 @@
 | `glfm show LANGUAGE` | Show the data of a language |
 | `glfm download` | Download a prebuilt dataset |
 | `glfm pipeline` | Build the datasets from the sources |
+| `glfm --research LANGUAGE` | Show all data of a language in the research dataset |
 | `glfm --help` | Show the commands |
 | `glfm --about` | Show the author, license, links, and the paths of the settings and data |
 | `glfm --version` | Show the version |
@@ -29,6 +30,14 @@ glfm show fin --json            # all data
   languages in the summary. With `--json`, all of them are printed unless you use
   `--neighbors`.
 - The exit code is 1 if no language is found.
+
+## Show all data of a language in the research dataset
+```bash
+glfm --research fin
+glfm --research fin --neighbors 10
+```
+This is a shortcut for `glfm show fin --tier research --json`. It needs the
+research dataset: `glfm download --tier research`.
 
 ## Download a dataset
 ```bash

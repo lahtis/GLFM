@@ -77,6 +77,13 @@ def _build_parser() -> argparse.ArgumentParser:
         "--about", action="store_true",
         help="show the author, license, links and paths, and exit",
     )
+    parser.add_argument(
+        "--research", metavar="LANGUAGE",
+        help=(
+            "show all data of a language in the research dataset, and exit "
+            "(the same as: show LANGUAGE --tier research --json)"
+        ),
+    )
     commands = parser.add_subparsers(
         title="commands", metavar="COMMAND", required=True
     )
@@ -87,6 +94,13 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args and args[0] == "--research":
+        from glfm import show
+
+        return show.main(
+            ["--tier", "research", "--json", *args[1:]],
+            prog="glfm --research",
+        )
     if args and args[0] in COMMANDS:
         module = importlib.import_module(COMMANDS[args[0]][0])
         return module.main(args[1:], prog=f"glfm {args[0]}")

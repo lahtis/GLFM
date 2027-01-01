@@ -5,7 +5,8 @@ options with `--help`.
 
 ## Query a language
 
-Use [`glfm show`](cli.md#show-a-language). The older `research.py` is in the root of
+Use [`glfm show`](cli.md#show-a-language) or
+[`glfm --research`](cli.md#show-all-data-of-a-language-in-the-research-dataset). The older `research.py` is in the root of
 the repository and is not in the PyPI package. It prints the data of one language from a downloaded or built dataset. The language is
 given as an ISO 639-3 code.
 ```bash

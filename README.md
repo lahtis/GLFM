@@ -155,6 +155,7 @@ directory, not in the repo:
 ├── pipeline_state.json            # Steps that are left of an interrupted run
 ├── backups/                       # Copies of the old database
 ├── validation/                    # validation_report.md/html, errors
+├── validation/output/             # Finished datasets for glfm show and other programs
 └── logs/                          # One log for each run of the pipeline
 ```
 
@@ -268,7 +269,7 @@ assigned a code to 5,311 of 7,928 languages.
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → merge language data → build consumer → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → merge language data → build consumer → validate → report → copy datasets → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -290,6 +291,7 @@ generate ISO → build glottolog → build writing status → build unified → 
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
 | files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets, scripts and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
+| output | `glfm.tools.copy_datasets` | Copy the validated datasets to `validation/output/`, from which `glfm show` reads them |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
 ---
@@ -371,7 +373,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 20
+config_version = 21
 
 [sources.iso_639_3]
 
@@ -463,7 +465,7 @@ when running `glfm.tools.compute_nearest_languages` directly.
 import gzip, json
 from pathlib import Path
 
-cache = Path.home() / ".cache" / "glfm" / "data"
+cache = Path.home() / ".cache/glfm/data/validation/output"
 with gzip.open(cache / "languages_top20.json.gz", "rt") as f:
     languages = json.load(f)
 
@@ -480,7 +482,7 @@ import gzip
 import json
 from pathlib import Path
 
-cache = Path.home() / ".cache" / "glfm" / "data"
+cache = Path.home() / ".cache/glfm/data/validation/output"
 with gzip.open(cache / "languages_top20.json.gz", "rt") as f:
     languages = json.load(f)
 
@@ -505,7 +507,7 @@ from pathlib import Path
 
 # Both `glfm.download --tier research` and `glfm.run_full_pipeline`
 # write the file here
-cache = Path.home() / ".cache" / "glfm" / "data"
+cache = Path.home() / ".cache/glfm/data/validation/output"
 
 with gzip.open(cache / "unified_languages.json.gz", "rt") as f:
     languages = json.load(f)

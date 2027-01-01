@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def test_missing_dataset_tells_a_command_that_exists(monkeypatch, tmp_path):
-    monkeypatch.setattr(research, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(research, "get_output_dir", lambda: tmp_path)
 
     with pytest.raises(OperationalError, match="glfm-download --tier consumer"):
         research.load_database("consumer")

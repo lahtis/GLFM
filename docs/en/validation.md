@@ -16,6 +16,7 @@ These steps of the [pipeline](pipeline.md) check the data and report on it:
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
 | files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets, scripts and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
+| output | `glfm.tools.copy_datasets` | Copy the validated datasets to `validation/output/` |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
 The files are written to `validation/` in the data directory, by default
@@ -26,6 +27,7 @@ The files are written to `validation/` in the data directory, by default
 | `validation_report.md`, `validation_report.html` | The report |
 | `validation_errors.json` | The errors and coverage figures of the report |
 | `iso_errors.json`, `fallback_errors.json`, `glottolog_errors.json`, `pos_stats_errors.json`, `dataset_errors.json`, `language_file_errors.json` | The errors of one validator. The validator removes its old file if there are no errors |
+| `output/` | The [finished datasets](pipeline.md#finished-datasets), copied if there are no errors |
 | `fallback_graph.dot` | The fallback graph, written only if a language has another language as its fallback |
 
 ## What is checked

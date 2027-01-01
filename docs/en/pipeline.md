@@ -2,7 +2,7 @@
 
 The pipeline is fully automated:
 
-generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → merge language data → build consumer → validate → report → visualize
+generate ISO → build glottolog → build writing status → build unified → build formats → build related → compute nearest → merge language data → build consumer → validate → report → copy datasets → visualize
 
 | Step | Module | Description |
 | :---- | :---- | :---- |
@@ -24,13 +24,14 @@ generate ISO → build glottolog → build writing status → build unified → 
 | datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
 | files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets, scripts and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
+| output | `glfm.tools.copy_datasets` | Copy the validated datasets to `validation/output/`, from which `glfm show` reads them |
 | viz | `glfm.tools.visualize_fallbacks` | Visualize fallbacks (optional) |
 
 ## Step types
 
 | Type | Steps | If the step fails |
 | :---- | :---- | :---- |
-| required | generate, glottolog, build, compute, merge, consumer | The pipeline stops |
+| required | generate, glottolog, build, compute, merge, consumer, output | The pipeline stops |
 | validator | bcp47, fallbacks, iso, pos, glotto, datasets, files, report | The pipeline goes on, and ends with an error |
 | optional | pos_stats, formats, related, writing, viz | The pipeline goes on |
 
@@ -97,8 +98,16 @@ lose the work of the others. The merge step adds their data to the
 [datasets](data-structure.md#merged-fields). If one of the files is missing or broken, a
 warning tells that it was not merged. If you run one of these steps alone, merge the data too:
 ```bash
-glfm pipeline --only related merge consumer datasets files report
+glfm pipeline --only related merge consumer report output
 ```
+
+## Finished datasets
+
+The output step copies the two packed datasets to `validation/output/` in the data directory.
+`glfm show` and `glfm download` use only that directory, and the other files of the data
+directory are for the pipeline. Only validated datasets are copied: the report must have been
+made of the same files, and no validator may have found errors. Otherwise the step stops and the
+old datasets stay there.
 
 ## Backups
 
@@ -122,7 +131,7 @@ cp backups/unified_languages.TIME.json.gz unified_languages.json.gz
 ```
 Then build the consumer dataset again:
 ```bash
-python3 -m glfm.tools.build_consumer_dataset
+glfm pipeline --only consumer report output
 ```
 
 > `download` is **not** part of the default pipeline.

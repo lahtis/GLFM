@@ -20,7 +20,7 @@ from glfm.config import load_config
 from glfm.download import TIER_FILENAMES
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
-from glfm.paths import get_data_dir
+from glfm.paths import get_data_dir, get_output_dir
 
 log = logging.getLogger(__name__)
 
@@ -83,14 +83,14 @@ LANGUAGE_TYPES = {
 
 def find_dataset(tier: str | None = None) -> Path:
     """Return the dataset of the tier, or the first one that exists."""
-    data_dir = get_data_dir()
+    output_dir = get_output_dir()
     for name in (tier,) if tier else TIER_ORDER:
-        path = data_dir / TIER_FILENAMES[name]
+        path = output_dir / TIER_FILENAMES[name]
         if path.exists():
             return path
     option = f" --tier {tier}" if tier else ""
     raise OperationalError(
-        f"No dataset in {data_dir}. Download it first: glfm download{option}",
+        f"No dataset in {output_dir}. Download it first: glfm download{option}",
         source="filesystem",
         kind="transport",
     )

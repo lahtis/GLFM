@@ -7,8 +7,8 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-# Download a data package to the data directory (paths.data_dir,
-# by default ~/.cache/glfm/data/).
+# Download a data package to the output directory of the data (by default
+# ~/.cache/glfm/data/validation/output/).
 # Usage:
 #     python3 -m glfm.download                    # consumer
 #     python3 -m glfm.download --tier research    # research
@@ -166,9 +166,10 @@ def _needs_download(output: Path, marker: Path, url: str) -> bool:
 
 def download_data(force: bool = False, tier: str = "consumer") -> Path:
     """
-    Download a data package to the data directory.
+    Download a data package to the output directory of the data.
 
-    The directory is paths.data_dir, by default ~/.cache/glfm/data/.
+    The directory is by default ~/.cache/glfm/data/validation/output/. The
+    other programs read the datasets there.
 
     The file is saved as-is (.json.gz) — callers decompress it into
     memory when needed.
@@ -179,9 +180,9 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
         tier: "consumer" or "research"
 
     Returns:
-        Path to the data directory
+        Path to the directory of the file
     """
-    from glfm.paths import get_data_dir
+    from glfm.paths import get_output_dir
 
     if tier not in TIERS:
         raise ValueError(f"Unknown tier: {tier}. Choices: {TIERS}")
@@ -194,10 +195,10 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
     except OperationalError as e:
         fetched = False
         log.warning("%s Using those of this version of GLFM.", e)
-    data_dir = get_data_dir()
+    output_dir = get_output_dir()
     filename = TIER_FILENAMES[tier]
-    output = data_dir / filename
-    marker = data_dir / f".downloaded_{tier}"
+    output = output_dir / filename
+    marker = output_dir / f".downloaded_{tier}"
     source = f"download.{tier}"
 
     # Get tier-specific config
@@ -215,13 +216,13 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
         and download_cfg["url"] == DEFAULT_CONFIG["download"][tier]["url"]
     ):
         log.warning("Could not check for new data. Keeping %s", output)
-        return data_dir
+        return output_dir
 
     try:
         if not force and not _needs_download(
             output, marker, download_cfg["url"]
         ):
-            return data_dir
+            return output_dir
     except OSError as e:
         raise OperationalError(
             f"Could not read {output}: {e}",
@@ -296,8 +297,8 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
             tier, tier,
         )
 
-    # Save as-is (.json.gz) — do NOT extract, do NOT delete data_dir
-    data_dir.mkdir(parents=True, exist_ok=True)
+    # Save as-is (.json.gz) — do NOT extract, do NOT delete output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     tmp = output.with_suffix(output.suffix + ".tmp")
     try:
@@ -320,7 +321,7 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
         ) from e
 
     log.info("Done (%s): %s (%.1f kB)", tier, output, len(data) / 1024)
-    return data_dir
+    return output_dir
 
 
 def main(argv: list[str] | None = None, prog: str | None = None) -> int:
@@ -328,8 +329,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog=prog,
         description=(
-            "Download GLFM data to the data directory "
-            "(default: ~/.cache/glfm/data/)."
+            "Download GLFM data to the directory of the datasets "
+            "(default: ~/.cache/glfm/data/validation/output/)."
         ),
     )
     parser.add_argument(

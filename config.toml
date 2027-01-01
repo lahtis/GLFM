@@ -4,7 +4,7 @@
 # config_version tracks the structure of DEFAULT_CONFIG in config.py.
 # Bump it when the structure changes (not on every package release).
 
-config_version = 20
+config_version = 21
 
 [sources.iso_639_3]
 url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
@@ -142,6 +142,8 @@ cache_dir = ""
 data_dir = ""
 cache_dir_name = "glfm"
 data_subdir = "data"
+# The finished datasets, in the data directory
+output_subdir = "validation/output"
 
 [logging]
 level = "INFO"

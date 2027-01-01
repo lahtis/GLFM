@@ -11,6 +11,7 @@
 # (Markdown + HTML + JSON).
 #
 
+import hashlib
 import html
 import json
 import logging
@@ -20,6 +21,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from glfm.download import TIER_FILENAMES
 from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_iso_639 import load_iso_639_5
 from glfm.logs import configure_logging
@@ -29,6 +31,7 @@ from glfm.tools.validate_language_files import NOT_CHECKED
 log = logging.getLogger(__name__)
 
 TOOLS = Path(__file__).resolve().parent
+ERRORS_FILENAME = "validation_errors.json"
 
 VALIDATORS = {
     "bcp47": TOOLS / "validate_bcp47.py",
@@ -125,6 +128,14 @@ def _atomic_write_json(path: Path, data: dict) -> None:
         ) from e
 
 
+def file_sum(path: Path) -> str | None:
+    """Return the SHA-256 sum of a file, or None if it cannot be read."""
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
 def run_validation(script: Path, timeout: int = 120) -> tuple[str, str, int]:
     try:
         result = subprocess.run(
@@ -166,7 +177,7 @@ def generate_report() -> None:
     unified = output_root / "unified_languages.json"
     glottolog_source_path = output_root / "glottolog_source.json"
     validation_errors_json = (
-        output_root / "validation" / "validation_errors.json"
+        output_root / "validation" / ERRORS_FILENAME
     )
     # uralic_languages.json is bundled with the package, not in the
     # data directory.
@@ -182,6 +193,11 @@ def generate_report() -> None:
             "Warning: uralic_languages.json missing or empty. "
             "All languages will have uralicNLP=False"
         )
+
+    # Before the validators: a file that changes during them has another sum.
+    sums = {
+        name: file_sum(output_root / name) for name in TIER_FILENAMES.values()
+    }
 
     results: dict = {}
     for key, script in VALIDATORS.items():
@@ -244,6 +260,9 @@ def generate_report() -> None:
     errors_json["returncodes"] = {
         key: result["returncode"] for key, result in results.items()
     }
+
+    # copy_datasets copies only the files that these validators have checked.
+    errors_json["datasets_sha256"] = sums
 
     lang_count = 0
     unified_data = {}

@@ -35,7 +35,7 @@ def about() -> str:
     package. Without an installation, they are left out.
     """
     from glfm.config import get_config_path
-    from glfm.paths import get_data_dir
+    from glfm.paths import get_data_dir, get_output_dir
 
     lines = [f"GLFM - Global Language Family Mapper {__version__}"]
     rows = []
@@ -63,6 +63,7 @@ def about() -> str:
     rows += [
         ("Settings", f"{config_path}{missing}"),
         ("Data", str(get_data_dir())),
+        ("Datasets", str(get_output_dir())),
     ]
     lines.append("")
     lines += [f"{label + ':':12}{value}" for label, value in rows if value]

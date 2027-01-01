@@ -57,7 +57,7 @@ def test_download_uses_safe_urlopen(monkeypatch, tmp_path):
         "glfm.download.safe_urlopen", fake_safe_urlopen
     )
     # Isolate the test from an already-downloaded user cache.
-    monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr("glfm.paths.get_output_dir", lambda: tmp_path)
     with pytest.raises(OperationalError):
         from glfm.download import download_data
         download_data(tier="consumer")
@@ -91,7 +91,7 @@ def servers(monkeypatch, tmp_path):
     settings.write_text(NO_SUM)
     monkeypatch.setenv("GLFM_CONFIG", str(settings))
     monkeypatch.delenv("GLFM_CONSUMER_SHA256", raising=False)
-    monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr("glfm.paths.get_output_dir", lambda: tmp_path)
     monkeypatch.setattr(
         "glfm.download.safe_urlopen", lambda _url, timeout: answers.pop(0)
     )
@@ -233,7 +233,7 @@ def test_own_dataset_is_replaced_only_with_force(
 
 def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     """The file is saved where the other programs read it."""
-    from glfm import paths
+    from glfm import paths, show
     from glfm.download import download_data
 
     data_dir = tmp_path / "my-data"
@@ -243,6 +243,7 @@ def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     monkeypatch.setenv("GLFM_CONFIG", str(settings))
     monkeypatch.setenv("GLFM_CACHE_DIR", str(tmp_path / "cache"))
     monkeypatch.setenv("GLFM_DATA_DIR", str(data_dir))
+    monkeypatch.delenv("GLFM_OUTPUT_SUBDIR", raising=False)
     monkeypatch.delenv("GLFM_CONSUMER_SHA256", raising=False)
     monkeypatch.setattr(
         "glfm.download.safe_urlopen",
@@ -251,12 +252,14 @@ def test_download_goes_to_the_configured_data_dir(monkeypatch, tmp_path):
     paths._get_cache_dir_cached.cache_clear()
     paths._get_data_dir_cached.cache_clear()
     try:
-        assert download_data(tier="consumer") == data_dir
+        output = data_dir / "validation" / "output"
+        assert download_data(tier="consumer") == output
+        assert show.find_dataset("consumer").parent == output
     finally:
         paths._get_cache_dir_cached.cache_clear()
         paths._get_data_dir_cached.cache_clear()
 
-    saved = data_dir / "languages_top20.json.gz"
+    saved = output / "languages_top20.json.gz"
     assert saved.read_bytes() == DATASET
     assert not (tmp_path / "cache").exists()
 

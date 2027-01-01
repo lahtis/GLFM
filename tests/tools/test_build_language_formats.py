@@ -185,6 +185,7 @@ def answers(monkeypatch, tmp_path):
         builder, "load_cldr_macrolanguages", lambda _config: MACROLANGUAGES
     )
     monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(show, "get_output_dir", lambda: tmp_path)
     monkeypatch.setattr(sys, "argv", ["build_language_formats"])
     return queue
 

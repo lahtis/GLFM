@@ -84,6 +84,10 @@ def test_reports_include_iso639_5_and_glottolog_audits(
     assert errors["datasets"] == errors["pos_stats"] == []
     assert "  aaa: <made up>" in errors["language_files"]
     assert errors["returncodes"]["language_files"] == 1
+    # The sums tell which files were checked. Here they do not exist.
+    assert errors["datasets_sha256"] == {
+        "languages_top20.json.gz": None, "unified_languages.json.gz": None,
+    }
 
 
 def test_report_tells_that_a_file_was_not_checked(tmp_path, monkeypatch) -> None:

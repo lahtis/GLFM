@@ -80,6 +80,7 @@ directory, not in the repo:
 ├── pipeline_state.json            # Steps that are left of an interrupted run
 ├── backups/                       # Copies of the old database
 ├── validation/                    # validation_report.md/html, errors
+├── validation/output/             # Finished datasets for glfm show and other programs
 └── logs/                          # One log for each run of the pipeline
 ```
 

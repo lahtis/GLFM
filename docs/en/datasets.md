@@ -35,8 +35,8 @@ The `glfm download` and `glfm-download` commands do the same as
   version of GLFM that did not save the address. Use `--force` to replace them.
 - The mirrors under `[download.<tier>.mirrors]` are tried when the first
   address fails.
-- The files are saved to the [data directory](configuration.md#directories),
-  compressed as they are.
+- The files are saved to `validation/output/` in the
+  [data directory](configuration.md#directories), compressed as they are.
 
 To download from Python:
 
@@ -76,7 +76,7 @@ import gzip
 import json
 from pathlib import Path
 
-cache = Path.home() / ".cache" / "glfm" / "data"
+cache = Path.home() / ".cache/glfm/data/validation/output"
 with gzip.open(cache / "languages_top20.json.gz", "rt") as f:
     languages = json.load(f)
 
@@ -106,7 +106,7 @@ from pathlib import Path
 
 # Both `glfm.download --tier research` and `glfm.run_full_pipeline`
 # write the file here
-cache = Path.home() / ".cache" / "glfm" / "data"
+cache = Path.home() / ".cache/glfm/data/validation/output"
 
 with gzip.open(cache / "unified_languages.json.gz", "rt") as f:
     languages = json.load(f)

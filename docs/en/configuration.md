@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 20
+config_version = 21
 
 [sources.iso_639_3]
 
@@ -129,6 +129,7 @@ setting each:
 | `GLFM_HTTP_TIMEOUT` | `http.timeout` |
 | `GLFM_CACHE_DIR` | `paths.cache_dir` |
 | `GLFM_DATA_DIR` | `paths.data_dir` |
+| `GLFM_OUTPUT_SUBDIR` | `paths.output_subdir` |
 | `GLFM_LOG_LEVEL` | `logging.level` |
 
 - `logging.level` is `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. It does not
@@ -162,6 +163,13 @@ setting each:
 The cache directory is `paths.cache_dir`, or else `$XDG_CACHE_HOME/glfm`, or else
 `~/.cache/glfm`. The data directory is `paths.data_dir`, or else `data/` in the
 cache directory.
+
+The finished datasets are in `paths.output_subdir` in the data directory, by default
+`validation/output/`. The [pipeline](pipeline.md#finished-datasets) and `glfm download` write
+them there, and `glfm show` reads them.
+
+GLFM never writes to the directory of the program, and does not look for datasets there. It
+can therefore be read-only, as in a Debian package.
 
 ---
 

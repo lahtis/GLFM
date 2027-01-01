@@ -19,7 +19,7 @@ import sys
 
 from glfm.errors import OperationalError
 from glfm.logs import configure_logging
-from glfm.paths import get_data_dir
+from glfm.paths import get_output_dir
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ def load_database(tier: str) -> dict:
             kind="invalid_response",
         )
 
-    path = get_data_dir() / TIER_FILES[tier]
+    path = get_output_dir() / TIER_FILES[tier]
     if not path.exists():
         raise OperationalError(
             f"Database not found: {path}. "

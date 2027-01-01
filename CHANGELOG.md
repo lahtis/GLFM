@@ -54,6 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking: the finished datasets are in `validation/output/`** in the data directory. `glfm
+  show` reads only them, and `glfm download` saves them there. A dataset that was downloaded
+  with an older version must be downloaded again. The new `output` step of the pipeline copies
+  the datasets there, if the validation found no errors. The new setting is
+  `paths.output_subdir`, and `config_version` is now 21.
 - **Breaking: the consumer dataset has no data of lang2vec:** the fields `nearest_languages`,
   `distance_type`, `distance_source`, `distance_bases` and `distance_decimals` are only in the
   research dataset. Use `related_languages` and `region_language` instead. The name of the

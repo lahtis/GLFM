@@ -40,7 +40,7 @@ for the options.
 import gzip, json
 from pathlib import Path
 
-cache = Path.home() / ".cache" / "glfm" / "data"
+cache = Path.home() / ".cache/glfm/data/validation/output"
 with gzip.open(cache / "languages_top20.json.gz", "rt") as f:
     languages = json.load(f)
 

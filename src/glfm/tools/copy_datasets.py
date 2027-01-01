@@ -1,0 +1,99 @@
+# src/glfm/tools/copy_datasets.py
+#
+# GLFM Project
+# Copyright (c) 2026 Tuomas Lähteenmäki
+#
+# https://codeberg.org/lahtis/GLFM
+# Licensed under the MIT License.
+#
+"""Copy the packed datasets to the output directory, from which they are read.
+
+Only validated datasets are copied: the validation report must have been made of
+the same files, and no validator may have found errors. Otherwise the old files
+stay in the output directory.
+"""
+
+import argparse
+import logging
+import os
+from pathlib import Path
+
+from glfm.download import TIER_FILENAMES
+from glfm.error_lists import read_json_object
+from glfm.errors import DataError, OperationalError
+from glfm.logs import configure_logging
+from glfm.paths import get_data_dir, get_output_dir
+from glfm.tools.generate_report import ERRORS_FILENAME, file_sum
+
+log = logging.getLogger(__name__)
+
+
+def check_report(data_dir: Path) -> None:
+    """Raise DataError if the datasets have not passed the validation."""
+    path = data_dir / "validation" / ERRORS_FILENAME
+    report = read_json_object(path)
+    codes, sums = report.get("returncodes"), report.get("datasets_sha256")
+    if not isinstance(codes, dict) or not isinstance(sums, dict) or not codes:
+        raise DataError(
+            f"{path} is from an older version. Run first: "
+            f"glfm pipeline --only report", source=path.name,
+        )
+    if failed := [name for name, code in codes.items() if code != 0]:
+        raise DataError(
+            f"The validation found errors: {', '.join(failed)}. See {path}",
+            source=path.name,
+        )
+    for name in TIER_FILENAMES.values():
+        if sums.get(name) is None or file_sum(data_dir / name) != sums[name]:
+            raise DataError(
+                f"{name} is missing or has changed after the validation. Run "
+                f"first: glfm pipeline --only report", source=name,
+            )
+
+
+def copy_datasets(data_dir: Path, output_dir: Path) -> list[Path]:
+    """Copy the datasets. The old ones are replaced when all have been copied."""
+    copies = []
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        for name in TIER_FILENAMES.values():
+            tmp = output_dir / f"{name}.tmp"
+            with open(tmp, "wb") as f:
+                f.write((data_dir / name).read_bytes())
+                f.flush()
+                os.fsync(f.fileno())
+            copies.append((tmp, output_dir / name))
+        for tmp, path in copies:
+            tmp.replace(path)
+    except OSError as e:
+        raise OperationalError(
+            f"Could not copy the datasets to {output_dir}: {e}",
+            source="filesystem",
+            kind="transport",
+        ) from e
+    return [path for _tmp, path in copies]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Copy the validated datasets to the output directory, from which "
+            "glfm show reads them."
+        ),
+    )
+    parser.parse_args()
+    configure_logging(format="%(levelname)s %(message)s")
+    data_dir = get_data_dir()
+    try:
+        check_report(data_dir)
+        paths = copy_datasets(data_dir, get_output_dir())
+    except (OperationalError, DataError) as exc:
+        log.error("The datasets were not copied: %s", exc)
+        return 1
+    for path in paths:
+        print(f"Done: {path} ({path.stat().st_size / 1000:,.1f} kB)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

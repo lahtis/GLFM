@@ -42,6 +42,8 @@ def test_pos_statistics_are_computed_before_the_build(monkeypatch, tmp_path):
     assert ran.index("generate") < ran.index("writing") < ran.index("build")
     # The relatives are read from the database, and validated after that.
     assert ran.index("build") < ran.index("related") < ran.index("files")
+    # Only validated datasets are copied for the other programs.
+    assert ran.index("report") < ran.index("output")
     # The files of these steps are merged, and the consumer dataset gets them.
     for step in ("writing", "formats", "related", "compute"):
         assert ran.index(step) < ran.index("merge") < ran.index("consumer")

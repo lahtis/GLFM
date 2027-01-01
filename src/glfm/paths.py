@@ -55,6 +55,18 @@ def get_data_dir() -> Path:
     return _get_data_dir_cached()
 
 
+def get_output_dir() -> Path:
+    """The finished datasets, which the other programs read.
+
+    It is always inside the directories of the user, because the directory of
+    an installed program can be read-only.
+    """
+    from glfm.config import load_config
+
+    subdir: str = load_config()["paths"]["output_subdir"]
+    return get_data_dir() / subdir
+
+
 def get_wiktextract_path() -> Path:
     """The Wiktextract dump, named by sources.wiktextract.filename."""
     from glfm.config import load_config

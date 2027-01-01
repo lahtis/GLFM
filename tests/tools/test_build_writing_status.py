@@ -133,6 +133,7 @@ def answers(monkeypatch, tmp_path):
     monkeypatch.setattr(builder, "get_data_dir", lambda: tmp_path)
     monkeypatch.setattr(builder, "load_iso_639", lambda: languages)
     monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(show, "get_output_dir", lambda: tmp_path)
     monkeypatch.setattr(sys, "argv", ["build_writing_status"])
     return queue
 

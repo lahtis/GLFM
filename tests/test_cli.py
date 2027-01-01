@@ -31,6 +31,7 @@ def data_dir(monkeypatch, tmp_path):
     monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "config.toml"))
     monkeypatch.delenv("GLFM_SHOW_NEIGHBORS", raising=False)
     monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(show, "get_output_dir", lambda: tmp_path)
     return tmp_path
 
 
@@ -236,6 +237,22 @@ def test_show_uses_the_dataset_that_exists(data_dir, capsys):
     assert cli.main(["show", "bbb", "--tier", "research"]) == 1
 
 
+def test_show_reads_only_the_output_directory(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "config.toml"))
+    monkeypatch.delenv("GLFM_OUTPUT_SUBDIR", raising=False)
+    monkeypatch.setattr("glfm.paths.get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(show, "get_data_dir", lambda: tmp_path)
+    # A dataset of the pipeline that has not been validated, and the work folder
+    _write(tmp_path / "unified_languages.json.gz", LANGUAGES)
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["show", "aaa"]) == 1
+    output = tmp_path / "validation" / "output"
+    output.mkdir(parents=True)
+    _write(output / "unified_languages.json.gz", LANGUAGES)
+    assert cli.main(["show", "aaa"]) == 0
+    assert "Alpha (aaa)" in capsys.readouterr().out
+
+
 def test_missing_dataset_tells_what_to_do(data_dir, caplog):
     assert cli.main(["show", "aaa"]) == 1
     assert "glfm download" in caplog.text
@@ -273,6 +290,7 @@ def test_about_tells_the_facts_of_the_package(
     for fact in (
         __version__, "Made-up summary", "Made-up author", "MIT",
         "https://example.com/a, b", str(paths / "data"),
+        str(paths / "data" / "validation" / "output"),
         f"{paths / 'config.toml'} (not created",
     ):
         assert fact in text

@@ -67,6 +67,8 @@ STEPS = [
      "glfm.tools.validate_language_files", "validator"),
     ("report",    "Generate validation report",
      "glfm.tools.generate_report", "validator"),
+    ("output",    "Copy the validated datasets to the output directory",
+     "glfm.tools.copy_datasets", "producer"),
     ("viz",       "Generate fallback graph",
      "glfm.tools.visualize_fallbacks", "optional"),
 ]

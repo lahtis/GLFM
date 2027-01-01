@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation:** the pages tell that the data of the files is merged into the datasets, where
+  `glfm show` and the tools read the datasets, what stops the pipeline, and that the published
+  data of version 1.2.0 does not have the merged fields. The example of the plural rules reads
+  the dataset.
+
 ## [3.0.0] — 2027-01-01
 
 ### Added

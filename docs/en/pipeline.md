@@ -8,8 +8,8 @@ generate ISO → build glottolog → build writing status → build unified → 
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources and write their codes to `iso_639_*_generated.json` |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
-| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | writing | `glfm.tools.build_writing_status` | Tell which languages are written and in which scripts, from the data of SIL and Google (optional) |
+| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
 | related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
@@ -32,8 +32,11 @@ generate ISO → build glottolog → build writing status → build unified → 
 | Type | Steps | If the step fails |
 | :---- | :---- | :---- |
 | required | generate, glottolog, build, compute, merge, consumer, output | The pipeline stops |
-| validator | bcp47, fallbacks, iso, pos, glotto, datasets, files, report | The pipeline goes on, and ends with an error |
+| validator | bcp47, fallbacks, iso, pos, glotto, datasets, files, report | The pipeline goes on to the report, and the output step then stops it |
 | optional | pos_stats, formats, related, writing, viz | The pipeline goes on |
+
+The output step does not copy datasets that have errors, so a failed validator never changes the
+[finished datasets](#finished-datasets).
 
 Each step runs as a process of its own. All steps except compute and pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.

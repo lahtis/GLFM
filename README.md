@@ -60,13 +60,14 @@ localization, and NLP workflows.
 ## Features
 
 - **6,554–7,928 Languages (version 1.2.0 of the data):** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
+- **All Data in One File:** Each dataset is one packed JSON file, which also has the alphabets, formats, own names, plural rules, punctuation and relatives of the languages (see [merged fields](docs/en/data-structure.md#merged-fields)).
 - **ISO 639-5 Family and Group Codes:** The full pipeline loads the LOC ISO 639-5 code list and maps languages through their Glottolog classification lineage.
-- **Audit Reports:** Markdown and HTML reports include code-list membership, ISO 639-5 coverage, Glottolog source selection, metadata checks, and lineage coverage.
+- **Audit Reports:** Each dataset has a validation report of its own inside the packed file. The Markdown and HTML reports include code-list membership, ISO 639-5 coverage, Glottolog source selection, metadata checks, and lineage coverage.
 - **Nearest Language Neighbors (research dataset):** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
 - **Accurate BCP-47 Tags:** Language, script, and region combined automatically.  
 - **Fallback Chains:** The nearest relatives of each language, the nearest first, from the family tree and the map.  
 - **Uralic (including Finno-Ugric) Support:** Detailed mapping for Finnish, Karelian, Estonian, and related languages.
-- **Validation Pipeline:** Full automated checks for ISO consistency, BCP-47 compliance, fallback correctness, POS stats, and Glottolog data.  
+- **Validation Pipeline:** Full automated checks for ISO consistency, BCP-47 compliance, fallback correctness, POS stats, Glottolog data, and the files of the languages, for both datasets.  
 - **Checkpoint/Resume Support:** Long-running nearest-language computations can be resumed automatically from a checkpoint.  
 - **Config Versioning:** `config.toml` carries a `config_version` key, separate from the package version.  
 - **Optional POS Statistics:** Compute POS statistics from Wiktextract (~3 GB) with `--with-pos`.
@@ -86,7 +87,8 @@ GLFM/
 ├── CHANGELOG.md                   # Version history
 ├── VENDORED.md 
 ├── docs/
-│   └── en/                        # Documentation
+│   ├── en/                        # Documentation
+│   └── fi/                        # Documentation in Finnish
 ├── tests/
 ├── src/
 │   └── glfm/
@@ -103,6 +105,7 @@ GLFM/
 │       ├── plurals.py             # Plural form of a number
 │       ├── download_records.py    # Where the files were downloaded from
 │       ├── error_lists.py         # Lists of errors that the validators write
+│       ├── packages.py            # Validation reports inside the packed datasets
 │       ├── responses.py           # Checks of downloaded files
 │       ├── download.py            # Data downloading
 │       ├── download.conf          # Addresses and sums of the published datasets
@@ -121,6 +124,9 @@ GLFM/
 │           ├── build_writing_status.py # Written and unwritten languages
 │           ├── build_related_languages.py # Nearest relatives
 │           ├── merge_language_data.py # Merges the files of the languages into the dataset
+│           ├── build_consumer_dataset.py # Consumer dataset
+│           ├── generate_report.py # Validation report of each dataset
+│           ├── copy_datasets.py   # Copies the validated datasets to ~/.local/share/glfm/
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets
@@ -282,8 +288,8 @@ generate ISO → build glottolog → build writing status → build unified → 
 | :---- | :---- | :---- |
 | generate | `glfm.tools.generate_iso_files` | Download ISO 639 sources |
 | glottolog | `glfm.tools.build_glottolog_json` | Load Glottolog tree and catalogue |
-| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | writing | `glfm.tools.build_writing_status` | Tell which languages are written and in which scripts, from the data of SIL and Google (optional) |
+| pos_stats | `glfm.tools.build_pos_stats` | Compute POS statistics (only with `--with-pos`) |
 | build | `glfm.build_unified` | Build unified database (downloads CLDR if it is missing or its settings have changed) |
 | formats | `glfm.tools.build_language_formats` | Build text directions, date and time formats, own names, plural rules, quotation and punctuation marks, alphabets and the table of scripts (optional) |
 | related | `glfm.tools.build_related_languages` | Find the nearest relatives of each language from the tree and the coordinates of Glottolog (optional) |
@@ -507,6 +513,9 @@ for relative in fin["related_languages"]:
 print(fin["region_language"])
 ```
 
+> The published data of version 1.2.0 does not have the [merged fields](docs/en/data-structure.md#merged-fields), such as
+> `related_languages` and `region_language`. Data that you build yourself has them.
+
 ### 6. Research dataset (up to 100 neighbors)
 
 ```python
@@ -514,7 +523,7 @@ import gzip
 import json
 from pathlib import Path
 
-# Both `glfm.download --tier research` and `glfm.run_full_pipeline`
+# Both `glfm download --tier research` and `glfm pipeline`
 # write the file here
 cache = Path.home() / ".local/share/glfm"
 
@@ -660,8 +669,8 @@ In the data of version 1.2.0:
 - 3,030 of them are living languages
 
 This is a known limitation, and it applies to every `distance_type`, also to `fam`.
-If you need related languages for a language that is not in URIEL, compare the
-`family` and `glottolog.lineage` fields.
+If you need related languages for a language that is not in URIEL, use
+[`related_languages`](docs/en/nearest-languages.md#related-languages).
 
 ---
 

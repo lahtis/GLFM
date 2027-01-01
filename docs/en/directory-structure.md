@@ -11,7 +11,8 @@ GLFM/
 ├── CHANGELOG.md                   # Version history
 ├── VENDORED.md 
 ├── docs/
-│   └── en/                        # Documentation
+│   ├── en/                        # Documentation
+│   └── fi/                        # Documentation in Finnish
 ├── tests/
 ├── src/
 │   └── glfm/
@@ -28,6 +29,7 @@ GLFM/
 │       ├── plurals.py             # Plural form of a number
 │       ├── download_records.py    # Where the files were downloaded from
 │       ├── error_lists.py         # Lists of errors that the validators write
+│       ├── packages.py            # Validation reports inside the packed datasets
 │       ├── responses.py           # Checks of downloaded files
 │       ├── download.py            # Data downloading
 │       ├── download.conf          # Addresses and sums of the published datasets
@@ -46,6 +48,9 @@ GLFM/
 │           ├── build_writing_status.py # Written and unwritten languages
 │           ├── build_related_languages.py # Nearest relatives
 │           ├── merge_language_data.py # Merges the files of the languages into the dataset
+│           ├── build_consumer_dataset.py # Consumer dataset
+│           ├── generate_report.py # Validation report of each dataset
+│           ├── copy_datasets.py   # Copies the validated datasets to ~/.local/share/glfm/
 │           ├── build_pos_stats.py        # POS statistics (optional)
 │           ├── download_wiktextract.py   # Wiktextract download (~3 GB)
 │           └── research.py               # Query tool for the datasets

@@ -94,6 +94,9 @@ for relative in fin["related_languages"]:
 print(fin["region_language"])
 ```
 
+> The published data of version 1.2.0 does not have the [merged fields](data-structure.md#merged-fields), such as
+> `related_languages` and `region_language`. Data that you build yourself has them.
+
 ## Research dataset (up to 100 neighbors)
 
 The research dataset contains all languages of ISO 639-3, also extinct,
@@ -106,7 +109,7 @@ import gzip
 import json
 from pathlib import Path
 
-# Both `glfm.download --tier research` and `glfm.run_full_pipeline`
+# Both `glfm download --tier research` and `glfm pipeline`
 # write the file here
 cache = Path.home() / ".local/share/glfm"
 

@@ -29,6 +29,8 @@ glfm show fin --json            # all data, for programs and AI
   with `--tier`.
 - The script and the region of a tag do not affect the result: `fi-SE` is Finnish
   too.
+- The dataset is read from the [directory of the datasets](configuration.md#directories), by
+  default `~/.local/share/glfm/`.
 - Codes are looked up before names. If several languages have the same name, they
   are listed, and you can choose one by its code.
 - If nothing matches, the languages whose name contains the text are listed with
@@ -57,16 +59,12 @@ glfm --research Greek --json
 ```
 With `--json`, the answer is always one JSON object in the standard output:
 - **One language was found:** the exit code is 0, and the object has the
-  [fields of the language](data-structure.md). If `language_formats.json` and
-  `language_names.json` exist, the
-  [time formats](language-tags.md#formats-of-the-regions),
-  [plural rules](language-tags.md#plural-rules) (from `plural_rules.json`),
-  [marks](language-tags.md#quotation-and-punctuation-marks) (from `punctuation.json`),
-  [letters](language-tags.md#alphabets) (from `alphabets.json`),
-  [writing status](language-tags.md#written-and-unwritten-languages) (from `writing_status.json`),
-  [related languages](nearest-languages.md#related-languages) (from `related_languages.json`),
-  [text direction, date formats](language-tags.md#text-direction-and-date-formats) and
-  [own name](language-tags.md#own-names-of-the-languages) are added.
+  [fields of the language](data-structure.md), with the [merged
+  fields](data-structure.md#merged-fields). If the dataset does not have a merged field, it is
+  taken from its file in the data directory, if the file exists. The
+  [marks](language-tags.md#quotation-and-punctuation-marks),
+  [letters](language-tags.md#alphabets) and [formats](language-tags.md#formats-of-the-regions)
+  are only those of the default locale.
 - **Otherwise:** the exit code is 1, and the object has the field `error`, which
   the data of a language never has.
 
@@ -136,7 +134,7 @@ python3 -m glfm.run_full_pipeline --list --with-pos
 ```bash
 python3 -m glfm.run_full_pipeline --skip compute
 ```
-The build step writes the datasets anew with empty `nearest_languages` lists.
+The build step writes the research dataset anew with empty `nearest_languages` lists.
 Without the compute step they stay empty.
 ## Continue an interrupted run
 ```bash

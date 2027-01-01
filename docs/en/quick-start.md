@@ -51,6 +51,9 @@ print(fin["glottocode"])             # finn1318
 print(fin["related_languages"][:5])  # 5 nearest relatives
 ```
 
+> The published data of version 1.2.0 does not have the [merged fields](data-structure.md#merged-fields), such as
+> `related_languages` and `region_language`. Data that you build yourself has them.
+
 ## Next steps
 
 - [Consumer and research datasets](datasets.md)

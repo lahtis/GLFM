@@ -7,7 +7,7 @@ GLFM has two lists of languages that are near a language:
 | `nearest_languages` | A similar structure. The languages can be unrelated. Only in the research dataset | lang2vec / URIEL |
 | [`related_languages`](#related-languages) | The same branch of the family tree, and then a short distance on the map | Glottolog |
 
-- **Nearest Language Neighbors:** Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
+Languages covered by URIEL include typologically nearest languages based on lang2vec features (syntax, phonology, inventory, family).
 
 The distance is the mean squared difference of the lang2vec features of two
 languages: 0 means that all features are the same. When the features are only 0
@@ -146,9 +146,10 @@ A 6-decimal version of `distance`. Use it for precise sorting
 
 The `related` step of the pipeline writes `related_languages.json`, and the `merge` step adds
 its fields to the datasets. It does not need
-lang2vec or other packages, and it does not change `nearest_languages`. Build only it with:
+lang2vec or other packages, and it does not change `nearest_languages`. Build only it, and add
+it to the datasets, with:
 ```bash
-glfm pipeline --only related
+glfm pipeline --only related merge consumer report output
 ```
 The list is also the [fallback chain](language-tags.md#fallback) of the language.
 `glfm show` shows the relatives after the nearest languages. The file has every language.

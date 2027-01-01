@@ -63,11 +63,8 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
 - `pos_stats` contains the number of Wiktionary entries for each part of speech.
   See [POS statistics](pos-statistics.md).
 
-Text directions, date and time formats and the names of the languages in the languages themselves
-are in files of their own. See
-[Text direction and date formats](language-tags.md#text-direction-and-date-formats),
-[Formats of the regions](language-tags.md#formats-of-the-regions) and
-[Own names of the languages](language-tags.md#own-names-of-the-languages).
+The text directions, formats, own names, alphabets, relatives and other data that the pipeline
+collects in files of their own are in the [merged fields](#merged-fields).
 
 An unknown fact is an empty string, an empty list, an empty object or `null`.
 
@@ -77,7 +74,8 @@ See also [Language tags, scripts and fallbacks](language-tags.md), [ISO 639-5 fa
 ## Merged fields
 
 The `merge` step of the pipeline adds these fields to every language. A field is missing if
-the step that makes its file has not been run.
+the step that makes its file has not been run. The published data of version 1.2.0 does not have
+them.
 
 | Fields | File of the pipeline |
 | :---- | :---- |
@@ -89,7 +87,7 @@ the step that makes its file has not been run.
 | `alphabet_locale`, `alphabets` | [`alphabets.json`](language-tags.md#alphabets) |
 | `lineage_of`, `related_languages`, `region_language` | [`related_languages.json`](nearest-languages.md#related-languages) |
 | `region_formats` | [`region_formats.json`](language-tags.md#formats-of-the-regions). The keys are locales |
-| `script_properties` | `scripts.json`. The keys are the scripts in `written_scripts` |
+| `script_properties` | [`scripts.json`](language-tags.md#table-of-scripts). The keys are the scripts in `written_scripts` |
 
 The fields have the same contents as the files. `glfm show --json` shows `punctuation`,
 `alphabets` and `region_formats` only for the default locale.

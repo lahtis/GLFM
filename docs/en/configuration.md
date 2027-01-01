@@ -170,8 +170,9 @@ The cache directory is `paths.cache_dir`, or else `$XDG_CACHE_HOME/glfm`, or els
 cache directory.
 
 The finished datasets are in `paths.output_dir`, or else `$XDG_DATA_HOME/glfm`, or else
-`~/.local/share/glfm`. They are not in the cache, because it can be emptied. The [pipeline](pipeline.md#finished-datasets) and `glfm download` write
-them there, and `glfm show` reads them.
+`~/.local/share/glfm`. They are not in the cache, because it can be emptied. The
+[pipeline](pipeline.md#finished-datasets) and `glfm download` write them there, and
+`glfm show` reads them.
 
 GLFM never writes to the directory of the program, and does not look for datasets there. It
 can therefore be read-only, as in a Debian package.

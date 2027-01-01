@@ -77,8 +77,8 @@ if ".md" in reports:
 - **Glottolog:** the macroarea, coordinates, Glottocodes and lineage.
 - **Datasets:** the codes, the tags and the scripts agree, and the nearest languages exist,
   are in order and are not repeated. The consumer dataset has exactly the right languages,
-  with the same data as the research dataset but without the data of lang2vec. The packed files have the same data as the
-  others.
+  with the same data as the research dataset but without the data of lang2vec. The packed
+  files have the same data as the others.
 - **Language files:** `writing_status.json`, `language_formats.json`, `region_formats.json`,
   `language_names.json`, `plural_rules.json`, `punctuation.json`, `alphabets.json` and
   `related_languages.json` have every language, and the locales that they name have data. The

@@ -33,8 +33,8 @@ Add this to the file that the assistant reads in the project, such as `AGENTS.md
 ## Language data
 
 Use the `glfm` command for facts about languages: ISO 639 codes, BCP 47 tags,
-default scripts and regions, language families and nearest languages. Do not answer
-them from memory.
+default scripts and regions, language families, related languages, plural rules and
+alphabets. Do not answer them from memory.
 
 - Look up one language: `glfm show "LANGUAGE" --json --neighbors 5`
 - LANGUAGE is an ISO 639 code (`fi`, `fin`), a tag (`fi-Latn-FI`), a Glottocode
@@ -46,7 +46,9 @@ them from memory.
 - `"error": "dataset"`, or the command is missing: tell the user. Do not download or
   install anything without asking.
 - An empty value means that the fact is unknown. Say so, and do not guess it.
-- `nearest_languages` compares the grammar of the languages. A small distance does
+- `related_languages` has the nearest relatives. Use them, and then `region_language`, when
+  you need a fallback language.
+- `nearest_languages` is only in the research dataset. It compares the grammar of the languages. A small distance does
   not mean that they are related or that their speakers understand each other.
 - `default_script` and `default_region` are the most likely ones, not the only ones.
 ```

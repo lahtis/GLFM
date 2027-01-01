@@ -67,8 +67,10 @@ without it the fallback is the language itself.
 
 ## Text direction and date formats
 
-The formats step writes them to `language_formats.json` in the data directory, and not
-to the datasets. Each key is an ISO 639-3 code:
+The formats step writes them to `language_formats.json` in the data directory. The merge step
+adds the data of this file, and of the other files on this page, to the
+[datasets](data-structure.md#merged-fields) as fields of each language. Each key is an
+ISO 639-3 code:
 ```json
 {
   "fin": {
@@ -168,10 +170,11 @@ in the language itself. The names in the datasets are in English.
   that it is from, and it is chosen in the same way as `date_locale`.
 - Both are empty if CLDR does not have the name.
 
-`glfm show` shows the direction, the date and time formats, the own name, the
-quotation marks and the plural forms if the files exist. The times are of the locale in `date_locale`. With `--json`, `format_locales` lists
-the locales that are in `region_formats.json`. To
-make the files without the rest of the pipeline, for example for a downloaded dataset:
+`glfm show` shows the direction, the date and time formats, the own name, the quotation
+marks and the plural forms. They come from the dataset, or from these files if the dataset does
+not have them. The times are of the locale in `date_locale`. With `--json`, `format_locales`
+lists the locales in `region_formats`. To make the files without the rest of the pipeline, for
+example for a downloaded dataset:
 ```bash
 python3 -m glfm.tools.build_language_formats
 ```
@@ -213,12 +216,14 @@ The example is abbreviated.
 
 `glfm.plurals` chooses the form:
 ```python
+import gzip
 import json
-from glfm.paths import get_data_dir
-from glfm.plurals import choose_form
 
-path = get_data_dir() / "plural_rules.json"
-polish = json.loads(path.read_text(encoding="utf-8"))["pol"]
+from glfm.plurals import choose_form
+from glfm.show import find_dataset
+
+with gzip.open(find_dataset(), "rt", encoding="utf-8") as f:
+    polish = json.load(f)["pol"]
 rules = polish["plural_rules"][polish["plural_locale"]]
 choose_form(rules["cardinal"], 3)       # "few"
 choose_form(rules["cardinal"], "1.5")   # "other"

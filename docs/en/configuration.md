@@ -111,6 +111,8 @@ setting each:
   affect the results and summaries that the programs print.
 - `GLFM_NEAREST_DECIMALS` is a list, for example `4,6`.
 - The names of the Wiktextract variables are spelled `WIKTEXTTRACT`.
+- `http.user_agent` is sent with every download. The default is `GLFM/`, the version and
+  the address of the project.
 - To change the version of CLDR, change `sources.cldr.version`, `url` and
   `language_data_url`, because the version is not added to the addresses. The next
   build step downloads a file again when the version or its address has changed. If the download

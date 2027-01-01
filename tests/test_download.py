@@ -267,3 +267,25 @@ def test_default_settings_check_the_published_file(
     with pytest.raises(OperationalError, match="change sha256 too"):
         download_data(tier=tier)
     assert not list(tmp_path.glob("*.json.gz"))
+
+
+@pytest.mark.parametrize("setting", [None, "my-program/1.0"])
+def test_every_address_gets_the_user_agent_of_the_settings(
+    servers, monkeypatch, setting
+):
+    from glfm.download import download_data
+
+    requests = []
+
+    def fake_urlopen(request, timeout):
+        requests.append(request)
+        return servers.pop(0)
+
+    monkeypatch.setattr("glfm.download.safe_urlopen", fake_urlopen)
+    monkeypatch.delenv("GLFM_USER_AGENT", raising=False)
+    if setting:
+        monkeypatch.setenv("GLFM_USER_AGENT", setting)
+    servers += [FakeResponse(b""), FakeResponse(DATASET)]
+    download_data()
+    expected = setting or DEFAULT_CONFIG["http"]["user_agent"]
+    assert [r.get_header("User-agent") for r in requests] == [expected] * 2

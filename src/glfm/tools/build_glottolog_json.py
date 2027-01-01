@@ -347,7 +347,7 @@ def fetch_from_glottolog(config: dict) -> dict:
     def fetch(url: str, max_bytes: int) -> bytes:
         req = urllib.request.Request(
             url,
-            headers={"User-Agent": config.get("http", {}).get("user_agent", "GLFM")},
+            headers={"User-Agent": config["http"]["user_agent"]},
         )
         try:
             with safe_urlopen(req, timeout=timeout) as resp:
@@ -473,7 +473,7 @@ def fetch_from_wikidata(config: dict) -> dict:
         )
 
     http = config.get("http", {})
-    user_agent = http.get("user_agent", "GLFM/1.1.0")
+    user_agent = http["user_agent"]
     timeout = http.get("timeout", 60)
 
     log.info("Fetching Wikidata SPARQL: %s", endpoint)

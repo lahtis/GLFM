@@ -188,3 +188,24 @@ def test_broken_file_gives_the_defaults(settings, caplog, text):
     assert settings(text) == DEFAULT_CONFIG
     assert "Config error" in caplog.text
     assert "config_version" not in caplog.text
+
+
+def test_user_agent_has_the_version():
+    from glfm._version import __version__
+
+    assert DEFAULT_CONFIG["http"]["user_agent"].startswith(
+        f"GLFM/{__version__} "
+    )
+
+
+def test_no_program_has_a_user_agent_of_its_own():
+    """The version in a second copy would become old."""
+    import re
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parent.parent / "src" / "glfm"
+    found = [
+        path.name for path in source.rglob("*.py")
+        if re.search(r"[\"\']GLFM/", path.read_text("utf-8"), re.IGNORECASE)
+    ]
+    assert found == ["safe_http_common.py"]

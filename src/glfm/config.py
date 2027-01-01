@@ -17,7 +17,7 @@ import os
 import tomllib
 from pathlib import Path
 
-from glfm._version import __version__
+from glfm.utils.safe_http_common import GLFM_USER_AGENT
 
 log = logging.getLogger(__name__)
 
@@ -179,11 +179,8 @@ DEFAULT_CONFIG = {
         "matches": 20,
     },
     "http": {
-        # User-Agent built from version — not hardcoded
-        "user_agent": (
-            f"glfm/{__version__} "
-            "(https://codeberg.org/lahtis/GLFM)"
-        ),
+        # Has the version of GLFM
+        "user_agent": GLFM_USER_AGENT,
         "timeout": 60,
     },
     "paths": {

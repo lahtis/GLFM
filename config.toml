@@ -91,7 +91,7 @@ neighbors = 5
 matches = 20
 
 [http]
-# user_agent is built from __version__ in config.py — do not override here.
+# The default user_agent has the version of GLFM, so it is not written here.
 timeout = 60
 
 [paths]

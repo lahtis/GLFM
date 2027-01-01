@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **User-Agent:** `glfm download` sends the `http.user_agent` setting. It used to send the
+  default of Python. All programs have the same default, `GLFM/` and the version, and
+  two tools no longer have an old version of their own in the code.
 - **Breaking: `distance_type` is empty for languages without distances.** The build step
   wrote `fam`, and the compute step changed it only for written languages, so the
   others seemed to have distances of another type. `distance_source` and

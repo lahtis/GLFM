@@ -24,6 +24,7 @@ import hashlib
 import json
 import logging
 import os
+import urllib.request
 import zlib
 from pathlib import Path
 
@@ -185,8 +186,11 @@ def download_data(force: bool = False, tier: str = "consumer") -> Path:
     for url in urls:
         try:
             log.info("Downloading (%s): %s", tier, url)
+            request = urllib.request.Request(
+                url, headers={"User-Agent": config["http"]["user_agent"]}
+            )
             with safe_urlopen(
-                url, timeout=download_cfg["timeout"]
+                request, timeout=download_cfg["timeout"]
             ) as resp:
                 answer = read_complete_response(resp, MAX_DOWNLOAD_BYTES)
             log.info("Downloaded (%s): %.1f kB", tier, len(answer) / 1024)

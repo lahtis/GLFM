@@ -331,9 +331,7 @@ def main() -> int:
 
     config = load_config()
     http = config.get("http", {})
-    user_agent = http.get(
-        "user_agent", "GLFM/1.1.0 (https://codeberg.org/lahtis/GLFM)"
-    )
+    user_agent = http["user_agent"]
     timeout = http.get("timeout", 60)
 
     data_root = get_data_dir()

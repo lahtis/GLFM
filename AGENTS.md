@@ -27,6 +27,8 @@
 
 - The documentation is in `docs/en/`. Update it in the same commit as the
   change that it describes.
+- `docs/fi/` has the same pages in Finnish. Translate the change there in the same
+  commit. The examples of code are the same in both, except for their comments.
 - `README.md` has a table of contents that links to the files in `docs/en/`.
   Add every new file to the table. Do not shorten the README or move its
   contents elsewhere, unless the user asks for it.
@@ -79,3 +81,4 @@
 
 - Write everything in English: names, comments, docstrings, log and error
   messages, tests, commit messages and documentation.
+  The only exception is the translation in `docs/fi/`.

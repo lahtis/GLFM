@@ -9,6 +9,8 @@ localization, and NLP workflows.
 
 > See [CHANGELOG.md](../../CHANGELOG.md) for details.
 
+The same pages are also [in Finnish](../fi/README.md).
+
 ## Getting started
 
 | Document | Contents |

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Documentation in Finnish:** `docs/fi/` has all pages of `docs/en/`. Tests check that both
+  languages have the same pages, headings, tables and examples.
+
 ### Changed
 
 - **Documentation:** the pages tell that the data of the files is merged into the datasets, where

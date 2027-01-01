@@ -34,6 +34,7 @@ localization, and NLP workflows.
 | Document | Contents |
 | :---- | :---- |
 | [Documentation index](docs/en/README.md) | Table of contents of the documentation |
+| [Dokumentaatio suomeksi](docs/fi/README.md) | The same documentation in Finnish |
 | [Features](docs/en/features.md) | What GLFM offers |
 | [Requirements and installation](docs/en/installation.md) | Python versions, extras, installing for users and developers |
 | [Quick start](docs/en/quick-start.md) | Install, get the data and read it in Python |

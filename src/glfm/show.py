@@ -31,6 +31,8 @@ TIER_ORDER = ("research", "consumer")
 # languages themselves, from glfm.tools.build_language_formats
 FORMATS_FILENAME = "language_formats.json"
 NAMES_FILENAME = "language_names.json"
+# Date and time formats of every locale of the languages
+REGIONS_FILENAME = "region_formats.json"
 
 DIRECTION_NAMES = {"ltr": "left to right", "rtl": "right to left"}
 
@@ -83,21 +85,36 @@ def load_dataset(path: Path) -> dict:
     return data
 
 
+def _load_entry(filename: str, code: str) -> dict | None:
+    """Return the entry of a language in an optional file, or None."""
+    path = get_data_dir() / filename
+    if not path.exists():
+        return None
+    try:
+        return dict(
+            json.loads(path.read_text(encoding="utf-8")).get(code, {})
+        )
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        log.warning("Could not read %s: %s", path, e)
+        return None
+
+
 def load_formats(code: str) -> dict:
-    """Return the text direction, date formats and own name of a language.
+    """Return the text direction, formats and own name of a language.
 
     The files are optional. Without them, the result is empty.
     """
     result: dict = {}
     for filename in (FORMATS_FILENAME, NAMES_FILENAME):
-        path = get_data_dir() / filename
-        if not path.exists():
-            continue
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            result.update(data.get(code, {}))
-        except (OSError, ValueError, TypeError, AttributeError) as e:
-            log.warning("Could not read %s: %s", path, e)
+        result.update(_load_entry(filename, code) or {})
+    regions = _load_entry(REGIONS_FILENAME, code)
+    if regions is not None:
+        # The times are of the same locale as the dates.
+        default = regions.get(result.get("date_locale", ""))
+        default = default if isinstance(default, dict) else {}
+        result["time_formats"] = default.get("time_formats", {})
+        result["time_numbers"] = default.get("time_numbers", {})
+        result["format_locales"] = list(regions)
     return result
 
 
@@ -186,6 +203,7 @@ def format_language(
     formats = formats or {}
     direction = formats.get("text_direction", "")
     dates = formats.get("date_formats") or {}
+    times = formats.get("time_formats") or {}
     rows = [
         ("Own name", formats.get("native_name")),
         ("Tag", entry.get("bcp47")),
@@ -200,6 +218,7 @@ def format_language(
                 if dates.get(length)
             )
         )),
+        ("Time", times.get("short")),
         ("Family", family),
         ("Glottocode", entry.get("glottocode")),
         (

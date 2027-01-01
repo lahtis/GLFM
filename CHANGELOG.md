@@ -117,7 +117,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Roadmap:** `docs/en/roadmap.md` lists the data that could be added from CLDR, such as
-  plural rules, time formats and alphabets.
+  plural rules and alphabets.
+- **Time formats, and formats of the regions:** the `formats` step also writes
+  `region_formats.json`, which has the date and time formats of every CLDR locale of a
+  language, such as `en-GB` and `se-FI`. `glfm show` shows the time format. The CLDR
+  package is downloaded again once.
 - **Own names of the languages:** the `formats` step also writes `language_names.json`,
   which has the names from CLDR, such as `suomi` and `日本語`. `glfm show` shows them,
   and with `--json` they are in `native_name`.

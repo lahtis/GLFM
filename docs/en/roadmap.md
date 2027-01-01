@@ -25,9 +25,6 @@ empty. The items are in the order in which to add them.
 
 - **Plural rules:** which form of a word goes with a number, from `plurals.json`. The
   programs that use the rules also need a function that chooses the form.
-- **Time formats, and dates of other regions:** `language_formats.json` has the date
-  formats of the default region only, so English has those of the United States and not
-  those of Britain. It has no time formats. Both are in `ca-gregorian.json`.
 - **Quotation marks and punctuation:** from `delimiters.json` and `characters.json`.
 - **Alphabets:** the letters that a language uses, from `characters.json`. They help to
   check keyboards and translations.

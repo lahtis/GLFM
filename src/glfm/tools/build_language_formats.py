@@ -6,9 +6,10 @@
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
 #
-"""Build language_formats.json, language_names.json and scripts.json from CLDR.
+"""Build the files of language and region formats, names and scripts from CLDR.
 
 language_formats.json has the text directions and date formats of the languages,
+region_formats.json the date and time formats of every locale of the languages,
 language_names.json their names in the languages themselves, and scripts.json the
 properties of the scripts.
 
@@ -38,6 +39,7 @@ from glfm.responses import read_complete_response
 from glfm.show import (
     FORMATS_FILENAME,
     NAMES_FILENAME,
+    REGIONS_FILENAME,
     find_dataset,
     load_dataset,
 )
@@ -49,11 +51,13 @@ log = logging.getLogger(__name__)
 SOURCE = "cldr_package"
 
 # Increase this when the contents of the saved parts change.
-PARTS_VERSION = 3
+PARTS_VERSION = 4
 
 # Files of the CLDR package
 SCRIPTS_FILE = ("cldr-core", "scriptMetadata.json")
 LIKELY_FILE = ("cldr-core", "supplemental", "likelySubtags.json")
+PARENTS_FILE = ("cldr-core", "supplemental", "parentLocales.json")
+COVERAGE_FILE = ("cldr-core", "coverageLevels.json")
 DATES_DIRECTORY = ("cldr-dates-full", "main")
 DATES_FILE = "ca-gregorian.json"
 NAMES_DIRECTORY = ("cldr-localenames-full", "main")
@@ -62,7 +66,7 @@ NAMES_FILE = "languages.json"
 # The locale whose data the other locales inherit
 ROOT_LOCALE = "und"
 
-DATE_LENGTHS = ("full", "long", "medium", "short")
+LENGTHS = ("full", "long", "medium", "short")
 DIRECTIONS = {"YES": "rtl", "NO": "ltr"}
 ANSWERS = {"YES": True, "NO": False}
 
@@ -83,12 +87,15 @@ def _script_properties(item: dict) -> dict:
     }
 
 
-def _date_formats(data: dict, locale: str) -> dict:
-    """Return the patterns of the locale, and their number systems if any."""
+def _formats(data: dict, locale: str, kind: str) -> dict:
+    """Return the patterns of the locale, and their number systems if any.
+
+    The kind is dateFormats or timeFormats.
+    """
     calendar = data["main"][locale]["dates"]["calendars"]["gregorian"]
     patterns, numbers = {}, {}
-    for length in DATE_LENGTHS:
-        value = calendar["dateFormats"].get(length, "")
+    for length in LENGTHS:
+        value = calendar[kind].get(length, "")
         # For example {"_value": "d/M/yy", "_numbers": "M=romanlow"}
         if isinstance(value, dict):
             numbers[length] = value.get("_numbers", "")
@@ -107,16 +114,28 @@ def _own_name(data: dict, locale: str) -> str:
     return "" if name == language else name
 
 
+def _is_covered(locale: str, parents: dict, covered: set[str]) -> bool:
+    """Tell whether CLDR has basic data for the locale or for its parents."""
+    while locale and locale != ROOT_LOCALE:
+        if locale in covered:
+            return True
+        locale = parents.get(locale, locale.rpartition("-")[0])
+    return False
+
+
 def read_package(package: bytes, max_bytes: int) -> dict:
     """Return the needed parts of the CLDR package, which is a zip file."""
     scripts, likely, locales, names = {}, {}, {}, {}
+    times, parents, covered = {}, {}, set()
     try:
         with zipfile.ZipFile(io.BytesIO(package)) as archive:
             files = []
             for info in archive.infolist():
                 parts = PurePosixPath(info.filename).parts
                 if (
-                    parts in (SCRIPTS_FILE, LIKELY_FILE)
+                    parts in (
+                        SCRIPTS_FILE, LIKELY_FILE, PARENTS_FILE, COVERAGE_FILE
+                    )
                     or (parts[:2] == DATES_DIRECTORY
                         and parts[3:] == (DATES_FILE,))
                     or (parts[:2] == NAMES_DIRECTORY
@@ -134,8 +153,16 @@ def read_package(package: bytes, max_bytes: int) -> dict:
                     }
                 elif parts == LIKELY_FILE:
                     likely = data["supplemental"]["likelySubtags"]
+                elif parts == PARENTS_FILE:
+                    parents = data["supplemental"]["parentLocales"][
+                        "parentLocale"
+                    ]
+                elif parts == COVERAGE_FILE:
+                    covered = set(data["effectiveCoverageLevels"])
                 elif parts[:2] == DATES_DIRECTORY:
-                    locales[parts[2]] = _date_formats(data, parts[2])
+                    locale = parts[2]
+                    locales[locale] = _formats(data, locale, "dateFormats")
+                    times[locale] = _formats(data, locale, "timeFormats")
                 elif name := _own_name(data, parts[2]):
                     names[parts[2]] = name
     except (
@@ -146,16 +173,28 @@ def read_package(package: bytes, max_bytes: int) -> dict:
 
     # Without the root locale, the inherited formats would not be noticed.
     root = locales.pop(ROOT_LOCALE, None)
-    if not (scripts and likely and locales and names and root):
+    root_times = times.pop(ROOT_LOCALE, None)
+    if not (
+        scripts and likely and locales and names and root
+        and parents and covered
+    ):
         raise _invalid("The CLDR package does not have the needed files.")
     # A locale that has only the formats of the root has no data of its own.
     locales = {
         locale: formats for locale, formats in locales.items()
         if formats["patterns"] and formats != root
     }
+    # The time formats of the root are also right for many languages, such as
+    # German. They are used if CLDR has basic data for the language.
+    times = {
+        locale: formats for locale, formats in times.items()
+        if formats["patterns"] and (
+            formats != root_times or _is_covered(locale, parents, covered)
+        )
+    }
     return {
         "scripts": scripts, "likely": likely, "locales": locales,
-        "names": names,
+        "names": names, "times": times,
     }
 
 
@@ -300,11 +339,31 @@ def build_language_names(languages: dict, parts: dict) -> dict:
     return result
 
 
+def build_region_formats(languages: dict, parts: dict) -> dict:
+    """Return the date and time formats of every locale of each language."""
+    dates, times = parts["locales"], parts["times"]
+    empty: dict = {"patterns": {}, "numbers": {}}
+    locales: dict[str, dict] = {}
+    for locale in sorted(dates.keys() | times.keys()):
+        date = dates.get(locale, empty)
+        time = times.get(locale, empty)
+        locales.setdefault(locale.split("-")[0], {})[locale] = {
+            "date_formats": date["patterns"],
+            "date_numbers": date["numbers"],
+            "time_formats": time["patterns"],
+            "time_numbers": time["numbers"],
+        }
+    return {
+        code: locales.get(entry.get("iso639_1") or code, {})
+        for code, entry in languages.items()
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Build language_formats.json, language_names.json and "
-            "scripts.json from CLDR."
+            "Build language_formats.json, region_formats.json, "
+            "language_names.json and scripts.json from CLDR."
         ),
     )
     parser.add_argument(
@@ -314,20 +373,22 @@ def main() -> int:
     args = parser.parse_args()
     configure_logging(format="%(levelname)s %(message)s")
 
-    output = get_data_dir() / FORMATS_FILENAME
-    names_output = get_data_dir() / NAMES_FILENAME
-    scripts_output = get_data_dir() / SCRIPTS_FILENAME
+    data_dir = get_data_dir()
     try:
         languages = load_dataset(find_dataset())
         parts = load_cldr_parts(load_config(), force=args.force)
         result = build_language_formats(languages, parts)
         names = build_language_names(languages, parts)
-        for path, data in (
-            (output, result), (names_output, names),
-            (scripts_output, parts["scripts"]),
-        ):
+        regions = build_region_formats(languages, parts)
+        files = {
+            FORMATS_FILENAME: result,
+            REGIONS_FILENAME: regions,
+            NAMES_FILENAME: names,
+            SCRIPTS_FILENAME: parts["scripts"],
+        }
+        for filename, data in files.items():
             _write_atomically(
-                path,
+                data_dir / filename,
                 json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"),
             )
     except (OperationalError, DataError) as exc:
@@ -338,12 +399,16 @@ def main() -> int:
 
     directions = sum(bool(item["text_direction"]) for item in result.values())
     dates = sum(bool(item["date_formats"]) for item in result.values())
-    print(f"Done: {output}")
-    print(f"Done: {names_output}")
-    print(f"Done: {scripts_output}")
+    for filename in files:
+        print(f"Done: {data_dir / filename}")
     print(f"Languages: {len(result)}")
     print(f"With a text direction: {directions}")
     print(f"With date formats: {dates}")
+    locales = [item for group in regions.values() for item in group.values()]
+    print(f"Locales with date formats: "
+          f"{sum(bool(item['date_formats']) for item in locales)}")
+    print(f"Locales with time formats: "
+          f"{sum(bool(item['time_formats']) for item in locales)}")
     own_names = sum(bool(item["native_name"]) for item in names.values())
     print(f"With an own name: {own_names}")
     print(f"Scripts: {len(parts['scripts'])}")

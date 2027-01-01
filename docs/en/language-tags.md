@@ -76,6 +76,44 @@ to the datasets. Each key is an ISO 639-3 code:
 - An unknown fact is empty. A language has no date formats if CLDR gives it only the
   formats that all languages inherit.
 
+## Formats of the regions
+
+The same language can have different formats in different regions. The formats step
+writes the date and time formats of every CLDR locale of a language to
+`region_formats.json`:
+```json
+{
+  "eng": {
+    "en-GB": {
+      "date_formats": {
+        "short": "dd/MM/y"
+      },
+      "date_numbers": {},
+      "time_formats": {
+        "short": "HH:mm"
+      },
+      "time_numbers": {}
+    }
+  }
+}
+```
+The example is abbreviated: the formats have the lengths `full`, `long`, `medium` and
+`short`.
+
+- To find the formats, look for the language with its script and region (`zh-Hant-HK`),
+  then with the region (`en-GB`), then with the script (`zh-Hant`), and then alone (`en`).
+  CLDR has no locale of its own for the most likely region: the formats of the United
+  States are in `en`.
+- A locale can be in another script than `default_script`.
+- `date_formats` and `date_numbers` are as in `language_formats.json`, and `time_formats`
+  and `time_numbers` have the same form.
+- The time formats may have special spaces, such as the narrow no-break space in the
+  English `h:mm a`.
+- `time_formats` is empty if CLDR has only the formats that all languages inherit, and
+  does not list the locale or its parents in its coverage levels. The inherited formats
+  are then not known to be right.
+- A language that CLDR has no formats for has an empty object.
+
 ## Own names of the languages
 
 The formats step also writes `language_names.json`, which has the name of each language
@@ -95,7 +133,9 @@ in the language itself. The names in the datasets are in English.
   that it is from, and it is chosen in the same way as `date_locale`.
 - Both are empty if CLDR does not have the name.
 
-`glfm show` shows the direction, the date formats and the own name if the files exist. To
+`glfm show` shows the direction, the date and time formats and the own name if the files
+exist. The times are of the locale in `date_locale`. With `--json`, `format_locales` lists
+the locales that are in `region_formats.json`. To
 make the files without the rest of the pipeline, for example for a downloaded dataset:
 ```bash
 python3 -m glfm.tools.build_language_formats

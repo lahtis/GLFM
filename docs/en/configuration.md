@@ -116,7 +116,7 @@ setting each:
   build step downloads a file again when the version or its address has changed. If the download
   fails, the step stops and the old file is kept.
 - `sources.cldr_package` is used only for `language_formats.json`,
-  `language_names.json` and `scripts.json`. When you change its
+  `region_formats.json`, `language_names.json` and `scripts.json`. When you change its
   `url`, change `sha256` too. An empty `sha256` is not checked. `max_size_mb` limits
   the size of the download and of the files that are read from it.
 - `sources.iso_639_1` and `sources.iso_639_2` are used only by

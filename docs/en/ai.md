@@ -63,6 +63,8 @@ them from memory.
 | `native_name` | Name in the language itself. Only if `language_names.json` exists |
 | `text_direction` | `ltr` or `rtl`. Only if `language_formats.json` exists |
 | `date_formats` | Date patterns of CLDR. Only if `language_formats.json` exists |
+| `time_formats` | Time patterns of CLDR. Only if `region_formats.json` exists |
+| `format_locales` | The locales of the language in `region_formats.json` |
 | `family`, `glottocode` | Glottolog family and code |
 | `language_type` | `L` living, `E` extinct, `H` historical, `A` ancient, `C` constructed, `S` special |
 | `nearest_languages` | Nearest languages, the nearest first |

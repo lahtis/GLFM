@@ -37,7 +37,7 @@ STEPS = [
      "glfm.tools.build_glottolog_json", "producer"),
     ("build",     "Build unified database",
      "glfm.build_unified", "producer"),
-    ("formats",   "Build text directions, dates, own names and scripts",
+    ("formats",   "Build text directions, formats, own names and scripts",
      "glfm.tools.build_language_formats", "optional"),
     ("compute",   "Compute nearest languages",
      "glfm.tools.compute_nearest_languages", "producer"),

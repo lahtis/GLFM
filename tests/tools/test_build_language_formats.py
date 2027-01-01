@@ -36,6 +36,12 @@ NAMES = {
     "bbb": {"bbb": "bbb"},
     "ee": {"cc": "no"},
 }
+ROOT_TIMES = {"full": "T1", "long": "T2", "medium": "T3", "short": "T4"}
+# The locales that are not here have the times of the root.
+TIMES = {
+    "aa-XB": {**ROOT_TIMES, "short": "H.mm"},
+    "aa-Arab": {**ROOT_TIMES, "short": {"_value": "h", "_numbers": "arab"}},
+}
 LIKELY = {"aa": "aa-Latn-XA", "aa-XC": "aa-Arab-XC", "cc": "cc-Latn-XA"}
 
 
@@ -53,6 +59,14 @@ def _package(locales=LOCALES, leave_out=()):
         "cldr-core/supplemental/likelySubtags.json": {
             "supplemental": {"likelySubtags": LIKELY},
         },
+        "cldr-core/supplemental/parentLocales.json": {
+            "supplemental": {"parentLocales": {
+                "parentLocale": {"aa-Arab": "und", "dd": "cc"},
+            }},
+        },
+        "cldr-core/coverageLevels.json": {
+            "effectiveCoverageLevels": {"cc": "basic"},
+        },
         "cldr-dates-full/main/aa/other.json": {},
     }
     for locale, names in NAMES.items():
@@ -63,6 +77,7 @@ def _package(locales=LOCALES, leave_out=()):
         files[f"cldr-dates-full/main/{locale}/ca-gregorian.json"] = {
             "main": {locale: {"dates": {"calendars": {"gregorian": {
                 "dateFormats": {**formats, "short-alt-variant": "no"},
+                "timeFormats": TIMES.get(locale, ROOT_TIMES),
             }}}}}
         }
     package = io.BytesIO()
@@ -195,6 +210,36 @@ def test_table_of_scripts(answers, tmp_path):
     }
 
 
+def test_formats_of_the_regions():
+    locales = {
+        **LOCALES, "cc-XB": _dates("cc-XB"), "dd": _dates("dd"),
+        "aaz": _dates("aaz"),
+    }
+    parts = builder.read_package(_package(locales), 10**6)
+    result = builder.build_region_formats(
+        {
+            "aaa": _entry("aaa", "aa", "Latn"), "bbb": _entry("bbb"),
+            "ccc": _entry("ccc", "cc"), "ddd": _entry("ddd", "dd"),
+        },
+        parts,
+    )
+    # All scripts and regions, but not another language that starts the same.
+    assert list(result["aaa"]) == ["aa", "aa-Arab", "aa-XB"]
+    assert result["aaa"]["aa-XB"] == {
+        "date_formats": _dates("aa-XB"), "date_numbers": {},
+        "time_formats": TIMES["aa-XB"], "time_numbers": {},
+    }
+    arabic = result["aaa"]["aa-Arab"]
+    assert arabic["time_formats"]["short"] == "h"
+    assert arabic["time_numbers"] == {"short": "arab"}
+    # The times of the root are used only if CLDR covers the locale or a
+    # parent of it.
+    assert result["aaa"]["aa"]["time_formats"] == {}
+    for code, locale in (("ccc", "cc"), ("ccc", "cc-XB"), ("ddd", "dd")):
+        assert result[code][locale]["time_formats"] == ROOT_TIMES
+    assert result["bbb"] == {}
+
+
 def _write_dataset(directory):
     languages = {"aaa": _entry("aaa", "aa", "Arab"), "zzz": _entry("zzz")}
     (directory / "languages_top20.json.gz").write_bytes(
@@ -216,16 +261,20 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
     text = capsys.readouterr().out
     assert "right to left" in text
     assert "aa-Arab short | aa-Arab long" in text
+    assert "Time:       h\n" in text
     assert "Own name:   \u0627\u0644\u0641" in text
     cli.main(["show", "aaa", "--json"])
     shown = json.loads(capsys.readouterr().out)
     assert shown["text_direction"] == "rtl"
     assert shown["date_formats"] == _dates("aa-Arab")
     assert shown["native_name"] == "\u0627\u0644\u0641"
+    assert shown["time_formats"]["short"] == "h"
+    assert shown["time_numbers"] == {"short": "arab"}
+    assert shown["format_locales"] == ["aa", "aa-Arab", "aa-XB"]
     assert shown["name"] == "aaa"
     cli.main(["show", "zzz"])
     text = capsys.readouterr().out
-    for label in ("Direction", "Date", "Own name"):
+    for label in ("Direction", "Date", "Time", "Own name"):
         assert label not in text
 
     # The package is not downloaded again.
@@ -234,7 +283,8 @@ def test_show_has_the_direction_and_the_dates(answers, tmp_path, capsys):
 
 @pytest.mark.parametrize("content", [b"{", b"[]", b"\xff", b'{"aaa": 1}'])
 @pytest.mark.parametrize(
-    "filename", [show.FORMATS_FILENAME, show.NAMES_FILENAME]
+    "filename",
+    [show.FORMATS_FILENAME, show.NAMES_FILENAME, show.REGIONS_FILENAME],
 )
 def test_show_works_with_a_broken_file(
     answers, tmp_path, capsys, content, filename
@@ -264,6 +314,8 @@ def test_new_address_is_downloaded(answers, monkeypatch):
         PACKAGE[:-30],
         _package(leave_out=["cldr-core/scriptMetadata.json"]),
         _package(leave_out=["cldr-core/supplemental/likelySubtags.json"]),
+        _package(leave_out=["cldr-core/supplemental/parentLocales.json"]),
+        _package(leave_out=["cldr-core/coverageLevels.json"]),
         _package(leave_out=[
             f"cldr-localenames-full/main/{locale}/languages.json"
             for locale in NAMES

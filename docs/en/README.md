@@ -55,6 +55,8 @@ The same pages are also [in Finnish](../fi/README.md).
 
 - [Canonical Repository (Codeberg)](https://codeberg.org/lahtis/GLFM)
 - [GitHub Mirror](https://github.com/lahtis/GLFM)
+- [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec): the typologically nearest languages, in a
+  project of its own ([why](related-languages.md#nearest-languages-glfm-lang2vec))
 
 ## Contributing & Issues
 

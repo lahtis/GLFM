@@ -54,6 +54,8 @@ toisistaan, englanninkielinen on oikea.
 
 - [Varsinainen koodivarasto (Codeberg)](https://codeberg.org/lahtis/GLFM)
 - [Kopio GitHubissa](https://github.com/lahtis/GLFM)
+- [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec): typologisesti lähimmät kielet omassa
+  projektissaan ([miksi](related-languages.md#lähimmät-kielet-glfm-lang2vec))
 
 ## Osallistuminen ja vikailmoitukset
 

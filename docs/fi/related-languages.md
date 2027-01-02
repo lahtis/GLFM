@@ -51,6 +51,22 @@ huomioon. `related.max_languages` on lähimpien sukulaisten määrä. Jos niist�
 lisätään muista sukulaisista lähimmät, joilla on sellainen, joten luettelo voi olla hieman pidempi.
 Joissakin kielikunnissa ei ole sellaisia kieliä.
 
+## Lähimmät kielet (GLFM-lang2vec)
+
+Sukulaiset kertovat kielten historiasta. Typologisesti lähimmät kielet ovat rakenteeltaan
+samanlaisia, vaikka ne eivät olisi sukua toisilleen. Ne lasketaan `lang2vec`-paketilla omassa
+projektissaan: [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec).
+
+Ne olivat GLFM:ssä ennen versiota 4.0.0. Ne siirrettiin näistä syistä:
+
+- `lang2vec`-pakettia ei enää kehitetä. Se toimii vain vanhan `setuptools`-version kanssa, koska se
+  käyttää `pkg_resources`-moduulia, joka on poistettu uudemmista versioista.
+- Sen takia aineistojen rakentamiseen tarvittiin muita paketteja, kuten `numpy`. Nyt GLFM rakentaa
+  aineistot ilman niitä, ja myös Debian-paketti pystyy siihen.
+
+Molemmat projektit asentavat paketin, jonka nimi on `glfm`, joten asenna GLFM-lang2vec omaan
+virtuaaliympäristöönsä. `pip install glfm` asentaa GLFM:n.
+
 ---
 
 [Takaisin sisällysluetteloon](README.md)

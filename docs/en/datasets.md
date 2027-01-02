@@ -119,7 +119,8 @@ historical, constructed, unwritten and sign languages.
 
 The research dataset of release 3.0.3 was built before the nearest languages were removed from
 GLFM. It still has the field `nearest_languages` and fields that begin with `distance_`, which
-come from URIEL / lang2vec. The datasets that are built now do not have them.
+come from URIEL / lang2vec. The datasets that are built now do not have them,
+because they are in the project [GLFM-lang2vec](related-languages.md#nearest-languages-glfm-lang2vec).
 
 To look at one language, use [`glfm show`](cli.md#show-a-language).
 

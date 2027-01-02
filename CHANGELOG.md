@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Documentation:** the page of the related languages tells where the project
+  [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec) is, and why the nearest languages were
+  moved there. The README links to it.
+
 ## [4.1.0] — 2027-01-02
 
 ### Added

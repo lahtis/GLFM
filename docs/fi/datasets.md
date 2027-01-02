@@ -118,7 +118,8 @@ keinotekoiset ja kirjoittamattomat kielet sekä viittomakielet.
 
 Julkaisun 3.0.3 tutkimusaineisto on rakennettu ennen kuin lähimmät kielet poistettiin GLFM:stä.
 Siinä on vielä kenttä `nearest_languages` ja kenttiä, joiden nimen alussa on `distance_`. Ne ovat
-peräisin URIELista / lang2vecistä. Nyt rakennettavissa aineistoissa niitä ei ole.
+peräisin URIELista / lang2vecistä. Nyt rakennettavissa aineistoissa niitä ei ole,
+koska ne ovat projektissa [GLFM-lang2vec](related-languages.md#lähimmät-kielet-glfm-lang2vec).
 
 Yhden kielen tiedot näet komennolla [`glfm show`](cli.md#kielen-tietojen-näyttäminen).
 

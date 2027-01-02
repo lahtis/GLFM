@@ -53,6 +53,22 @@ groups inside them do count. `related.max_languages` is the number of the neares
 of the other relatives with such a code are added to the end, so the list can be a little
 longer. Some families have no such languages.
 
+## Nearest languages (GLFM-lang2vec)
+
+The relatives tell about the history of the languages. The typologically nearest languages, which
+have similar structures even if they are not related, are computed with `lang2vec` in a project of
+its own: [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec).
+
+GLFM had them before version 4.0.0. They were moved for these reasons:
+
+- `lang2vec` is not being developed further. It works only with an old version of `setuptools`,
+  because it imports `pkg_resources`, which the newer versions have removed.
+- It was the reason why building the data needed other packages, such as `numpy`. Now GLFM builds
+  the data without them, and the Debian package can also do it.
+
+Both projects install a package with the name `glfm`, so install GLFM-lang2vec in a virtual
+environment of its own. `pip install glfm` installs GLFM.
+
 ---
 
 [Back to the table of contents](README.md)

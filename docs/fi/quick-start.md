@@ -16,8 +16,8 @@ Valitse toinen näistä. Valmiin aineiston lataaminen ei tarvitse valinnaista li
 
 Vaihtoehto A: lataa valmis data (suositus)
 ```bash
-glfm download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.3)
-glfm download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.3)
+glfm download --install                    # kuluttaja-aineisto (1 896,4 kt versiossa 4.1.0)
+glfm download --install --tier research    # tutkimusaineisto (2 397,8 kt versiossa 4.1.0)
 ```
 Vaihtoehto B: rakenna data lähteistä (hidas, tarvitsee verkkoyhteyden)
 ```bash

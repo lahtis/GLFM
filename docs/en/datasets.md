@@ -9,8 +9,8 @@ formats, own names, plural rules and [fallback chains](language-tags.md#fallback
 Downloading a prebuilt dataset does not require the optional `data` extra.
 
 ```bash
-glfm download --install                    # consumer (1,893.5 kB in version 3.0.3)
-glfm download --install --tier research    # research (4,126.9 kB in version 3.0.3)
+glfm download --install                    # consumer (1,896.4 kB in version 4.1.0)
+glfm download --install --tier research    # research (2,397.8 kB in version 4.1.0)
 ```
 
 > `download` is **not** part of the default pipeline.
@@ -117,10 +117,10 @@ print(fin["region_language"])
 The research dataset contains all languages of ISO 639-3, also extinct,
 historical, constructed, unwritten and sign languages.
 
-The research dataset of release 3.0.3 was built before the nearest languages were removed from
-GLFM. It still has the field `nearest_languages` and fields that begin with `distance_`, which
-come from URIEL / lang2vec. The datasets that are built now do not have them,
-because they are in the project [GLFM-lang2vec](related-languages.md#nearest-languages-glfm-lang2vec).
+The research dataset of release 3.0.3 and the older ones also have the field `nearest_languages` and
+fields that begin with `distance_`, which come from URIEL / lang2vec. The newer datasets do not have
+them, because they are in the project
+[GLFM-lang2vec](related-languages.md#nearest-languages-glfm-lang2vec).
 
 To look at one language, use [`glfm show`](cli.md#show-a-language).
 

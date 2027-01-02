@@ -1,7 +1,7 @@
 # GLFM:n dokumentaatio
 
 JSON-muotoinen kielitietokanta ja sen tarkistusputki. Kuluttaja-aineistossa on 5 816 kieltä ja
-tutkimusaineistossa 7 928 (datan versio 3.0.3), ja uralilaiset kielet ovat mukana erityisen
+tutkimusaineistossa 7 928 (datan versio 4.1.0), ja uralilaiset kielet ovat mukana erityisen
 kattavasti. GLFM ei tarvitse muita paketteja edes datan rakentamiseen.
 Tehty RSS-syötteitä, lokalisointia ja kieliteknologiaa varten.
 

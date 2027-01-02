@@ -1,6 +1,6 @@
 # Features
 
-- **5,816–7,928 Languages (version 3.0.3 of the data):** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
+- **5,816–7,928 Languages (version 4.1.0 of the data):** Consumer and research datasets are consolidated from ISO 639-1/2/3, Glottolog, CLDR, and other language metadata.
 - **All Data in One File:** Each dataset is one packed JSON file, which also has the alphabets, formats, own names, plural rules, punctuation and relatives of the languages (see [merged fields](data-structure.md#merged-fields)).
 - **ISO 639-5 Family and Group Codes:** The full pipeline loads the LOC ISO 639-5 code list and maps languages through their Glottolog classification lineage.
 - **Audit Reports:** Each dataset has a validation report of its own inside the packed file. The Markdown and HTML reports include code-list membership, ISO 639-5 coverage, Glottolog source selection, metadata checks, and lineage coverage.

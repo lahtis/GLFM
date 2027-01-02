@@ -1,7 +1,7 @@
 # Global Language Family Mapper (GLFM)
 
 A JSON language database and validation pipeline covering 5,816 languages
-in the consumer dataset and 7,928 in the research dataset (version 3.0.3 of
+in the consumer dataset and 7,928 in the research dataset (version 4.1.0 of
 the data), with extra
 coverage of Uralic languages. It needs no other
 packages, not even for building the data. Built for RSS feeds,
@@ -109,7 +109,7 @@ See [Quick start](docs/en/quick-start.md), [Command line](docs/en/cli.md) and
 
 ## Features
 
-- **Two datasets:** 5,816 languages in the consumer dataset and 7,928 in the research dataset (version 3.0.3 of the data), each in one packed JSON file.
+- **Two datasets:** 5,816 languages in the consumer dataset and 7,928 in the research dataset (version 4.1.0 of the data), each in one packed JSON file.
 - **Codes and tags:** ISO 639-1/2/3, ISO 639-5 family codes, Glottocodes and BCP-47 tags with the script and region.
 - **Language data:** alphabets, date and time formats, own names, plural rules and punctuation.
 - **Related languages:** fallback chains from the family tree and the map.
@@ -122,7 +122,7 @@ See [Features](docs/en/features.md) for the whole list.
 ## Validation report
 
 The pipeline checks both datasets and puts a report inside each of them. This is the summary of
-the reports of version 3.0.3 of the data, generated on 2027-01-01 at 17:31 UTC:
+the reports of version 4.1.0 of the data, generated on 2027-01-02 at 08:59 UTC:
 
 | Check | Consumer | Research |
 | :---- | :---- | :---- |

@@ -9,8 +9,8 @@ Kentistä kerrotaan sivulla [Datan rakenne](data-structure.md#liitetyt-kentät).
 Valmiin aineiston lataaminen ei tarvitse valinnaista lisäosaa `data`.
 
 ```bash
-glfm download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.3)
-glfm download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.3)
+glfm download --install                    # kuluttaja-aineisto (1 896,4 kt versiossa 4.1.0)
+glfm download --install --tier research    # tutkimusaineisto (2 397,8 kt versiossa 4.1.0)
 ```
 
 > `download` **ei** kuulu putken oletusvaiheisiin.
@@ -116,10 +116,10 @@ print(fin["region_language"])
 Tutkimusaineistossa ovat kaikki ISO 639-3:n kielet, myös kuolleet, historialliset,
 keinotekoiset ja kirjoittamattomat kielet sekä viittomakielet.
 
-Julkaisun 3.0.3 tutkimusaineisto on rakennettu ennen kuin lähimmät kielet poistettiin GLFM:stä.
-Siinä on vielä kenttä `nearest_languages` ja kenttiä, joiden nimen alussa on `distance_`. Ne ovat
-peräisin URIELista / lang2vecistä. Nyt rakennettavissa aineistoissa niitä ei ole,
-koska ne ovat projektissa [GLFM-lang2vec](related-languages.md#lähimmät-kielet-glfm-lang2vec).
+Julkaisun 3.0.3 ja sitä vanhempien tutkimusaineistoissa on myös kenttä `nearest_languages` ja
+kenttiä, joiden nimen alussa on `distance_`. Ne ovat peräisin URIELista / lang2vecistä. Uudemmissa
+aineistoissa niitä ei ole, koska ne ovat projektissa
+[GLFM-lang2vec](related-languages.md#lähimmät-kielet-glfm-lang2vec).
 
 Yhden kielen tiedot näet komennolla [`glfm show`](cli.md#kielen-tietojen-näyttäminen).
 

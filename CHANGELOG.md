@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Documentation:** the page of the POS statistics tells how to update them with a newer file of
   Wiktextract, and that they tell about Wiktionary and not about the languages themselves.
 
+### Changed
+
+- **New data:** `glfm download` fetches the datasets of release 4.1.0. The numbers of the languages
+  are the same as in 3.0.3. The research dataset does not have the nearest languages any more.
+
 ## [4.1.0] — 2027-01-02
 
 ### Added

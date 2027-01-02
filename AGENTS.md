@@ -8,8 +8,6 @@
   not have any of it.
 - Never merge or copy commits from GLFM-lang2vec to GLFM, and do not change the
   files of GLFM-lang2vec from here.
-- The branch `glfm-lang2vec` is the old place of that project. Do not change it or
-  merge it.
 - Do not create branches. Work directly on `main`, and stay there.
 - Always commit finished work without asking first. Commit only the files
   that belong to the change, and make one commit for each change.

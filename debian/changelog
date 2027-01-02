@@ -1,3 +1,13 @@
+glfm (4.1.0) noble; urgency=medium
+
+  * Show the right name in the help of glfm tool with Python 3.14.4, so
+    that the package builds on Ubuntu 26.04.
+  * Add the manual page glfm(1) in English and Finnish.
+  * Show the codes of two letters of the related languages in JSON.
+  * Explain every option in the help.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Sat, 02 Jan 2027 10:20:26 +0200
+
 glfm (4.0.0) noble; urgency=medium
 
   * Remove lang2vec and the nearest languages. They are in the project

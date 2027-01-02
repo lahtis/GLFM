@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [4.1.0] — 2027-01-02
+
 ### Added
 
 - **Codes of the related languages:** with `glfm show --json` and `glfm --research`, each language in

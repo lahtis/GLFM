@@ -14,6 +14,14 @@
 Pelkkä `glfm` näyttää ohjeen ja `glfm COMMAND --help` komennon valitsimet.
 `glfm help`, `glfm help COMMAND` ja `glfm --help COMMAND` tekevät saman.
 
+Ohjelman mukana asentuu manuaalisivu englanniksi ja suomeksi. `man` valitsee järjestelmän kielen,
+ja `-L` vaihtaa sen:
+```bash
+man glfm
+man -L en glfm
+man -L fi glfm
+```
+
 ## Kielen tietojen näyttäminen
 ```bash
 glfm show fi                    # ISO 639-1-, 639-2- tai 639-3-koodi

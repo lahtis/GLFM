@@ -11,8 +11,8 @@ GLFM/
 ├── CHANGELOG.md                   # Versiohistoria
 ├── VENDORED.md 
 ├── docs/
-│   ├── en/                        # Dokumentaatio englanniksi
-│   └── fi/                        # Dokumentaatio suomeksi
+│   ├── en/                        # Dokumentaatio ja manuaalisivu glfm.1 englanniksi
+│   └── fi/                        # Samat suomeksi
 ├── tests/
 ├── src/
 │   └── glfm/

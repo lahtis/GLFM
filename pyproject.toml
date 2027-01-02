@@ -64,6 +64,11 @@ exclude = ["tests*"]
 [tool.setuptools.package-data]
 glfm = ["data/*.json", "download.conf"]
 
+# --- Manual pages, which man also finds in a virtual environment ---
+[tool.setuptools.data-files]
+"share/man/man1" = ["docs/en/glfm.1"]
+"share/man/fi/man1" = ["docs/fi/glfm.1"]
+
 # --- Pytest ---
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,159 @@
+.TH GLFM 1 "2027-01-02" "GLFM" "Käyttäjän komennot"
+.SH NIMI
+glfm, glfm-download \- näyttää, lataa ja rakentaa kielitietokannan
+.SH YLEISKATSAUS
+.B glfm show
+.RI [ VALITSIMET ]
+.I KIELI
+.br
+.B glfm download
+.RI [ VALITSIMET ]
+.br
+.B glfm pipeline
+.RI [ VALITSIMET ]
+.br
+.B glfm tool
+.RI [ NIMI
+.RI [ VALITSIMET ]]
+.br
+.B glfm \-\-research
+.I KIELI
+.br
+.B glfm
+.RB { \-\-help | \-\-about | \-\-version }
+.SH KUVAUS
+.B glfm
+näyttää maailman kielten koodit, kirjaimistot, kielikunnat ja sukulaiskielet.
+Data ei ole ohjelman mukana. Lataa se ensin komennolla
+.BR "glfm download \-\-install" .
+Sen jälkeen
+.B glfm show
+ei käytä verkkoa.
+.PP
+.B glfm-download
+tekee saman kuin
+.BR "glfm download" .
+.SH KOMENNOT
+.SS glfm show KIELI
+Näytä kielen tiedot.
+.I KIELI
+on ISO 639 -koodi
+.RB ( fi ", " fin ),
+kielitunniste
+.RB ( fi\-Latn\-FI ),
+Glottocode
+.RB ( finn1318 )
+tai englanninkielinen nimi. Jos sopivia kieliä on monta, ne luetellaan.
+.TP
+.BR \-t ", " \-\-tier " {" research , consumer }
+Luettava aineisto. Oletuksena tutkimusaineisto (research), jos se on olemassa,
+ja muuten kuluttaja-aineisto (consumer).
+.TP
+.BR \-n ", " \-\-neighbors " \fIMÄÄRÄ\fR"
+Sukulaiskielten määrä.
+.TP
+.B \-\-json
+Tulosta kielen kaikki tiedot JSON-muodossa ohjelmia ja tekoälyavustajia varten.
+Myös virheet ja kielten luettelot ovat silloin JSON-muodossa.
+.SS glfm download
+Lataa valmis aineisto nykyiseen kansioon.
+.TP
+.BR \-\-tier " {" consumer , research }
+Ladattava aineisto. Oletus on kuluttaja-aineisto (consumer).
+.TP
+.B \-\-install
+Tallenna aineisto kansioon, josta
+.B glfm show
+lukee sen.
+.TP
+.B \-\-force
+Lataa aineisto uudelleen.
+.SS glfm pipeline
+Rakenna aineistot lähteistä. Ilman valitsimia ajetaan kaikki vaiheet.
+.TP
+.BR \-\-only " \fIAVAIN\fR..."
+Aja vain nämä vaiheet.
+.TP
+.BR \-\-skip " \fIAVAIN\fR..."
+Jätä nämä vaiheet pois.
+.TP
+.B \-\-continue
+Jatka keskeytynyttä ajoa.
+.TP
+.B \-\-with\-pos
+Laske myös sanaluokkatilastot. Niiden lähdetiedosto on suuri, ja se ladataan, jos
+se puuttuu.
+.TP
+.B \-\-list
+Luettele vaiheet ajamatta mitään.
+.SS glfm tool NIMI
+Aja yksi putken vaihe tai apuohjelma sen omilla valitsimilla. Ilman nimeä
+ohjelmat luetellaan.
+.SH VALITSIMET
+.TP
+.BR \-h ", " \-\-help
+Näytä ohje. Jokaisella komennolla on oma ohjeensa:
+.BR "glfm show \-\-help" .
+.TP
+.BR \-\-research " \fIKIELI\fR"
+Näytä kielen kaikki tiedot tutkimusaineistosta JSON-muodossa.
+.TP
+.B \-\-about
+Näytä tekijä, lisenssi, linkit ja käytössä olevat polut.
+.TP
+.B \-\-version
+Näytä versio.
+.SH PALUUKOODIT
+.TP
+.B 0
+Komento onnistui.
+.TP
+.B 1
+Komento epäonnistui, tai yhtä yksittäistä kieltä ei löytynyt.
+.TP
+.B 2
+Valitsimet ovat väärin.
+.SH YMPÄRISTÖ
+Ympäristömuuttujat korvaavat vastaavat asetukset.
+.TP
+.B GLFM_CONFIG
+Asetustiedoston polku.
+.TP
+.B GLFM_DATA_DIR
+Putken datan kansio.
+.TP
+.B GLFM_OUTPUT_DIR
+Valmiiden aineistojen kansio.
+.SH TIEDOSTOT
+.TP
+.I ~/.config/glfm/config.toml
+Asetukset. Tiedosto ei ole pakollinen.
+.TP
+.I ~/.cache/glfm/data/
+Putken data.
+.TP
+.I ~/.local/share/glfm/
+Aineistot ja niiden tarkistusraportit.
+.SH ESIMERKIT
+.TP
+.B glfm download \-\-install
+Lataa kuluttaja-aineisto komentoa
+.B glfm show
+varten.
+.TP
+.B glfm show fi
+Näytä suomen tiedot.
+.TP
+.B glfm show Northern Sami \-\-json
+Näytä pohjoissaamen kaikki tiedot JSON-muodossa.
+.TP
+.B glfm pipeline \-\-only build bcp47
+Aja vain kaksi putken vaihetta.
+.TP
+.B glfm tool bcp47 \-\-help
+Näytä yhden ohjelman valitsimet.
+.SH TEKIJÄ
+Tuomas Lähteenmäki
+.SH KATSO MYÖS
+Dokumentaatio ja vikailmoitukset:
+.I https://codeberg.org/lahtis/GLFM

@@ -11,8 +11,8 @@ GLFM/
 ├── CHANGELOG.md                   # Version history
 ├── VENDORED.md 
 ├── docs/
-│   ├── en/                        # Documentation
-│   └── fi/                        # Documentation in Finnish
+│   ├── en/                        # Documentation and the manual page glfm.1
+│   └── fi/                        # The same in Finnish
 ├── tests/
 ├── src/
 │   └── glfm/

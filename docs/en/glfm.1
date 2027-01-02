@@ -1,0 +1,159 @@
+.TH GLFM 1 "2027-01-02" "GLFM" "User Commands"
+.SH NAME
+glfm, glfm-download \- show, download and build a database of languages
+.SH SYNOPSIS
+.B glfm show
+.RI [ OPTIONS ]
+.I LANGUAGE
+.br
+.B glfm download
+.RI [ OPTIONS ]
+.br
+.B glfm pipeline
+.RI [ OPTIONS ]
+.br
+.B glfm tool
+.RI [ NAME
+.RI [ OPTIONS ]]
+.br
+.B glfm \-\-research
+.I LANGUAGE
+.br
+.B glfm
+.RB { \-\-help | \-\-about | \-\-version }
+.SH DESCRIPTION
+.B glfm
+shows the codes, scripts, families and related languages of the world's
+languages. The data is not in the program. Download it first with
+.BR "glfm download \-\-install" .
+After that,
+.B glfm show
+does not use the network.
+.PP
+.B glfm-download
+does the same as
+.BR "glfm download" .
+.SH COMMANDS
+.SS glfm show LANGUAGE
+Show the data of a language.
+.I LANGUAGE
+is an ISO 639 code
+.RB ( fi ", " fin ),
+a language tag
+.RB ( fi\-Latn\-FI ),
+a Glottocode
+.RB ( finn1318 )
+or an English name. If several languages match, they are listed.
+.TP
+.BR \-t ", " \-\-tier " {" research , consumer }
+Dataset to read. By default, the research dataset if it exists, and otherwise
+the consumer dataset.
+.TP
+.BR \-n ", " \-\-neighbors " \fINUMBER\fR"
+Number of related languages.
+.TP
+.B \-\-json
+Print all data of the language as JSON, for programs and AI assistants. Errors
+and lists of languages are JSON too.
+.SS glfm download
+Download a prebuilt dataset to the current directory.
+.TP
+.BR \-\-tier " {" consumer , research }
+Dataset to download. The default is the consumer dataset.
+.TP
+.B \-\-install
+Save the dataset to the directory where
+.B glfm show
+reads it.
+.TP
+.B \-\-force
+Download the dataset again.
+.SS glfm pipeline
+Build the datasets from the sources. Without options, all steps are run.
+.TP
+.BR \-\-only " \fIKEY\fR..."
+Run only these steps.
+.TP
+.BR \-\-skip " \fIKEY\fR..."
+Leave out these steps.
+.TP
+.B \-\-continue
+Go on with an interrupted run.
+.TP
+.B \-\-with\-pos
+Count the POS statistics too. Their source is large, and it is downloaded if it
+is missing.
+.TP
+.B \-\-list
+List the steps and run nothing.
+.SS glfm tool NAME
+Run one step of the pipeline or a helper program with its own options. Without
+.IR NAME ,
+the programs are listed.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show the help. Each command has a help of its own:
+.BR "glfm show \-\-help" .
+.TP
+.BR \-\-research " \fILANGUAGE\fR"
+Show all data of a language in the research dataset as JSON.
+.TP
+.B \-\-about
+Show the author, the license, the links and the paths in use.
+.TP
+.B \-\-version
+Show the version.
+.SH EXIT STATUS
+.TP
+.B 0
+The command succeeded.
+.TP
+.B 1
+The command failed, or no single language was found.
+.TP
+.B 2
+The options are wrong.
+.SH ENVIRONMENT
+The environment variables replace the settings of the same meaning.
+.TP
+.B GLFM_CONFIG
+Path of the settings file.
+.TP
+.B GLFM_DATA_DIR
+Directory of the data of the pipeline.
+.TP
+.B GLFM_OUTPUT_DIR
+Directory of the finished datasets.
+.SH FILES
+.TP
+.I ~/.config/glfm/config.toml
+Settings. The file is optional.
+.TP
+.I ~/.cache/glfm/data/
+The data of the pipeline.
+.TP
+.I ~/.local/share/glfm/
+The datasets and their validation reports.
+.SH EXAMPLES
+.TP
+.B glfm download \-\-install
+Download the consumer dataset for
+.BR "glfm show" .
+.TP
+.B glfm show fi
+Show the data of Finnish.
+.TP
+.B glfm show Northern Sami \-\-json
+Show all data of Northern Sami as JSON.
+.TP
+.B glfm pipeline \-\-only build bcp47
+Run only two steps of the pipeline.
+.TP
+.B glfm tool bcp47 \-\-help
+Show the options of one program.
+.SH AUTHOR
+Tuomas Lähteenmäki
+.SH SEE ALSO
+Documentation and bug reports:
+.I https://codeberg.org/lahtis/GLFM

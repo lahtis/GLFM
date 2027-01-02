@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Codes of the related languages:** with `glfm show --json` and `glfm --research`, each language in
   `related_languages` also has `iso639_1`, the code of two letters. It is empty if the language has
   none. The datasets do not change.
+- **Manual pages:** `man glfm` tells all commands and their options, and it is also in Finnish. The
+  pages are installed with pip too, and not only with the Debian package.
 - **Instructions for AI assistants:** they tell how to use the related languages and the region
   language to translate a language that the assistant does not know well.
 

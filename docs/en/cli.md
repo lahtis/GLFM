@@ -14,6 +14,14 @@
 `glfm` alone shows the help, and `glfm COMMAND --help` the options of a command.
 `glfm help`, `glfm help COMMAND` and `glfm --help COMMAND` do the same.
 
+The manual page is installed with the program, in English and in Finnish. `man` chooses the
+language of the system, and `-L` another one:
+```bash
+man glfm
+man -L en glfm
+man -L fi glfm
+```
+
 ## Show a language
 ```bash
 glfm show fi                    # ISO 639-1, 639-2 or 639-3 code

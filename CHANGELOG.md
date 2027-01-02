@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
-- **Breaking: `lang2vec` and the nearest languages are only in the branch `glfm-lang2vec`.** The
+- **Breaking: `lang2vec` and the nearest languages are only in the project
+  [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec).** The
   compute step, its options `--max-neighbors`, `--matrix-chunk-size` and `--checkpoint-interval`,
   the settings in `[nearest]` and the variables `GLFM_NEAREST_*` are removed. The datasets that are
   built now do not have the fields `nearest_languages`, `distance_type`, `distance_source`,
@@ -34,8 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Settings:** the version of `config.toml` is 24, because `[nearest]` was removed.
 - **Related languages:** `--neighbors` and the setting `show.neighbors` tell the number of only
   the related languages.
-- **`AGENTS.md`:** `lang2vec` belongs only to the branch `glfm-lang2vec`, which is never merged into
-  `main`.
+- **`AGENTS.md`:** `lang2vec` belongs only to the project GLFM-lang2vec, whose commits are never
+  merged into GLFM. The work is done on `main`.
 - **New data:** `glfm download` fetches the datasets of release 3.0.3. The numbers of the
   languages are the same as in 3.0.2.
 - **Documentation:** the README is shorter, and the details are only in `docs/en/`. The

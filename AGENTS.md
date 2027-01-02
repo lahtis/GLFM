@@ -2,13 +2,15 @@
 
 ## Git
 
-- `lang2vec`, and everything that needs it, is only in the branch `glfm-lang2vec`.
-  That is the compute step, the nearest languages, their settings, tests and
-  documentation. `main` must not have any of it.
-- Work on `main`, and stay there. Change `glfm-lang2vec` only when the user asks
-  for it, and then return to `main`.
-- Never merge `glfm-lang2vec` into `main`.
-- Do not create other branches.
+- `lang2vec`, and everything that needs it, is only in the project
+  [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec). That is the compute
+  step, the nearest languages, their settings, tests and documentation. GLFM must
+  not have any of it.
+- Never merge or copy commits from GLFM-lang2vec to GLFM, and do not change the
+  files of GLFM-lang2vec from here.
+- The branch `glfm-lang2vec` is the old place of that project. Do not change it or
+  merge it.
+- Do not create branches. Work directly on `main`, and stay there.
 - Always commit finished work without asking first. Commit only the files
   that belong to the change, and make one commit for each change.
 - Never push. The user pushes, tags and publishes the releases.

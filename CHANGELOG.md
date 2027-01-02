@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Documentation:** the page of the POS statistics tells how to update them with a newer file of
-  Wiktextract.
+  Wiktextract, and that they tell about Wiktionary and not about the languages themselves.
 
 ## [4.1.0] — 2027-01-02
 

@@ -59,6 +59,10 @@ määrä ei vaikuta tulokseen.
 Hakusanat lasketaan Wiktextractin kenttien `lang_code` ja `pos` mukaan. Kaksikirjaimiset koodit
 muutetaan ISO 639-3 -koodeiksi, kun aineistot rakennetaan.
 
+Luvut kertovat, montako hakusanaa englanninkielisessä Wikisanakirjassa on, eivätkä sitä, millainen
+kieli itse on. Pienillä kielillä hakusanoja voi olla vain muutama, joten älä päättele niiden
+tilastoista paljon.
+
 Ilman sanaluokkadataa `pos_stats` on jokaisella kielellä tyhjä `{}`.
 
 ---

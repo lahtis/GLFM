@@ -59,6 +59,9 @@ file. The result does not depend on the number of processes.
 Entries are counted by `lang_code` and `pos` of Wiktextract. Two-letter codes
 are changed to ISO 639-3 codes when the datasets are built.
 
+The numbers tell how many entries the English Wiktionary has, and not what the language itself is
+like. Small languages can have only a few entries, so do not conclude much from their statistics.
+
 Without POS data, `pos_stats` is an empty `{}` for each language.
 
 ---

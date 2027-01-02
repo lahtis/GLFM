@@ -252,18 +252,19 @@ def load_cldr_macrolanguages(config: dict) -> dict[str, str]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     configure_logging(
         format="%(levelname)s %(message)s",
     )
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Fetch the CLDR files of the build step gzipped.",
     )
     parser.add_argument(
         "--force", action="store_true",
         help="Force re-download (ignore existing file)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     try:
         config = load_config()

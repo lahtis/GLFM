@@ -190,7 +190,7 @@ def download_wiktextract(
     return dest
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     from glfm.config import load_config
     from glfm.paths import get_wiktextract_path
 
@@ -206,6 +206,7 @@ def main() -> int:
     default_output = get_wiktextract_path()
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Download the Wiktextract dump (~3 GB).",
     )
     parser.add_argument(
@@ -227,7 +228,7 @@ def main() -> int:
         "--force", action="store_true",
         help="Force re-download",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

@@ -178,14 +178,15 @@ def build_writing_status(
     return result
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Build writing_status.json from langtags of SIL and LinguaMeta "
             "of Google."
         ),
     )
-    parser.parse_args()
+    parser.parse_args(argv)
     configure_logging(format="%(levelname)s %(message)s")
 
     path = get_data_dir() / WRITING_FILENAME

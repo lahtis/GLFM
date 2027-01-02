@@ -67,8 +67,9 @@ def lookup_language(languages: dict, code: str) -> dict | None:
     return languages.get(code.strip().lower())
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Query language data from the GLFM database.",
     )
     parser.add_argument(
@@ -92,7 +93,7 @@ def main() -> int:
         action="store_true",
         help="Print raw JSON (no formatting)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     configure_logging(format="%(levelname)s %(message)s")
 
     try:

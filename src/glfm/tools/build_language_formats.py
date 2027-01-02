@@ -608,8 +608,9 @@ def build_alphabets(languages: dict, parts: dict) -> dict:
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Build language_formats.json, region_formats.json, "
             "language_names.json, plural_rules.json, punctuation.json, "
@@ -620,7 +621,7 @@ def main() -> int:
         "--force", action="store_true",
         help="Download the CLDR package again",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     configure_logging(format="%(levelname)s %(message)s")
 
     data_dir = get_data_dir()

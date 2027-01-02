@@ -146,7 +146,7 @@ def save_json(path: Path, data) -> None:
         ) from e
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     configure_logging(
         format="%(levelname)s %(message)s",
     )
@@ -158,6 +158,7 @@ def main() -> int:
     default_list = data_dir / "validation" / "all_languages_list.json"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Check that the scripts, regions and tags agree, and write a "
             "list of the languages."
@@ -175,7 +176,7 @@ def main() -> int:
         "--list", type=Path, default=default_list,
         help="File for the list of the languages (default: %(default)s)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not args.input.exists():
         log.error("Input missing: %s", args.input)

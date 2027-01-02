@@ -103,14 +103,15 @@ def copy_datasets(data_dir: Path, output_dir: Path) -> list[Path]:
     return [path for _package, _tmp, path in copies]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Copy the validated datasets to the output directory, from which "
             "glfm show reads them."
         ),
     )
-    parser.parse_args()
+    parser.parse_args(argv)
     configure_logging(format="%(levelname)s %(message)s")
     data_dir = get_data_dir()
     try:

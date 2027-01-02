@@ -309,8 +309,9 @@ def _read_source_url(config: dict, key: str) -> str:
     return url
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Write the ISO 639 codes to files that the pipeline does not use.",
     )
     parser.add_argument(
@@ -322,7 +323,7 @@ def main() -> int:
     parser.add_argument(
         "--skip-iso1", action="store_true", help="Skip ISO 639-1"
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

@@ -111,12 +111,13 @@ def convert_json_to_msgpack(
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     data_root = get_data_dir()
     default_input = data_root / "languages_top20.json"
     default_output = data_root / "languages_top20.msgpack"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Convert JSON to MessagePack.",
     )
     parser.add_argument(
@@ -127,7 +128,7 @@ def main() -> int:
         "--output", type=Path, default=default_output,
         help=f"Output (default: {default_output})",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

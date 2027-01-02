@@ -95,8 +95,9 @@ def run_module(
     return True, elapsed
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Run the build step and some of the validators as a quick test."
         ),
@@ -109,7 +110,7 @@ def main() -> int:
             + ", ".join(k for k, *_ in STEPS) + ")"
         ),
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

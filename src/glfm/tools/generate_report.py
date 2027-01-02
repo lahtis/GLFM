@@ -618,11 +618,12 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
     return errors_json
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Run the validators and write a report of each dataset.",
     )
-    parser.parse_args()
+    parser.parse_args(argv)
     configure_logging(
         format="%(levelname)s %(message)s",
     )

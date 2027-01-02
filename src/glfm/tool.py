@@ -102,13 +102,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         _build_parser(prog).parse_args(args)
         return 2
     module = importlib.import_module(TOOLS[args[0]][0])
-    # The programs read their options and their name from sys.argv.
-    old = sys.argv
-    sys.argv = [f"{prog or 'glfm tool'} {args[0]}", *args[1:]]
-    try:
-        return int(module.main())
-    finally:
-        sys.argv = old
+    return int(module.main(args[1:], prog=f"{prog or 'glfm tool'} {args[0]}"))
 
 
 if __name__ == "__main__":

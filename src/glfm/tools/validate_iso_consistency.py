@@ -82,12 +82,13 @@ def validate_iso(
     return errors
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     data_root = get_data_dir()
     default_input = data_root / "unified_languages.json"
     default_errors = data_root / "validation" / "iso_errors.json"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Validate ISO code consistency.",
     )
     parser.add_argument(
@@ -98,7 +99,7 @@ def main() -> int:
         "--errors", type=Path, default=default_errors,
         help="File for the errors (default: %(default)s)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

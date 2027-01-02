@@ -98,12 +98,13 @@ def parse_iso_639_2(src: Path) -> dict:
     return result
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     data_root = get_data_dir()
     default_src = data_root / "iso-639-2.txt"
     default_out = data_root / "iso_639_2_from_loc.json"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Parse the ISO 639-2 source file to JSON.",
     )
     parser.add_argument(
@@ -114,7 +115,7 @@ def main() -> int:
         "--output", type=Path, default=default_out,
         help=f"Output file (default: {default_out})",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not args.input.exists():
         log.error("Source file missing: %s", args.input)

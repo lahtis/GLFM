@@ -206,14 +206,15 @@ def build_related_languages(
     return result
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Build related_languages.json, the nearest relatives of the "
             "languages, from the family tree and the coordinates of Glottolog."
         ),
     )
-    parser.parse_args()
+    parser.parse_args(argv)
     configure_logging(format="%(levelname)s %(message)s")
 
     data_dir = get_data_dir()

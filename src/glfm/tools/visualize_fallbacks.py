@@ -91,12 +91,13 @@ def visualize_fallbacks(data: dict, output: Path) -> dict:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     data_root = get_data_dir()
     default_input = data_root / "unified_languages.json"
     default_output = data_root / "validation" / "fallback_graph.dot"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Generate Graphviz DOT file from fallback chains."
         ),
@@ -109,7 +110,7 @@ def main() -> int:
         "--output", type=Path, default=default_output,
         help="Graphviz file to write (default: %(default)s)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

@@ -118,7 +118,7 @@ def build_iso_data(tab: Path) -> tuple[dict, dict, dict]:
     return iso1, iso2, iso3
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     data_root = get_data_dir()
     default_tab = data_root / "iso_639_3.tab"
     default_iso3 = data_root / "iso_639_3_from_sil.json"
@@ -126,6 +126,7 @@ def main() -> int:
     default_iso1 = data_root / "iso_639_1_from_sil.json"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Build ISO 639-1/2/3 JSON files from SIL .tab."
         ),
@@ -146,7 +147,7 @@ def main() -> int:
         "--iso1", type=Path, default=default_iso1,
         help=f"ISO 639-1 JSON (default: {default_iso1})",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not args.tab.exists():
         log.error("Source file missing: %s", args.tab)

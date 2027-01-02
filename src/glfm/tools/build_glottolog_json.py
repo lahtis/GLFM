@@ -603,8 +603,9 @@ def save_json(path: Path, data: dict) -> None:
         ) from e
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Build glottolog.json from Glottolog, or from Wikidata with "
             "--wikidata."
@@ -621,7 +622,7 @@ def main() -> int:
         "--output", type=Path, default=None,
         help="Output file (default: <data_dir>/glottolog.json)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(asctime)s [%(levelname)s] %(message)s",

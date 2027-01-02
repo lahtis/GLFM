@@ -260,7 +260,7 @@ def build_consumer_dataset(
             print(f"  {reason}: {count}")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     configure_logging(
         format="%(levelname)s %(message)s",
     )
@@ -269,6 +269,7 @@ def main() -> int:
     default_input = data_dir / "unified_languages.json"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Build consumer dataset from unified data.",
     )
     parser.add_argument(
@@ -279,7 +280,7 @@ def main() -> int:
         "-o", "--output", type=Path, default=None,
         help=f"File to write (default: {data_dir / CONSUMER_FILENAME})",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     output_json = args.output or data_dir / CONSUMER_FILENAME
     output_gz = output_json.with_suffix(output_json.suffix + ".gz")

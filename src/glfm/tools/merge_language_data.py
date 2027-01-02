@@ -80,14 +80,15 @@ def count_differences(languages: dict, name: str, data: dict) -> int:
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             f"Merge the files of the languages into {UNIFIED_FILENAME}. Build "
             f"the consumer dataset after this."
         ),
     )
-    parser.parse_args()
+    parser.parse_args(argv)
     configure_logging(format="%(levelname)s %(message)s")
 
     data_dir = get_data_dir()

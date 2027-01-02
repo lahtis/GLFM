@@ -111,12 +111,13 @@ def generate_extinct_json(iso_tab: Path, output_json: Path) -> None:
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     data_root = get_data_dir()
     default_iso_tab = data_root / "iso_639_3.tab"
     default_output = data_root / "extinct_languages.json"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Generate a JSON list of dead ISO 639-3 languages."
         ),
@@ -129,7 +130,7 @@ def main() -> int:
         "--output", type=Path, default=default_output,
         help=f"Output JSON (default: {default_output})",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     try:
         generate_extinct_json(args.input, args.output)

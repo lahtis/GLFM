@@ -2,7 +2,6 @@
 
 import argparse
 import re
-import sys
 from pathlib import Path
 
 import pytest
@@ -16,15 +15,26 @@ INTERNAL = {"cli", "show", "download", "run_full_pipeline", "tool", "__main__"}
 
 
 @pytest.mark.parametrize("name", tool.TOOLS)
-def test_help_runs_nothing(name, capsys):
-    """Every program shows its own options, and its name as it is given."""
-    before = list(sys.argv)
+def test_help_runs_nothing(name, monkeypatch, capsys):
+    """Every program shows its own options, and its name as it is given.
+
+    The name is given to the parser, because the versions of Python make
+    the missing name in different ways.
+    """
+    names = []
+    init = argparse.ArgumentParser.__init__
+
+    def keep(parser, *args, **kwargs):
+        names.append(kwargs.get("prog"))
+        init(parser, *args, **kwargs)
+
+    monkeypatch.setattr(argparse.ArgumentParser, "__init__", keep)
     with pytest.raises(SystemExit) as error:
         cli.main(["tool", name, "--help"])
     assert error.value.code == 0
     usage = " ".join(capsys.readouterr().out.split())
     assert usage.startswith(f"usage: glfm tool {name} ")
-    assert sys.argv == before
+    assert names == [f"glfm tool {name}"]
 
 
 @pytest.mark.parametrize("arguments", [

@@ -264,8 +264,9 @@ def parse_all_iso_files(
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Parse ISO 639 source files to JSON.",
     )
     parser.add_argument("iso639_3", type=Path, help="iso-639-3.tab")
@@ -278,7 +279,7 @@ def main() -> int:
     parser.add_argument(
         "iso639_5", type=Path, help="iso639-5.tsv"
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

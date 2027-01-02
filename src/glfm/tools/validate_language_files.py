@@ -269,9 +269,10 @@ def validate_files(data_dir: Path) -> list[str]:
     return errors
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     data_dir = get_data_dir()
     parser = argparse.ArgumentParser(
+        prog=prog,
         description=(
             "Validate the files of the writing status, formats, names, plural "
             "rules, marks, alphabets, scripts and relatives."
@@ -282,7 +283,7 @@ def main() -> int:
         default=data_dir / "validation" / "language_file_errors.json",
         help="File for the errors (default: %(default)s)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     configure_logging(format="%(levelname)s %(message)s", stream=sys.stdout)
     return report_errors(
         args.errors, validate_files(data_dir), "Language files"

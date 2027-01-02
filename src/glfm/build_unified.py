@@ -266,11 +266,12 @@ def _save(unified: dict[str, Any]) -> None:
 # Main
 # ---------------------------------------------------------
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Build the unified database.",
     )
-    parser.parse_args()
+    parser.parse_args(argv)
     configure_logging(
         format="%(levelname)s %(name)s: %(message)s",
     )

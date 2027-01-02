@@ -244,7 +244,7 @@ def build_pos_stats(
     return result
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     configure_logging(
         format="%(levelname)s %(message)s",
     )
@@ -254,6 +254,7 @@ def main() -> int:
     default_output = data_root / "pos_stats.json"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Compute POS statistics from a Wiktextract dump.",
     )
     parser.add_argument(
@@ -271,7 +272,7 @@ def main() -> int:
             "core, and 0 all of them (default: pos_stats.workers in config)"
         ),
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.workers is not None and args.workers < 0:
         parser.error("--workers must be at least 0")
 

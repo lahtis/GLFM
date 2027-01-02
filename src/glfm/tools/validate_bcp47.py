@@ -51,18 +51,19 @@ def validate_bcp47(data: dict) -> list[str]:
     return errors
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     data_root = get_data_dir()
     default_input = data_root / "unified_languages.json"
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Validate BCP-47 tags in unified_languages.json.",
     )
     parser.add_argument(
         "--input", type=Path, default=default_input,
         help="Dataset to read (default: %(default)s)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging(
         format="%(levelname)s %(message)s",

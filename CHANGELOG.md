@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`glfm tool NAME --help`:** it shows the right name of the program with every version of Python.
+  Python 3.14.4 showed the name of the running module, such as `python3.14 -m glfm`, and because of
+  that the tests failed when the package was built on Ubuntu 26.04.
 - **`--help`:** every option has an explanation, and the help of `glfm --research` tells its own
   defaults. `glfm --help` also mentions the manual page.
 - **Documentation:** the example of the settings has the current `config_version`, 24. It had 23,

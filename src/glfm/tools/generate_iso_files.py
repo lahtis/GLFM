@@ -245,11 +245,12 @@ def generate_iso_files() -> None:
     log.info("All ISO files generated successfully.")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Download the sources of ISO 639 and write their codes.",
     )
-    parser.parse_args()
+    parser.parse_args(argv)
     configure_logging(
         format="%(levelname)s %(message)s",
     )

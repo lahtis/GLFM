@@ -24,16 +24,9 @@ from glfm.show import LANGUAGE_TYPES, WRITING_FILENAME
 
 log = logging.getLogger(__name__)
 
-# The number in the name is from the time when the dataset had 20 nearest
+# The number in the name is from the time when the dataset had 20 nearby
 # languages. The name stays, because programs and the downloads use it.
 CONSUMER_FILENAME = "languages_top20.json"
-
-# The data of lang2vec is only in the research dataset.
-RESEARCH_FIELDS = (
-    "nearest_languages", "distance_type", "distance_source", "distance_bases",
-    "distance_decimals",
-)
-
 
 def is_written_and_of_types(entry: dict, types: set[str]) -> bool:
     """Tell whether a language is written and its type is one of the types.
@@ -132,10 +125,9 @@ def load_unwritten(path: Path) -> set[str]:
 def consumer_entry(entry: dict, codes: set[str]) -> dict:
     """Return the data that a language has in the consumer dataset.
 
-    The fields of lang2vec and the relatives that are not in the dataset are
-    left out.
+    The relatives that are not in the dataset are left out.
     """
-    result = {k: v for k, v in entry.items() if k not in RESEARCH_FIELDS}
+    result = dict(entry)
     if "related_languages" in result:
         result["related_languages"] = [
             item for item in result["related_languages"] if item["lang"] in codes

@@ -41,7 +41,7 @@ ISO 639-3 -koodi, jos lyhyempää ei ole. Alue `001` jätetään pois tunnistees
 
 ## Varakielet
 
-Kielen varakieliketju on aineistoissa [sukulaiskielten](nearest-languages.md#sukulaiskielet)
+Kielen varakieliketju on aineistoissa [sukulaiskielten](related-languages.md)
 kentissä. Siinä on nämä osat:
 
 1. Lähimmät sukulaiset kentässä `related_languages`.

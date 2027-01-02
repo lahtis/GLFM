@@ -6,10 +6,6 @@ Jokainen kieli on JSON-objekti, jonka avain on kielen ISO 639-3 -koodi:
   "bcp47": "fi-Latn-FI",
   "default_region": "FI",
   "default_script": "Latn",
-  "distance_bases": ["WALS", "SSWL", "Ethnologue"],
-  "distance_decimals": [4, 6],
-  "distance_source": "lang2vec / URIEL",
-  "distance_type": "syntax_knn",
   "fallback": "fin",
   "family": "Uralic",
   "glottocode": "finn1318",
@@ -22,11 +18,6 @@ Jokainen kieli on JSON-objekti, jonka avain on kielen ISO 639-3 -koodi:
   "iso639_5": "urj",
   "language_type": "L",
   "name": "Finnish",
-  "nearest_languages": [
-    {"lang": "izh", "distance": 0.0097, "distance_6": 0.009709},
-    {"lang": "vep", "distance": 0.0097, "distance_6": 0.009709},
-    ...
-  ],
   "official_name": "Finnish",
   "pos_stats": {},
   "uralicNLP": true,
@@ -34,9 +25,7 @@ Jokainen kieli on JSON-objekti, jonka avain on kielen ISO 639-3 -koodi:
   "written_scripts": ["Latn"]
 }
 ```
-> Esimerkki on tutkimusaineistosta, ja sitä on lyhennetty. Koko JSON-tiedostossa on enintään 100
-> lähintä kieltä kullekin kielelle. Kuluttaja-aineistossa ei ole kenttää `nearest_languages`
-> eikä kenttiä, joiden nimen alussa on `distance_`.
+> Esimerkkiä on lyhennetty.
 > Täydellinen data on tiedostoissa `languages_top20.json.gz` ja `unified_languages.json.gz`.
 
 
@@ -67,8 +56,8 @@ kerää omiin tiedostoihinsa, ovat [liitetyissä kentissä](#liitetyt-kentät).
 
 Tuntematon tieto on tyhjä merkkijono, tyhjä luettelo, tyhjä objekti tai `null`.
 
-Katso myös [Kielitunnisteet, kirjaimistot ja varakielet](language-tags.md), [ISO 639-5 -koodien valinta](iso-639-5.md) ja
-[etäisyyskentät](nearest-languages.md#etäisyyskentät).
+Katso myös [Kielitunnisteet, kirjaimistot ja varakielet](language-tags.md) ja
+[ISO 639-5 -koodien valinta](iso-639-5.md).
 
 ## Liitetyt kentät
 
@@ -83,7 +72,7 @@ tekevää vaihetta ei ole ajettu.
 | `plural_locale`, `plural_rules` | [`plural_rules.json`](language-tags.md#monikkosäännöt) |
 | `punctuation_locale`, `punctuation` | [`punctuation.json`](language-tags.md#lainausmerkit-ja-välimerkit) |
 | `alphabet_locale`, `alphabets` | [`alphabets.json`](language-tags.md#aakkoset) |
-| `lineage_of`, `related_languages`, `region_language` | [`related_languages.json`](nearest-languages.md#sukulaiskielet) |
+| `lineage_of`, `related_languages`, `region_language` | [`related_languages.json`](related-languages.md) |
 | `region_formats` | [`region_formats.json`](language-tags.md#alueiden-muotoilut). Avaimet ovat lokaaleja |
 | `script_properties` | [`scripts.json`](language-tags.md#kirjaimistojen-taulukko). Avaimet ovat kentän `written_scripts` kirjaimistoja |
 

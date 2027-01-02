@@ -13,10 +13,10 @@ LANGUAGES = {
         "name": "Alpha", "iso639_1": "aa", "iso639_2B": "alp",
         "iso639_3": "aaa", "bcp47": "aa-Latn-XA", "glottocode": "alph1234",
         "language_type": "L", "family": "Made-up", "iso639_5": "", "fallback": "bbb",
-        "nearest_languages": [
-            {"lang": "bbb", "distance": 0.1, "distance_6": 0.1},
-            {"lang": "ccc", "distance": 0.2, "distance_6": 0.2},
+        "related_languages": [
+            {"lang": "bbb"}, {"lang": "ccc"},
         ],
+        "lineage_of": "aaa", "region_language": "",
     },
     "bbb": {"name": "Beta Two", "iso639_3": "bbb", "fallback": "bbb"},
     "ccc": {"name": "Same", "iso639_3": "ccc"},
@@ -158,7 +158,7 @@ def test_show_prints_a_summary(dataset, capsys):
     text = "\n".join(lines)
     assert "aa, alp, aaa" in text
     assert "living" in text
-    assert "0.1000  Beta Two (bbb)" in text
+    assert "  Related languages:\n    Beta Two (bbb)" in text
     # Unknown facts are left out.
     assert "Region" not in text
 
@@ -180,7 +180,7 @@ def test_show_json(dataset, capsys):
     assert cli.main(["show", "aaa", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == LANGUAGES["aaa"]
     cli.main(["show", "aaa", "--json", "-n", "1"])
-    assert len(json.loads(capsys.readouterr().out)["nearest_languages"]) == 1
+    assert len(json.loads(capsys.readouterr().out)["related_languages"]) == 1
 
 
 def test_show_uses_the_merged_data_of_the_dataset(data_dir, capsys):
@@ -210,6 +210,12 @@ def test_show_uses_the_merged_data_of_the_dataset(data_dir, capsys):
 
 
 def test_show_has_the_relatives_if_the_file_exists(dataset, capsys):
+    # The data of the related step has not been merged into this dataset.
+    entry = {
+        field: value for field, value in LANGUAGES["aaa"].items()
+        if field not in show.FILE_FIELDS[show.RELATED_FILENAME]
+    }
+    _write(dataset / "unified_languages.json.gz", {**LANGUAGES, "aaa": entry})
     related = [{"lang": "bbb", "group": "g"}, {"lang": "ccc", "group": "g"}]
     (dataset / "related_languages.json").write_text(json.dumps(
         {"aaa": {
@@ -334,7 +340,7 @@ def test_research_shows_all_data_of_the_research_dataset(dataset, capsys):
         assert json.loads(capsys.readouterr().out) == LANGUAGES["aaa"]
 
     assert cli.main(["--research", "aaa", "--neighbors", "1"]) == 0
-    assert len(json.loads(capsys.readouterr().out)["nearest_languages"]) == 1
+    assert len(json.loads(capsys.readouterr().out)["related_languages"]) == 1
 
 
 def test_research_needs_the_research_dataset(data_dir, caplog):

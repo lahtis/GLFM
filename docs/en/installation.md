@@ -4,7 +4,7 @@
 
 - **Python 3.11+** (tested through Python 3.14.7)
 - **Core dependencies:** none (pure stdlib)  
-- **Data extra:** `numpy`, `msgpack`, `lang2vec`, `setuptools<80.9`
+- **Data extra:** `msgpack`, which only the conversion to MessagePack needs
 - **Development extra:** `pytest`, `pytest-cov`, `ruff`, `mypy`, `build`, `twine`
 
 ## Installation
@@ -33,8 +33,8 @@ source .venv/bin/activate
 pip install glfm
 ```
 
-To generate datasets or compute nearest-language data from sources, install
-the optional data dependencies. `lang2vec` is not in Debian or Ubuntu.
+Building the datasets from the sources does not need other packages. To convert a dataset to
+[MessagePack](tools.md), install the `data` extra:
 ```bash
 pip install "glfm[data]"
 ```
@@ -54,7 +54,7 @@ pip install -e .
 # Install development dependencies (optional)
 pip install -e ".[dev]"
 
-# Optional: dependencies for data generation and nearest-language computation
+# Optional: the package for the conversion to MessagePack
 pip install -e ".[data]"
 ```
 > Note: pip install glfm installs the published PyPI version.

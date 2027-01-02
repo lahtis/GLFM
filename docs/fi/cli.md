@@ -35,7 +35,7 @@ glfm show fin --json            # kaikki tiedot, ohjelmille ja tekoälylle
   koodit. Tietoja ei näytetä, vaikka kieliä olisi vain yksi, jotta väärän koodin antanut ohjelma
   ei saa toista kieltä. [Asetus](configuration.md) `show.matches` on luettelon pituus.
 - Tuntemattomat tiedot jätetään pois yhteenvedosta.
-- [Asetus](configuration.md) `show.neighbors` on lähimpien kielten ja sukulaiskielten määrä
+- [Asetus](configuration.md) `show.neighbors` on sukulaiskielten määrä
   yhteenvedossa. Valitsimella `--json` tulostetaan kaikki, ellet käytä valitsinta `--neighbors`.
 - Paluukoodi on 1, jos kieltä ei löydy.
 
@@ -108,15 +108,6 @@ Katso [Aineistot](datasets.md). Komento `glfm-download` tekee saman.
 ```bash
 python3 -m glfm.run_full_pipeline
 ```
-## Tallennettavien lähimpien kielten määrä
-```bash
-python3 -m glfm.run_full_pipeline --max-neighbors 50
-```
-Oletus tutkimusaineistossa on 100. Jos haluat muuttaa oletusta, aseta tiedoston `config.toml`
-kohtaan `[nearest]` arvo `max_neighbors = 50`. Pelkän laskennan voit ajaa näin:
-```bash
-python3 -m glfm.tools.compute_nearest_languages --max-neighbors 50
-```
 ## Sanaluokkatilastot mukaan (lataa noin 3 Gt Wiktextractin raakadataa, jos se puuttuu)
 ```bash
 python3 -m glfm.run_full_pipeline --with-pos
@@ -126,12 +117,6 @@ python3 -m glfm.run_full_pipeline --with-pos
 python3 -m glfm.run_full_pipeline --list
 python3 -m glfm.run_full_pipeline --list --with-pos
 ```
-## Lähimpien kielten laskennan ohittaminen
-```bash
-python3 -m glfm.run_full_pipeline --skip compute
-```
-Rakennusvaihe kirjoittaa tutkimusaineiston uudelleen, ja sen `nearest_languages`-luettelot ovat
-tyhjiä. Ilman laskentavaihetta ne myös jäävät tyhjiksi.
 ## Keskeytyneen ajon jatkaminen
 ```bash
 glfm pipeline --continue
@@ -145,12 +130,6 @@ Vaiheiden avaimet ovat sivulla [Putken yleiskuva](pipeline.md). Vaihe `pos_stats
 valitsimen `--with-pos` kanssa. Jos annat sekä valitsimen `--only` että `--skip`, `--skip` ei
 vaikuta. Tuntematon avain, tai `--only` tai `--skip` ilman avaimia, on virhe, eikä mitään vaihetta
 ajeta.
-
-## Muistin käytön rajoittaminen ja tiheämpi tallennus
-```bash
-python3 -m glfm.run_full_pipeline --matrix-chunk-size 16 --checkpoint-interval 100
-```
-Katso [Muistin käyttö ja tallennuskohdat](nearest-languages.md#muistin-käyttö-ja-tallennuskohdat).
 
 ## Ohjeen näyttäminen
 ```bash

@@ -22,7 +22,7 @@ python3 -m glfm.download --install --tier research    # research (4,126.9 kB in 
 ```
 Option B: Generate data from sources (slow, requires network)
 ```bash
-pip install "glfm[data]"
+pip install glfm
 python3 -m glfm.run_full_pipeline
 ```
 To download only the ISO 639 and Glottolog sources, without building the
@@ -30,14 +30,14 @@ datasets, use `--only generate glottolog`.
 
 ## 3. (Optional) Generate or rebuild the datasets
 
-Nearest-language computation requires the `data` extra.
+The pipeline of option B can be run again at any time. If it is interrupted, go on from the same
+step:
 
 ```bash
-python3 -m glfm.run_full_pipeline --matrix-chunk-size 16 --checkpoint-interval 100
+glfm pipeline --continue
 ```
 
-See [Memory use and checkpoints](nearest-languages.md#memory-use-and-checkpoints)
-for the options.
+See [Pipeline overview](pipeline.md) for the steps.
 
 ## 4. Access data in Python
 

@@ -3,8 +3,8 @@
 A JSON language database and validation pipeline covering 5,816 languages
 in the consumer dataset and 7,928 in the research dataset (version 3.0.3 of
 the data), with extra
-coverage of Uralic languages. The core has no dependencies; an optional
-extra enables nearest-language computation. Built for RSS feeds,
+coverage of Uralic languages. It needs no other
+packages, not even for building the data. Built for RSS feeds,
 localization, and NLP workflows.
 
 > See [CHANGELOG.md](../../CHANGELOG.md) for details.
@@ -27,7 +27,7 @@ The same pages are also [in Finnish](../fi/README.md).
 | [Data structure](data-structure.md) | Fields of `unified_languages.json` |
 | [Language tags, scripts and fallbacks](language-tags.md) | How scripts, regions, tags and fallbacks are chosen |
 | [ISO 639-5 assignment](iso-639-5.md) | How family and group codes are assigned |
-| [Nearest languages](nearest-languages.md) | Distance types, fields, memory use and coverage |
+| [Related languages](related-languages.md) | Order, fields and settings of the relatives |
 | [POS statistics](pos-statistics.md) | Optional statistics from Wiktextract |
 | [Data sources](data-sources.md) | Sources and acknowledgments |
 

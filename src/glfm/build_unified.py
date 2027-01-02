@@ -180,14 +180,6 @@ def build_unified(config: dict) -> dict[str, Any]:
 
         lang_dict = lang_obj.to_dict()
 
-        # --- Distance fields: ALWAYS present, and empty until
-        #     compute_nearest_languages.py fills them for the written
-        #     languages.
-        lang_dict["distance_source"] = ""
-        lang_dict["distance_type"] = ""
-        lang_dict["distance_bases"] = []
-        lang_dict["nearest_languages"] = []
-
         unified[lang_id] = lang_dict
 
     log.info("Filled in the missing script of %d languages", filled)
@@ -227,7 +219,7 @@ def _save(unified: dict[str, Any]) -> None:
     """Save both pretty JSON (debug) and gzip JSON (production).
 
     The old files are copied to backups/ first, because the new ones do not
-    have the nearest languages before the compute step.
+    have the data of the merge step yet.
     """
     output_root = get_data_dir()
     output = output_root / "unified_languages.json"

@@ -8,9 +8,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# lang2vec imports pkg_resources, which is a part of setuptools.
-NEEDED_BY_LANG2VEC = {"setuptools"}
-
 
 def _imported_packages() -> set[str]:
     names = set()
@@ -30,5 +27,5 @@ def test_data_extra_has_the_imported_packages():
         re.match(r"[\w-]+", requirement)[0]
         for requirement in project["optional-dependencies"]["data"]
     }
-    assert extra - NEEDED_BY_LANG2VEC == _imported_packages()
+    assert extra == _imported_packages()
     assert project["dependencies"] == []

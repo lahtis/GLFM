@@ -116,5 +116,5 @@ def test_debian_build_has_the_packages_that_the_tests_import():
     control = (ROOT / "debian" / "control").read_text(encoding="utf-8")
     build_depends = control.split("Build-Depends:")[1].split("\nStandards")[0]
     packages = set(re.findall(r"python3-([\w-]+)", build_depends))
-    assert "numpy" in needed
+    assert "pytest" in needed
     assert needed <= packages

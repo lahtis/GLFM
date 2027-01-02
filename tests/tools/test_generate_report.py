@@ -216,7 +216,7 @@ def test_consumer_report_tells_what_was_left_out(tmp_path, monkeypatch) -> None:
 
     relatives = [{"lang": "ext"}, {"lang": "two"}]
     research = {
-        "one": entry(related_languages=relatives, nearest_languages=[]),
+        "one": entry(related_languages=relatives, made_up_field=[]),
         "two": entry(related_languages=[]),
         "ext": entry("E", ["sign1238"]),
         "his": entry("H"),
@@ -252,7 +252,7 @@ def test_consumer_report_tells_what_was_left_out(tmp_path, monkeypatch) -> None:
             "Group: Name of sign1238": 1, "Unwritten": 1,
             "Not known to be written": 1,
         },
-        "fields": ["nearest_languages"],
+        "fields": ["made_up_field"],
         "languages_with_fewer_relatives": 1,
     }
     assert "left_out" not in both["research"]
@@ -264,7 +264,7 @@ def test_consumer_report_tells_what_was_left_out(tmp_path, monkeypatch) -> None:
             .read_text("utf-8") for name in ("languages_top20", "unified_languages")
         ]
         for fact in (
-            "Type: extinct: 1", "Unwritten: 1", "Fields left out: nearest_languages",
+            "Type: extinct: 1", "Unwritten: 1", "Fields left out: made_up_field",
             "Languages whose related languages were partly left out, because they "
             "are not in the dataset: 1",
         ):

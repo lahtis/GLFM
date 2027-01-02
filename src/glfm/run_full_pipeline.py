@@ -9,7 +9,6 @@
 #
 
 import argparse
-import importlib
 import logging
 import os
 import subprocess
@@ -45,8 +44,6 @@ STEPS = [
      "glfm.tools.build_language_formats", "optional"),
     ("related",   "Build related languages",
      "glfm.tools.build_related_languages", "optional"),
-    ("compute",   "Compute nearest languages",
-     "glfm.tools.compute_nearest_languages", "producer"),
     ("merge",     "Merge the files of the languages into the dataset",
      "glfm.tools.merge_language_data", "producer"),
     ("consumer",  "Build consumer dataset",
@@ -61,7 +58,7 @@ STEPS = [
      "glfm.tools.validate_pos_stats", "validator"),
     ("glotto",    "Validate Glottolog data",
      "glfm.tools.validate_glottolog", "validator"),
-    ("datasets",  "Validate datasets and nearest languages",
+    ("datasets",  "Validate datasets",
      "glfm.tools.validate_datasets", "validator"),
     ("files",     "Validate the files of the languages and scripts",
      "glfm.tools.validate_language_files", "validator"),
@@ -92,7 +89,7 @@ KIND_MARKERS = {
 EXAMPLES = [
     ("", "Run all steps"),
     ("--with-pos", "Run all steps and count the POS statistics"),
-    ("--skip compute", "Leave out the nearest languages, which need the data extra"),
+    ("--skip viz", "Leave out the fallback graph"),
     ("--only consumer", "Build only the consumer dataset again"),
     ("--continue", "Go on with a run that was interrupted"),
     ("--list", "Show the steps and run nothing"),
@@ -103,7 +100,6 @@ EXAMPLES = [
 WIKTEXTTRACT_DOWNLOAD_MODULE = "glfm.tools.download_wiktextract"
 
 TIMEOUTS = {
-    "compute": None,      # no timeout (heavy)
     "build": 600,
     "generate": 300,
     "glottolog": 300,
@@ -113,11 +109,6 @@ TIMEOUTS = {
     "wiktextract": 3600,  # download may take a long time
 }
 DEFAULT_TIMEOUT = 300
-
-# Modules of the data extra that the steps import
-STEP_IMPORTS = {
-    "compute": ("numpy", "lang2vec.lang2vec"),
-}
 
 # Steps that are left of a run. The file is removed when the run is ready.
 STATE_FILENAME = "pipeline_state.json"
@@ -137,22 +128,6 @@ def available_steps(with_pos: bool) -> list[tuple[str, str, str, str]]:
         build_at = [step[0] for step in steps].index("build")
         steps.insert(build_at, POS_STEP)
     return steps
-
-
-def missing_imports(steps: list[tuple[str, str, str, str]]) -> dict[str, str]:
-    """Return the modules that the steps need but cannot import, with the errors.
-
-    The modules are really imported, because an installed package can also fail
-    when a package that it needs is missing.
-    """
-    missing = {}
-    for step in steps:
-        for name in STEP_IMPORTS.get(step[0], ()):
-            try:
-                importlib.import_module(name)
-            except ImportError as e:
-                missing[name] = str(e)
-    return missing
 
 
 def _save_state(path: Path, state: dict) -> None:
@@ -175,15 +150,9 @@ def _load_state(path: Path) -> dict:
             isinstance(key, str) and key in known for key in keys
         )
 
-    options = state.get("options")
     if (
         all(are_steps(name) for name in ("left", "failed", "skipped"))
         and state["left"]
-        and isinstance(options, dict)
-        and all(
-            value is None or (type(value) is int and value > 0)
-            for value in options.values()
-        )
     ):
         return state
     return {}
@@ -233,15 +202,12 @@ def run_step(
     title: str,
     module: str,
     timeout: int | None,
-    extra_args: list[str] | None = None,
 ) -> bool:
     """Run a single pipeline step as a subprocess."""
     print(f"\n=== {title} ===")
     print(f"Module: {module}")
-    if extra_args:
-        print(f"Args: {' '.join(extra_args)}")
 
-    cmd = [sys.executable, "-m", module] + (extra_args or [])
+    cmd = [sys.executable, "-m", module]
 
     # The step writes to a pipe and not to the terminal, so Python is told to
     # write every line at once and to use UTF-8.
@@ -401,7 +367,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         "--continue", dest="resume", action="store_true",
         help=(
             "Go on with an interrupted run from the step that was not "
-            "finished. The steps and options are those of that run."
+            "finished. The steps are those of that run."
         ),
     )
     parser.add_argument(
@@ -413,27 +379,6 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         ),
     )
     parser.add_argument(
-        "--checkpoint-interval", type=int, default=None,
-        help=(
-            "For compute: save progress after this many languages "
-            "(defaults to [nearest].checkpoint_interval in config)."
-        ),
-    )
-    parser.add_argument(
-        "--matrix-chunk-size", type=int, default=None,
-        help=(
-            "For compute: number of language rows in each in-memory "
-            "distance block (smaller values use less memory)."
-        ),
-    )
-    parser.add_argument(
-        "--max-neighbors", type=int, default=None,
-        help=(
-            "For compute: maximum neighbors stored per language "
-            "(defaults to [nearest].max_neighbors in config)."
-        ),
-    )
-    parser.add_argument(
         "--list", action="store_true",
         help=(
             "List all available steps and exit (use --with-pos to "
@@ -441,22 +386,15 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         ),
     )
     args = parser.parse_args(argv)
-    if args.checkpoint_interval is not None and args.checkpoint_interval < 1:
-        parser.error("--checkpoint-interval must be at least 1")
-    if args.matrix_chunk_size is not None and args.matrix_chunk_size < 1:
-        parser.error("--matrix-chunk-size must be at least 1")
-    if args.max_neighbors is not None and args.max_neighbors < 1:
-        parser.error("--max-neighbors must be at least 1")
     if POS_STEP[0] in args.only and not args.with_pos:
         parser.error(f"--only {POS_STEP[0]} needs --with-pos")
 
     if args.resume and (
         args.skip or args.only or args.with_pos or args.list
-        or args.max_neighbors is not None
     ):
         parser.error(
-            "--continue uses the steps of the interrupted run. It can be used "
-            "only with --checkpoint-interval and --matrix-chunk-size"
+            "--continue uses the steps of the interrupted run. It cannot be "
+            "used with other options"
         )
 
     all_steps = available_steps(args.with_pos)
@@ -482,11 +420,6 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     old_state = _load_state(state_path)
     failed: list[str] = []
     skipped: list[str] = []
-    options = {
-        "checkpoint_interval": args.checkpoint_interval,
-        "matrix_chunk_size": args.matrix_chunk_size,
-        "max_neighbors": args.max_neighbors,
-    }
     if args.resume:
         if not old_state:
             print(f"[ERROR] There is no interrupted run to continue: {state_path}")
@@ -496,26 +429,6 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
             if step[0] in old_state["left"]
         ]
         failed, skipped = old_state["failed"], old_state["skipped"]
-        # A smaller chunk, for example, can be what the step needs.
-        for name, value in options.items():
-            if value is None:
-                options[name] = old_state["options"].get(name)
-
-    # Before anything is downloaded, and before the state of an interrupted run
-    # is replaced.
-    if missing := missing_imports(steps):
-        needing = [step[0] for step in steps if step[0] in STEP_IMPORTS]
-        print(f"[ERROR] Packages are missing. Steps that need them: "
-              f"{', '.join(needing)}")
-        for name, error in missing.items():
-            print(f"   - {name}: {error}")
-        print(f"Python in use: {sys.executable}")
-        print('Install them in a virtual environment: pip install "glfm[data]"')
-        print('In a clone of the repository: pip install -e ".[data]"')
-        if not args.resume:
-            print(f"Or leave the steps out: --skip {' '.join(needing)}")
-        print("Nothing was run.")
-        return 1
 
     try:
         log_path = setup_logging(log_dir)
@@ -544,7 +457,6 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
             "left": [step[0] for step in steps_left],
             "failed": failed,
             "skipped": skipped,
-            "options": options,
         })
 
     if steps:
@@ -561,13 +473,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
 
     for index, (key, title, module, kind) in enumerate(steps):
         timeout = TIMEOUTS.get(key, DEFAULT_TIMEOUT)
-        extra_args: list[str] = []
-        if key == "compute":
-            for name, value in options.items():
-                if value is not None:
-                    extra_args.extend([f"--{name.replace('_', '-')}", str(value)])
-
-        ok = run_step(title, module, timeout, extra_args)
+        ok = run_step(title, module, timeout)
 
         if not ok:
             if kind == "producer":

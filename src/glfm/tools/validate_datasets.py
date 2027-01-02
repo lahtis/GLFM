@@ -8,9 +8,8 @@
 #
 """Validate the research and consumer datasets and their packed copies.
 
-The validator checks the scripts, the tags and the nearest languages, and that
-the consumer dataset has the right languages with the data of the research
-dataset.
+The validator checks the scripts and the tags, and that the consumer dataset has
+the right languages with the data of the research dataset.
 """
 
 import argparse
@@ -61,26 +60,6 @@ def validate_research(languages: dict) -> list[str]:
     return errors
 
 
-def validate_neighbors(languages: dict) -> list[str]:
-    """Check the nearest languages, which are only in the research dataset."""
-    errors = []
-    for code, entry in languages.items():
-        neighbors = entry.get("nearest_languages", [])
-        codes = [item["lang"] for item in neighbors]
-        distances = [item["distance"] for item in neighbors]
-        if unknown := [c for c in codes if c not in languages]:
-            errors.append(f"{code}: unknown nearest languages {unknown}")
-        if code in codes:
-            errors.append(f"{code}: is its own nearest language")
-        if len(set(codes)) != len(codes):
-            errors.append(f"{code}: repeated nearest languages")
-        if distances != sorted(distances) or any(d < 0 for d in distances):
-            errors.append(f"{code}: wrong order or distance of nearest languages")
-        if codes and not entry.get("distance_type"):
-            errors.append(f"{code}: nearest languages without distance_type")
-    return errors
-
-
 def validate_consumer(
     consumer: dict, research: dict, unwritten: set[str]
 ) -> list[str]:
@@ -121,7 +100,6 @@ def validate_files(data_dir: Path) -> list[str]:
     try:
         if research is not None:
             errors += validate_research(research)
-            errors += validate_neighbors(research)
         if research is not None and consumer is not None:
             errors += validate_consumer(
                 consumer, research, load_unwritten(data_dir / WRITING_FILENAME)

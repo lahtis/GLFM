@@ -28,9 +28,6 @@ Ei mitään tällä hetkellä.
 
 Näitä ei aiota muuttaa.
 
-- **`lang2vec` tarvitsee vanhan `setuptools`-paketin:** se käyttää moduulia `pkg_resources`, jonka
-  `setuptools`in uudemmat versiot ovat poistaneet. Siksi lisäosa `data` rajoittaa `setuptools`in
-  versiota. Rajoitus on pysyvä, koska `lang2vec`iä ei enää kehitetä. Älä poista sitä.
 - **DNS rebinding:** `glfm.utils.safe_http` selvittää palvelimen osoitteen kerran tarkistusta
   varten ja uudelleen yhteyttä varten. Tämä on hyväksytty, koska osoitteet tulevat tiedostosta
   `config.toml`, johon luotetaan. Katso

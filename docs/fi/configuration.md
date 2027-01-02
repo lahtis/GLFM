@@ -110,11 +110,6 @@ varoituksen vain kerran.
 | `GLFM_RESEARCH_URL` | `download.research.url` |
 | `GLFM_RESEARCH_SHA256` | `download.research.sha256` |
 | `GLFM_RESEARCH_TIMEOUT` | `download.research.timeout` |
-| `GLFM_NEAREST_DISTANCE_TYPE` | `nearest.distance_type` |
-| `GLFM_NEAREST_MAX_NEIGHBORS` | `nearest.max_neighbors` |
-| `GLFM_NEAREST_DECIMALS` | `nearest.decimals` |
-| `GLFM_NEAREST_CHECKPOINT_INTERVAL` | `nearest.checkpoint_interval` |
-| `GLFM_NEAREST_MATRIX_CHUNK_SIZE` | `nearest.matrix_chunk_size` |
 | `GLFM_CONSUMER_LEFT_OUT_GROUPS` | `consumer.left_out_groups` |
 | `GLFM_CONSUMER_LANGUAGE_TYPES` | `consumer.language_types` |
 | `GLFM_RELATED_MAX_LANGUAGES` | `related.max_languages` |
@@ -133,14 +128,13 @@ varoituksen vain kerran.
 
 - `logging.level` on `DEBUG`, `INFO`, `WARNING`, `ERROR` tai `CRITICAL`. Se ei vaikuta ohjelmien
   tulostamiin tuloksiin ja yhteenvetoihin.
-- `GLFM_NEAREST_DECIMALS` on luettelo, esimerkiksi `4,6`.
 - Wiktextractin muuttujien nimissä on kirjoitusasu `WIKTEXTTRACT`.
 - `consumer.language_types` sisältää kuluttaja-aineiston kielten tyypit, kuten `L` (elävä) ja `C`
   (keinotekoinen). Tyypit ovat kentässä `language_type`.
 - `consumer.left_out_groups` sisältää niiden ryhmien Glottocode-koodit, joiden kielet eivät ole
   [kuluttaja-aineistossa](datasets.md#kuluttaja-aineisto), välilyönnein erotettuina.
 - `related.ignored_groups` sisältää niiden ryhmien Glottocode-koodit, jotka eivät tee kielistä
-  [sukulaisia](nearest-languages.md#sukulaiskielet), välilyönnein erotettuina.
+  [sukulaisia](related-languages.md), välilyönnein erotettuina.
 - `pos_stats.workers` on [sanaluokkatilastoja](pos-statistics.md#prosessien-määrä) laskevien
   prosessien määrä.
 - `backups.keep` on säilytettävien [varmuuskopioiden](pipeline.md#varmuuskopiot) määrä. `0`

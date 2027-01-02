@@ -304,13 +304,6 @@ def format_language(
     ]
     lines = [_name(languages, code)]
     lines += [f"  {label + ':':12}{value}" for label, value in rows if value]
-    nearest = (entry.get("nearest_languages") or [])[:neighbors]
-    if nearest:
-        lines.append("  Nearest languages:")
-        lines += [
-            f"    {item['distance']:.4f}  {_name(languages, item['lang'])}"
-            for item in nearest
-        ]
     related = (formats.get("related_languages") or [])[:neighbors]
     if related:
         lines.append("  Related languages:")
@@ -386,7 +379,7 @@ def main(
     parser.add_argument(
         "--neighbors", "-n", type=int, default=None,
         help=(
-            f"Number of nearest and related languages (default: {default_neighbors}, "
+            f"Number of related languages (default: {default_neighbors}, "
             f"or all with --json)"
         ),
     )
@@ -437,14 +430,10 @@ def main(
             },
             **formats,
         }
-        if args.neighbors is not None:
-            entry["nearest_languages"] = (
-                entry.get("nearest_languages") or []
-            )[:args.neighbors]
-            if "related_languages" in entry:
-                entry["related_languages"] = (
-                    entry["related_languages"][:args.neighbors]
-                )
+        if args.neighbors is not None and "related_languages" in entry:
+            entry["related_languages"] = (
+                entry["related_languages"][:args.neighbors]
+            )
         _print_json(entry)
     else:
         count = (

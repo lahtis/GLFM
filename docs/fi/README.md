@@ -2,7 +2,7 @@
 
 JSON-muotoinen kielitietokanta ja sen tarkistusputki. Kuluttaja-aineistossa on 5 816 kieltä ja
 tutkimusaineistossa 7 928 (datan versio 3.0.3), ja uralilaiset kielet ovat mukana erityisen
-kattavasti. Ydin ei tarvitse muita paketteja, ja valinnainen lisäosa laskee lähimmät kielet.
+kattavasti. GLFM ei tarvitse muita paketteja edes datan rakentamiseen.
 Tehty RSS-syötteitä, lokalisointia ja kieliteknologiaa varten.
 
 > Muutokset ovat tiedostossa [CHANGELOG.md](../../CHANGELOG.md) (englanniksi).
@@ -26,7 +26,7 @@ toisistaan, englanninkielinen on oikea.
 | [Datan rakenne](data-structure.md) | Tiedoston `unified_languages.json` kentät |
 | [Kielitunnisteet, kirjaimistot ja varakielet](language-tags.md) | Miten kirjaimistot, alueet, tunnisteet ja varakielet valitaan |
 | [ISO 639-5 -koodien valinta](iso-639-5.md) | Miten kielikuntien ja ryhmien koodit valitaan |
-| [Lähimmät kielet](nearest-languages.md) | Etäisyystyypit, kentät, muistin käyttö ja kattavuus |
+| [Sukulaiskielet](related-languages.md) | Sukulaisten järjestys, kentät ja asetukset |
 | [Sanaluokkatilastot](pos-statistics.md) | Valinnaiset tilastot Wiktextractista |
 | [Tietolähteet](data-sources.md) | Lähteet ja kiitokset |
 

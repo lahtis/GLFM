@@ -21,7 +21,7 @@ python3 -m glfm.download --install --tier research    # tutkimusaineisto (4 126,
 ```
 Vaihtoehto B: rakenna data lähteistä (hidas, tarvitsee verkkoyhteyden)
 ```bash
-pip install "glfm[data]"
+pip install glfm
 python3 -m glfm.run_full_pipeline
 ```
 Jos haluat ladata vain ISO 639:n ja Glottologin lähteet etkä rakentaa aineistoja, käytä
@@ -29,14 +29,14 @@ valitsinta `--only generate glottolog`.
 
 ## 3. Rakenna aineistot itse (valinnainen)
 
-Lähimpien kielten laskenta tarvitsee lisäosan `data`.
+Vaihtoehdon B putken voi ajaa uudelleen milloin tahansa. Jos ajo keskeytyy, jatka samasta
+vaiheesta:
 
 ```bash
-python3 -m glfm.run_full_pipeline --matrix-chunk-size 16 --checkpoint-interval 100
+glfm pipeline --continue
 ```
 
-Valitsimista kerrotaan kohdassa
-[Muistin käyttö ja tallennuskohdat](nearest-languages.md#muistin-käyttö-ja-tallennuskohdat).
+Vaiheista kerrotaan sivulla [Putken yleiskuva](pipeline.md).
 
 ## 4. Lue data Pythonilla
 

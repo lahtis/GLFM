@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "glfm"
 dynamic = ["version", "license"]
-description = "A comprehensive JSON database of 7,900+ languages (ISO 639-3) with nearest-language data, BCP-47 tags, fallback chains, and optional POS statistics for RSS, localization, and NLP workflows."
+description = "A comprehensive JSON database of 7,900+ languages (ISO 639-3) with related languages, BCP-47 tags, fallback chains, and optional POS statistics for RSS, localization, and NLP workflows."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
@@ -13,7 +13,7 @@ authors = [
 ]
 keywords = [
     "python", "linux", "localization", "iso639-3", "bcp47",
-    "language-mapping", "nlp", "glottolog", "uriel", "lang2vec",
+    "language-mapping", "nlp", "glottolog",
     "pos-stats", "wiktextract"
 ]
 classifiers = [
@@ -39,13 +39,7 @@ dev = [
     "twine>=5.0",
 ]
 data = [
-    "numpy>=1.26.0",
     "msgpack>=1.0.5",
-    "lang2vec>=1.1.0",
-    # lang2vec imports pkg_resources, which warns in setuptools 80.9+.
-    # Pin below 80.9 until lang2vec migrates to
-    # importlib.metadata / importlib.resources.
-    "setuptools<80.9",
 ]
 
 [project.scripts]
@@ -108,5 +102,5 @@ disallow_untyped_defs = false
 
 # Packages of the data extra, which have no type hints or are not installed.
 [[tool.mypy.overrides]]
-module = ["lang2vec.*", "msgpack.*"]
+module = ["msgpack.*"]
 ignore_missing_imports = true

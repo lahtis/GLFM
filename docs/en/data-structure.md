@@ -6,10 +6,6 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
   "bcp47": "fi-Latn-FI",
   "default_region": "FI",
   "default_script": "Latn",
-  "distance_bases": ["WALS", "SSWL", "Ethnologue"],
-  "distance_decimals": [4, 6],
-  "distance_source": "lang2vec / URIEL",
-  "distance_type": "syntax_knn",
   "fallback": "fin",
   "family": "Uralic",
   "glottocode": "finn1318",
@@ -22,11 +18,6 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
   "iso639_5": "urj",
   "language_type": "L",
   "name": "Finnish",
-  "nearest_languages": [
-    {"lang": "izh", "distance": 0.0097, "distance_6": 0.009709},
-    {"lang": "vep", "distance": 0.0097, "distance_6": 0.009709},
-    ...
-  ],
   "official_name": "Finnish",
   "pos_stats": {},
   "uralicNLP": true,
@@ -34,9 +25,7 @@ Each language is represented as a JSON object keyed by its ISO 639-3 code:
   "written_scripts": ["Latn"]
 }
 ```
-> The example above is abbreviated for readability, and it is from the research dataset. The
-> full JSON contains up to 100 neighbors per language. The consumer dataset has no
-> `nearest_languages` and no fields that begin with `distance_`.
+> The example above is abbreviated for readability.
 > See `languages_top20.json.gz` and `unified_languages.json.gz` for the complete data.
 
 
@@ -68,8 +57,8 @@ collects in files of their own are in the [merged fields](#merged-fields).
 
 An unknown fact is an empty string, an empty list, an empty object or `null`.
 
-See also [Language tags, scripts and fallbacks](language-tags.md), [ISO 639-5 family and group assignment](iso-639-5.md) and the
-[distance fields](nearest-languages.md#distance-fields).
+See also [Language tags, scripts and fallbacks](language-tags.md) and
+[ISO 639-5 family and group assignment](iso-639-5.md).
 
 ## Merged fields
 
@@ -84,7 +73,7 @@ the step that makes its file has not been run.
 | `plural_locale`, `plural_rules` | [`plural_rules.json`](language-tags.md#plural-rules) |
 | `punctuation_locale`, `punctuation` | [`punctuation.json`](language-tags.md#quotation-and-punctuation-marks) |
 | `alphabet_locale`, `alphabets` | [`alphabets.json`](language-tags.md#alphabets) |
-| `lineage_of`, `related_languages`, `region_language` | [`related_languages.json`](nearest-languages.md#related-languages) |
+| `lineage_of`, `related_languages`, `region_language` | [`related_languages.json`](related-languages.md) |
 | `region_formats` | [`region_formats.json`](language-tags.md#formats-of-the-regions). The keys are locales |
 | `script_properties` | [`scripts.json`](language-tags.md#table-of-scripts). The keys are the scripts in `written_scripts` |
 

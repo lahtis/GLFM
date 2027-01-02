@@ -13,7 +13,7 @@ These steps of the [pipeline](pipeline.md) check the data and report on it:
 | iso | `glfm.tools.validate_iso_consistency` | Validate ISO codes |
 | pos | `glfm.tools.validate_pos_stats` | Validate POS statistics |
 | glotto | `glfm.tools.validate_glottolog` | Validate Glottolog |
-| datasets | `glfm.tools.validate_datasets` | Validate the datasets and their nearest languages |
+| datasets | `glfm.tools.validate_datasets` | Validate the datasets |
 | files | `glfm.tools.validate_language_files` | Validate the writing status, formats, names, plural rules, marks, alphabets, scripts and relatives |
 | report | `glfm.tools.generate_report` | Generate reports |
 | output | `glfm.tools.copy_datasets` | Copy the validated datasets and their reports to `~/.local/share/glfm/` |
@@ -143,9 +143,8 @@ Language files validation OK
 - **ISO:** the form of the codes, and that `iso639_5` is in the ISO 639-5 list.
 - **POS statistics:** the counts are whole numbers and not negative.
 - **Glottolog:** the macroarea, coordinates, Glottocodes and lineage.
-- **Datasets:** the codes, the tags and the scripts agree, and the nearest languages exist,
-  are in order and are not repeated. The consumer dataset has exactly the right languages,
-  with the same data as the research dataset but without the data of lang2vec. The packed
+- **Datasets:** the codes, the tags and the scripts agree. The consumer dataset has exactly the right languages,
+  with the same data as the research dataset. The packed
   files have the same data as the others.
 - **Language files:** `writing_status.json`, `language_formats.json`, `region_formats.json`,
   `language_names.json`, `plural_rules.json`, `punctuation.json`, `alphabets.json` and

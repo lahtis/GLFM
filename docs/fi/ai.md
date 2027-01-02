@@ -46,8 +46,6 @@ alphabets. Do not answer them from memory.
 - An empty value means that the fact is unknown. Say so, and do not guess it.
 - `related_languages` has the nearest relatives. Use them, and then `region_language`, when
   you need a fallback language.
-- `nearest_languages` is only in the research dataset. It compares the grammar of the languages. A small distance does
-  not mean that they are related or that their speakers understand each other.
 - `default_script` and `default_region` are the most likely ones, not the only ones.
 ```
 
@@ -71,8 +69,7 @@ alphabets. Do not answer them from memory.
 | `format_locales` | Kielen lokaalit tiedostossa `region_formats.json` |
 | `family`, `glottocode` | Glottologin kielikunta ja koodi |
 | `language_type` | `L` elävä, `E` kuollut, `H` historiallinen, `A` muinainen, `C` keinotekoinen, `S` erityinen |
-| `nearest_languages` | Rakenteeltaan samanlaisimmat kielet lähimmästä alkaen. Ne eivät välttämättä ole sukua. Vain tutkimusaineistossa |
-| `lineage_of`, `related_languages` | [Lähimmät sukulaiset](nearest-languages.md#sukulaiskielet) lähimmästä alkaen. Vain jos ne ovat aineistossa tai `related_languages.json` on olemassa |
+| `lineage_of`, `related_languages` | [Lähimmät sukulaiset](related-languages.md) lähimmästä alkaen. Vain jos ne ovat aineistossa tai `related_languages.json` on olemassa |
 | `region_language` | Alueen pääkieli, joka ei yleensä ole sukulainen. Vain jos se on aineistossa tai `related_languages.json` on olemassa |
 
 Kaikki kentät ovat sivulla [Datan rakenne](data-structure.md), ja virheet ja paluukoodit kohdassa
@@ -81,11 +78,9 @@ Kaikki kentät ovat sivulla [Datan rakenne](data-structure.md), ja virheet ja pa
 ## Hyvä tietää
 
 - Valitsin `--neighbors` pitää vastauksen lyhyenä. Ilman sitä `--json` antaa kaikki aineiston
-  lähimmät kielet ja sukulaiskielet.
+  sukulaiskielet.
 - `glfm show` käyttää tutkimusaineistoa, jos se on olemassa, ja muuten kuluttaja-aineistoa.
   `glfm --research` käyttää vain tutkimusaineistoa.
-- Lähimmät kielet on laskettu kentässä `distance_type` kerrotulla etäisyystyypillä. Katso
-  [Lähimmät kielet](nearest-languages.md).
 - Avustaja, joka ei voi ajaa komentoja, ei voi käyttää `glfm`-komentoa.
 
 ---

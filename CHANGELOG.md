@@ -14,8 +14,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Documentation:** the README has a summary of the validation reports of both datasets, and
   the page of the validation has a whole report as an example.
 
+### Removed
+
+- **Breaking: `lang2vec` and the nearest languages are only in the branch `glfm-lang2vec`.** The
+  compute step, its options `--max-neighbors`, `--matrix-chunk-size` and `--checkpoint-interval`,
+  the settings in `[nearest]` and the variables `GLFM_NEAREST_*` are removed. The datasets that are
+  built now do not have the fields `nearest_languages`, `distance_type`, `distance_source`,
+  `distance_bases` and `distance_decimals`. Use `related_languages`, which is in both datasets. The
+  published research dataset of release 3.0.3 still has the old fields.
+- **Packages:** building the data needs no other packages any more, so the Debian package can also
+  do it. The `data` extra has only `msgpack`, for the conversion to MessagePack.
+
 ### Changed
 
+- **Settings:** the version of `config.toml` is 24, because `[nearest]` was removed.
+- **Related languages:** `--neighbors` and the setting `show.neighbors` tell the number of only
+  the related languages.
+- **`AGENTS.md`:** `lang2vec` belongs only to the branch `glfm-lang2vec`, which is never merged into
+  `main`.
 - **New data:** `glfm download` fetches the datasets of release 3.0.3. The numbers of the
   languages are the same as in 3.0.2.
 - **Documentation:** the README is shorter, and the details are only in `docs/en/`. The

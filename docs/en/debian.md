@@ -2,7 +2,7 @@
 
 The folder `debian/` makes the package `glfm`. It has the Python library and the
 commands `glfm` and `glfm-download`, but not the data: fetch it with `glfm download --install`.
-Computing the nearest languages needs `lang2vec`, which is not in Debian.
+The package can also build the data.
 
 The building tools:
 ```bash

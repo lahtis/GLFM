@@ -24,12 +24,6 @@ def test_glottolog_url_can_be_overridden(monkeypatch):
     c = load_config()
     assert c["sources"]["glottolog"]["tree_url"] == "https://example.com/tree.txt"
 
-def test_env_decimals_parsed(monkeypatch):
-    monkeypatch.setenv("GLFM_NEAREST_DECIMALS", "4,6")
-    from glfm.config import load_config
-    c = load_config()
-    assert c["nearest"]["decimals"] == [4, 6]
-
 def test_env_timeout_parsed(monkeypatch):
     monkeypatch.setenv("GLFM_HTTP_TIMEOUT", "30")
     from glfm.config import load_config
@@ -134,8 +128,6 @@ def test_warning_is_not_lost_when_the_log_is_set_up(
         ("[show]\nneighbors = -1", "show.neighbors"),
         ("[show.neighbors]\na = 1", "show.neighbors"),
         ("[paths]\ndata_dir = 1", "paths.data_dir"),
-        ("[nearest]\ndecimals = 4", "nearest.decimals"),
-        ("[nearest]\ndecimals = [4, 'x']", "nearest.decimals"),
         ("[download]\nconsumer = 'x'", "download.consumer"),
         ("[download.consumer]\nsize_kt = 'x'", "download.consumer.size_kt"),
         (
@@ -154,15 +146,12 @@ def test_right_values_are_used_without_warnings(settings, caplog):
     config = settings(CURRENT + """
 [show]
 neighbors = 0
-[nearest]
-decimals = [2, 3]
 [download.consumer]
 size_kt = 5
 [download.consumer.mirrors]
 own = "https://example.com/"
 """)
     assert config["show"] == {"neighbors": 0, "matches": 20}
-    assert config["nearest"]["decimals"] == [2, 3]
     assert config["download"]["consumer"]["size_kt"] == 5
     assert len(config["download"]["consumer"]["mirrors"]) == 2
     assert not [r for r in caplog.records if r.levelname == "WARNING"]
@@ -175,7 +164,7 @@ def test_one_wrong_value_does_not_affect_the_others(settings):
 
 @pytest.mark.parametrize(
     "variable",
-    ["GLFM_HTTP_TIMEOUT", "GLFM_NEAREST_DECIMALS", "GLFM_SHOW_NEIGHBORS"],
+    ["GLFM_HTTP_TIMEOUT", "GLFM_BACKUPS_KEEP", "GLFM_SHOW_NEIGHBORS"],
 )
 @pytest.mark.parametrize("value", ["many", "-1"])
 def test_wrong_variable_is_reported_and_not_used(

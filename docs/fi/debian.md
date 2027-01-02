@@ -1,8 +1,8 @@
 # Debian-paketti ja PPA
 
 Kansio `debian/` tekee paketin `glfm`. Siinä ovat Python-kirjasto sekä komennot `glfm` ja
-`glfm-download`, mutta ei dataa: hae se komennolla `glfm download --install`. Lähimpien kielten laskenta
-tarvitsee paketin `lang2vec`, jota ei ole Debianissa.
+`glfm-download`, mutta ei dataa: hae se komennolla `glfm download --install`. Paketilla voi
+myös rakentaa datan.
 
 Rakentamiseen tarvittavat ohjelmat:
 ```bash

@@ -8,24 +8,20 @@ import pytest
 from glfm.tools import build_consumer_dataset as builder
 
 
-def _language(*neighbors, written=True, language_type="L"):
+def _language(written=True, language_type="L"):
     return {
         "written": written, "language_type": language_type, "family": "X",
-        "nearest_languages": [
-            {"lang": code, "distance": number / 10}
-            for number, code in enumerate(neighbors)
-        ],
     }
 
 
 LANGUAGES = {
-    "aaa": _language("bbb", "ccc", "ddd", "eee", "fff", "ggg"),
-    "bbb": _language("aaa"),
-    "ccc": _language("aaa"),
-    "ddd": _language("aaa"),
-    "eee": _language("aaa", language_type="E"),
-    "fff": _language("aaa", written=False),
-    "ggg": _language("bbb"),
+    "aaa": _language(),
+    "bbb": _language(),
+    "ccc": _language(),
+    "ddd": _language(),
+    "eee": _language(language_type="E"),
+    "fff": _language(written=False),
+    "ggg": _language(),
 }
 STATUS = {
     "aaa": {"writing_status": "written"},
@@ -70,17 +66,6 @@ def test_dead_and_unwritten_languages_are_left_out(build, caplog, capsys):
     assert caplog.text == ""
 
 
-def test_data_of_lang2vec_is_left_out(build):
-    languages = {"aaa": {
-        **_language("bbb"), "name": "Alpha", "distance_type": "x",
-        "distance_source": "x", "distance_bases": ["x"],
-        "distance_decimals": [4, 6],
-    }}
-    assert build("{}", languages=languages) == {"aaa": {
-        "written": True, "language_type": "L", "family": "X", "name": "Alpha",
-    }}
-
-
 @pytest.mark.parametrize("status", [None, "{", "[1]", '{"bbb": 1}', '{"bbb": {}}'])
 def test_missing_status_file_causes_a_warning(build, caplog, status):
     result = build(status)
@@ -89,7 +74,7 @@ def test_missing_status_file_causes_a_warning(build, caplog, status):
 
 
 def test_sign_languages_are_left_out(build, capsys):
-    sign = _language("aaa")
+    sign = _language()
     sign["glottolog"] = {"lineage": ["asli1244", "sign1238"]}
     languages = {**LANGUAGES, "sss": sign}
     result = build(json.dumps(STATUS), languages=languages)

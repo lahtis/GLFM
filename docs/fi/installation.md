@@ -4,7 +4,7 @@
 
 - **Python 3.11 tai uudempi** (testattu versioon 3.14.7 asti)
 - **Ytimen riippuvuudet:** ei yhtään (pelkkä standardikirjasto)  
-- **Lisäosa `data`:** `numpy`, `msgpack`, `lang2vec`, `setuptools<80.9`
+- **Lisäosa `data`:** `msgpack`, jota tarvitsee vain MessagePack-muunnos
 - **Lisäosa `dev`:** `pytest`, `pytest-cov`, `ruff`, `mypy`, `build`, `twine`
 
 ## Asennus
@@ -33,8 +33,8 @@ source .venv/bin/activate
 pip install glfm
 ```
 
-Jos haluat rakentaa aineistot tai laskea lähimmät kielet itse lähteistä, asenna myös datan
-valinnaiset riippuvuudet. Pakettia `lang2vec` ei ole Debianissa eikä Ubuntussa.
+Aineistojen rakentaminen lähteistä ei tarvitse muita paketteja. Jos haluat muuntaa aineiston
+[MessagePack-muotoon](tools.md), asenna lisäosa `data`:
 ```bash
 pip install "glfm[data]"
 ```
@@ -54,7 +54,7 @@ pip install -e .
 # Asenna kehityksen riippuvuudet (valinnainen)
 pip install -e ".[dev]"
 
-# Valinnainen: aineistojen rakentamisen ja lähimpien kielten laskennan riippuvuudet
+# Valinnainen: MessagePack-muunnoksen paketti
 pip install -e ".[data]"
 ```
 > Huomaa: `pip install glfm` asentaa PyPI:ssä julkaistun version.

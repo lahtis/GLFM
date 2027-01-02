@@ -28,15 +28,13 @@ log = logging.getLogger(__name__)
 #
 # History:
 #   1 — initial: sources, download, http, paths, logging
-#   2 — added nearest (distance_type, max_neighbors, decimals,
-#       checkpoint_interval) and sources.wiktextract
+#   2 — added sources.wiktextract
 #       (url, filename, timeout); download URLs -> v1.0.7
 #   3 — added sources.iso_639_2 and sources.iso_639_1 (url);
 #       env vars GLFM_ISO_639_2_URL, GLFM_ISO_639_1_URL
 #   4 — added sources.iso_639_5 (url)
 #   5 — added sources.glottolog
 #   6 — added sources.glottolog.tree_url and csv_url
-#   7 — added nearest.matrix_chunk_size
 #   8 — added show.neighbors
 #   9 — added show.matches
 #   10 — added sources.cldr_package
@@ -47,7 +45,7 @@ log = logging.getLogger(__name__)
 #   15 — added sources.langtags and sources.linguameta
 #   16 — added pos_stats
 #   17 — added sources.cldr.aliases_url
-CONFIG_VERSION = 23
+CONFIG_VERSION = 24
 
 # Addresses and sums of the published datasets. The file is in the package.
 DOWNLOAD_CONF = Path(__file__).with_name("download.conf")
@@ -213,13 +211,6 @@ DEFAULT_CONFIG: dict[str, Any] = {
             ),
         },
     },
-    "nearest": {
-        "distance_type": "syntax_knn",
-        "max_neighbors": 100,
-        "decimals": [4, 6],
-        "checkpoint_interval": 1000,
-        "matrix_chunk_size": 128,
-    },
     "consumer": {
         # Groups of Glottolog whose languages are not in the consumer dataset.
         # Separated by spaces. By default: Sign Language.
@@ -311,15 +302,6 @@ ENV_MAP = {
     "GLFM_RESEARCH_URL": ("download", "research", "url"),
     "GLFM_RESEARCH_SHA256": ("download", "research", "sha256"),
     "GLFM_RESEARCH_TIMEOUT": ("download", "research", "timeout"),
-    "GLFM_NEAREST_DISTANCE_TYPE": ("nearest", "distance_type"),
-    "GLFM_NEAREST_MAX_NEIGHBORS": ("nearest", "max_neighbors"),
-    "GLFM_NEAREST_DECIMALS": ("nearest", "decimals"),
-    "GLFM_NEAREST_CHECKPOINT_INTERVAL": (
-        "nearest", "checkpoint_interval"
-    ),
-    "GLFM_NEAREST_MATRIX_CHUNK_SIZE": (
-        "nearest", "matrix_chunk_size"
-    ),
     "GLFM_CONSUMER_LEFT_OUT_GROUPS": ("consumer", "left_out_groups"),
     "GLFM_CONSUMER_LANGUAGE_TYPES": ("consumer", "language_types"),
     "GLFM_RELATED_MAX_LANGUAGES": ("related", "max_languages"),
@@ -474,11 +456,6 @@ def _find_problem(value: Any, default: object) -> str:
     )
     if isinstance(default, dict):
         expected, right = "a section", isinstance(value, dict)
-    elif isinstance(default, list):
-        expected = "a list of whole numbers that are not negative"
-        right = isinstance(value, list) and not any(
-            _find_problem(item, 0) for item in value
-        )
     elif isinstance(default, float):
         expected = "a number that is not negative"
         right = number and value >= 0
@@ -493,9 +470,6 @@ def _find_problem(value: Any, default: object) -> str:
 def _parse_env_value(value: str, default: object) -> object:
     """Change the text to the type of the default, if it is possible."""
     try:
-        if isinstance(default, list):
-            # "4,6" -> [4, 6]
-            return [int(x.strip()) for x in value.split(",") if x.strip()]
         if isinstance(default, (int, float)):
             return type(default)(value)
     except ValueError:

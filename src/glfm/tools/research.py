@@ -85,7 +85,7 @@ def main() -> int:
         "--neighbors", "-n",
         type=int,
         default=None,
-        help="Show only N nearest languages (default: all)",
+        help="Show only N related languages (default: all)",
     )
     parser.add_argument(
         "--json",
@@ -110,9 +110,9 @@ def main() -> int:
         return 1
 
     # Limit neighbors if requested
-    if args.neighbors is not None and "nearest_languages" in tiedot:
+    if args.neighbors is not None and "related_languages" in tiedot:
         tiedot = dict(tiedot)  # copy, do not mutate original
-        tiedot["nearest_languages"] = tiedot["nearest_languages"][
+        tiedot["related_languages"] = tiedot["related_languages"][
             :args.neighbors
         ]
 

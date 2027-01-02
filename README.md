@@ -3,8 +3,8 @@
 A JSON language database and validation pipeline covering 5,816 languages
 in the consumer dataset and 7,928 in the research dataset (version 3.0.3 of
 the data), with extra
-coverage of Uralic languages. The core has no dependencies; an optional
-extra enables nearest-language computation. Built for RSS feeds,
+coverage of Uralic languages. It needs no other
+packages, not even for building the data. Built for RSS feeds,
 localization, and NLP workflows.
 
 - **Author:** Tuomas Lähteenmäki  
@@ -56,14 +56,14 @@ sudo apt install ./glfm_*_all.deb
 
 ### PyPI
 
-Use PyPI if you develop programs with GLFM or build the datasets yourself. The `data` extra has
-the packages that building the data needs; `lang2vec` is not in Debian or Ubuntu.
+Use PyPI if you develop programs with GLFM or build the datasets yourself. No other
+packages are needed.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install "glfm[data]"
+pip install glfm
 ```
-Without the extra, `pip install glfm` is enough. See
+See
 [Requirements and installation](docs/en/installation.md) for installing from the source.
 
 ---
@@ -81,7 +81,7 @@ glfm show fi
 | :---- | :---- |
 | `glfm show LANGUAGE` | Show the data of a language |
 | `glfm download` | Download a prebuilt dataset |
-| `glfm pipeline` | Build the datasets from the sources (requires the `data` extra) |
+| `glfm pipeline` | Build the datasets from the sources |
 | `glfm --help` | Show the commands |
 
 The datasets are in `~/.local/share/glfm/`. To read them in Python:
@@ -109,7 +109,7 @@ See [Quick start](docs/en/quick-start.md), [Command line](docs/en/cli.md) and
 - **Two datasets:** 5,816 languages in the consumer dataset and 7,928 in the research dataset (version 3.0.3 of the data), each in one packed JSON file.
 - **Codes and tags:** ISO 639-1/2/3, ISO 639-5 family codes, Glottocodes and BCP-47 tags with the script and region.
 - **Language data:** alphabets, date and time formats, own names, plural rules and punctuation.
-- **Related languages:** fallback chains from the family tree and the map, and the typologically nearest languages in the research dataset.
+- **Related languages:** fallback chains from the family tree and the map.
 - **Validation:** automated checks, and a report inside each dataset.
 
 See [Features](docs/en/features.md) for the whole list.
@@ -153,7 +153,7 @@ what is checked.
 | [Data structure](docs/en/data-structure.md) | Fields of `unified_languages.json` |
 | [Language tags, scripts and fallbacks](docs/en/language-tags.md) | How scripts, regions, tags and fallbacks are chosen |
 | [ISO 639-5 assignment](docs/en/iso-639-5.md) | How family and group codes are assigned |
-| [Nearest languages](docs/en/nearest-languages.md) | Distance types, fields, memory use and coverage |
+| [Related languages](docs/en/related-languages.md) | Order, fields and settings of the relatives |
 | [POS statistics](docs/en/pos-statistics.md) | Optional statistics from Wiktextract |
 | [Data sources](docs/en/data-sources.md) | Sources and acknowledgments |
 | [Pipeline overview](docs/en/pipeline.md) | Steps and modules |
@@ -173,7 +173,6 @@ what is checked.
 
 - **Glottolog:** Hammarström, Harald & Forkel, Robert & Haspelmath, Martin & Bank, Sebastian. [Glottolog 5.4](https://glottolog.org/download) – classification tree and languoid catalogue; Wikidata is used only with `--wikidata`.
 - **ISO 639-5:** [Library of Congress code list](https://id.loc.gov/vocabulary/iso639-5.html) and [official language coding agency](https://www.loc.gov/standards/iso639-5/).
-- **URIEL / lang2vec:** Typological vector representations.  
 - **ISO 639:** Language code standards (ISO 639-1, 639-2, 639-3, 639-5).  
 - **CLDR / Wiktionary:** Locale display names, own names of the languages, scripts, text directions, date and time formats, plural rules, punctuation, alphabets.
 - **SIL langtags:** [Language tags](https://github.com/silnrsi/langtags) – languages that are not written. MIT License.

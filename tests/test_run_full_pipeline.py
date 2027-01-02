@@ -6,21 +6,13 @@ import pytest
 
 from glfm import run_full_pipeline as pipeline
 
-NEEDED = pipeline.STEP_IMPORTS
-
-
-@pytest.fixture(autouse=True)
-def no_needed_packages(monkeypatch):
-    """The steps are made up, so they do not need the data extra."""
-    monkeypatch.setattr(pipeline, "STEP_IMPORTS", {})
-
 
 def _run(monkeypatch, tmp_path, *args):
     """Run main() with made-up steps and return the keys of the steps run."""
     titles = {step[1]: step[0] for step in [*pipeline.STEPS, pipeline.POS_STEP]}
     ran = []
 
-    def fake_run_step(title, _module, _timeout, _extra_args=None):
+    def fake_run_step(title, _module, _timeout):
         ran.append(titles[title])
         return True
 
@@ -45,7 +37,7 @@ def test_pos_statistics_are_computed_before_the_build(monkeypatch, tmp_path):
     # Only validated datasets are copied for the other programs.
     assert ran.index("report") < ran.index("output")
     # The files of these steps are merged, and the consumer dataset gets them.
-    for step in ("writing", "formats", "related", "compute"):
+    for step in ("writing", "formats", "related"):
         assert ran.index(step) < ran.index("merge") < ran.index("consumer")
 
 
@@ -159,13 +151,13 @@ def test_wrong_step_names_run_nothing(monkeypatch, tmp_path, capsys, args, messa
 
 def test_right_step_names_are_used(monkeypatch, tmp_path):
     # The steps run in their own order.
-    assert _run(monkeypatch, tmp_path, "--only", "compute", "build") == [
-        "build", "compute"
+    assert _run(monkeypatch, tmp_path, "--only", "merge", "build") == [
+        "build", "merge"
     ]
     every = [step[0] for step in pipeline.STEPS]
-    every.remove("compute")
+    every.remove("merge")
     # pos_stats is not in the run without --with-pos, but it can be skipped.
-    args = ["--skip", "compute", "pos_stats"]
+    args = ["--skip", "merge", "pos_stats"]
     assert _run(monkeypatch, tmp_path, *args) == every
 
 
@@ -192,11 +184,11 @@ def made_up_run(monkeypatch, tmp_path):
     keys = {step[2]: step[0] for step in [*pipeline.STEPS, pipeline.POS_STEP]}
 
     def run(*args, bad=(), cancel=None, wiktextract=True):
-        ran = {}
+        ran = []
 
-        def fake_run_step(_title, module, _timeout, extra_args=None):
+        def fake_run_step(_title, module, _timeout):
             key = keys[module]
-            ran[key] = extra_args
+            ran.append(key)
             if key == cancel:
                 sys.exit(130)
             return key not in bad
@@ -222,34 +214,31 @@ EVERY_STEP = [step[0] for step in pipeline.STEPS]
 def test_continue_runs_the_failed_step_and_the_rest(
     made_up_run, tmp_path, capsys
 ):
-    options = ["--matrix-chunk-size", "64", "--max-neighbors", "7"]
-    code, ran = made_up_run(*options, bad=["compute"])
-    at = EVERY_STEP.index("compute")
+    code, ran = made_up_run(bad=["merge"])
+    at = EVERY_STEP.index("merge")
     assert code == 1
     assert list(ran) == EVERY_STEP[:at + 1]
     assert "glfm pipeline --continue" in capsys.readouterr().out
 
-    # The options are kept, and it can fail again.
-    code, ran = made_up_run("--continue", bad=["compute"])
-    assert (code, list(ran)) == (1, ["compute"])
-    assert ran["compute"] == options
+    # It can fail again.
+    code, ran = made_up_run("--continue", bad=["merge"])
+    assert (code, list(ran)) == (1, ["merge"])
 
-    code, ran = made_up_run("--continue", "--matrix-chunk-size", "8")
+    code, ran = made_up_run("--continue")
     assert code == 0
     assert list(ran) == EVERY_STEP[at:]
-    assert ran["compute"] == ["--matrix-chunk-size", "8", "--max-neighbors", "7"]
 
     # Nothing is left.
     assert list(tmp_path.iterdir()) == []
-    assert made_up_run("--continue") == (1, {})
+    assert made_up_run("--continue") == (1, [])
     assert "no interrupted run" in capsys.readouterr().out
 
 
 def test_continue_after_an_interruption(made_up_run):
-    code, ran = made_up_run("--only", "build", "compute", "bcp47", cancel="compute")
-    assert (code, list(ran)) == (130, ["build", "compute"])
+    code, ran = made_up_run("--only", "build", "merge", "bcp47", cancel="merge")
+    assert (code, list(ran)) == (130, ["build", "merge"])
     code, ran = made_up_run("--continue")
-    assert (code, list(ran)) == (0, ["compute", "bcp47"])
+    assert (code, list(ran)) == (0, ["merge", "bcp47"])
 
 
 def test_continue_does_not_repeat_failed_steps_that_did_not_stop_the_run(
@@ -274,21 +263,21 @@ def test_continue_keeps_the_pos_statistics(made_up_run, wiktextract):
 
 
 def test_new_run_starts_from_the_beginning(made_up_run, capsys):
-    made_up_run(bad=["compute"])
+    made_up_run(bad=["merge"])
     capsys.readouterr()
     code, ran = made_up_run()
     assert (code, list(ran)) == (0, EVERY_STEP)
-    assert "stopped at compute" in capsys.readouterr().out
+    assert "stopped at merge" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(
     "args",
     [["--skip", "build"], ["--only", "build"], ["--with-pos"], ["--list"],
-     ["--max-neighbors", "5"]],
+     ["--skip", "viz", "--list"]],
 )
 def test_continue_does_not_accept_other_steps(made_up_run, capsys, args):
-    made_up_run(bad=["compute"])
-    assert made_up_run("--continue", *args) == (2, {})
+    made_up_run(bad=["merge"])
+    assert made_up_run("--continue", *args) == (2, [])
     assert "--continue uses the steps" in capsys.readouterr().err
     # The run can still be continued.
     assert made_up_run("--continue")[0] == 0
@@ -297,13 +286,15 @@ def test_continue_does_not_accept_other_steps(made_up_run, capsys, args):
 @pytest.mark.parametrize(
     "text",
     ["{", "[]", "{}",
-     '{"left": ["unknown"], "failed": [], "skipped": [], "options": {}}',
-     '{"left": [["build"]], "failed": [], "skipped": [], "options": {}}',
-     '{"left": ["build"], "failed": [], "skipped": [], "options": {"a": "b"}}'],
+     '{"left": ["unknown"], "failed": [], "skipped": []}',
+     '{"left": [["build"]], "failed": [], "skipped": []}',
+     '{"left": ["build"], "failed": [], "skipped": 1}',
+     # A step of an older version
+     '{"left": ["made_up"], "failed": [], "skipped": []}'],
 )
 def test_continue_does_not_use_a_broken_file(made_up_run, tmp_path, text):
     (tmp_path / pipeline.STATE_FILENAME).write_text(text)
-    assert made_up_run("--continue") == (1, {})
+    assert made_up_run("--continue") == (1, [])
 
 
 def test_run_goes_on_if_the_state_cannot_be_written(
@@ -316,60 +307,6 @@ def test_run_goes_on_if_the_state_cannot_be_written(
     code, ran = made_up_run()
     assert (code, list(ran)) == (0, EVERY_STEP)
     assert "disk full" in capsys.readouterr().out
-
-
-@pytest.fixture
-def broken_package(monkeypatch, tmp_path):
-    """Make compute need a package whose own requirement is missing."""
-    (tmp_path / "glfm_made_up.py").write_text("import glfm_not_installed\n")
-    monkeypatch.syspath_prepend(tmp_path)
-    monkeypatch.setattr(
-        pipeline, "STEP_IMPORTS", {"compute": ("json", "glfm_made_up")}
-    )
-    monkeypatch.setattr(pipeline, "get_data_dir", lambda: tmp_path)
-
-    def no_step(*_args):
-        raise AssertionError("no step may run")
-
-    monkeypatch.setattr(pipeline, "run_step", no_step)
-    monkeypatch.setattr(pipeline, "ensure_wiktextract_data", no_step)
-
-
-def test_missing_packages_are_told_before_the_first_step(
-    broken_package, tmp_path, capsys
-):
-    assert pipeline.main(["--with-pos"]) == 1
-    text = capsys.readouterr().out
-    assert "glfm_made_up: No module named 'glfm_not_installed'" in text
-    assert "json" not in text
-    assert sys.executable in text
-    assert "--skip compute" in text
-    assert not (tmp_path / pipeline.STATE_FILENAME).exists()
-
-
-def test_missing_packages_keep_the_interrupted_run(
-    broken_package, tmp_path, capsys
-):
-    state = tmp_path / pipeline.STATE_FILENAME
-    state.write_text(
-        '{"left": ["compute"], "failed": [], "skipped": [], "options": {}}'
-    )
-    old = state.read_text()
-    assert pipeline.main(["--continue"]) == 1
-    # --continue does not accept --skip, so it is not suggested.
-    assert "--skip" not in capsys.readouterr().out
-    assert pipeline.main([]) == 1
-    assert state.read_text() == old
-
-
-def test_packages_are_not_needed_without_the_step(
-    broken_package, monkeypatch, tmp_path
-):
-    assert "compute" not in _run(monkeypatch, tmp_path, "--skip", "compute")
-
-
-def test_only_known_steps_need_packages():
-    assert NEEDED.keys() <= {step[0] for step in pipeline.STEPS}
 
 
 @pytest.mark.parametrize("prog, command", [

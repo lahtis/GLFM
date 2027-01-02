@@ -13,7 +13,7 @@ Nämä [putken](pipeline.md) vaiheet tarkistavat datan ja raportoivat siitä:
 | iso | `glfm.tools.validate_iso_consistency` | Tarkistaa ISO-koodit |
 | pos | `glfm.tools.validate_pos_stats` | Tarkistaa sanaluokkatilastot |
 | glotto | `glfm.tools.validate_glottolog` | Tarkistaa Glottologin datan |
-| datasets | `glfm.tools.validate_datasets` | Tarkistaa aineistot ja niiden lähimmät kielet |
+| datasets | `glfm.tools.validate_datasets` | Tarkistaa aineistot |
 | files | `glfm.tools.validate_language_files` | Tarkistaa kirjoitustiedot, muotoilut, nimet, monikkosäännöt, merkit, aakkoset, kirjaimistot ja sukulaiskielet |
 | report | `glfm.tools.generate_report` | Tekee raportit |
 | output | `glfm.tools.copy_datasets` | Kopioi tarkistetut aineistot ja niiden raportit kansioon `~/.local/share/glfm/` |
@@ -142,9 +142,9 @@ Language files validation OK
 - **ISO:** koodien muoto, ja että `iso639_5` on ISO 639-5:n luettelossa.
 - **Sanaluokkatilastot:** määrät ovat kokonaislukuja eivätkä negatiivisia.
 - **Glottolog:** makroalue, koordinaatit, Glottocode-koodit ja sukupuu.
-- **Aineistot:** koodit, tunnisteet ja kirjaimistot vastaavat toisiaan, ja lähimmät kielet ovat
-  olemassa, järjestyksessä ja vain kerran. Kuluttaja-aineistossa ovat täsmälleen oikeat kielet, ja
-  niiden data on sama kuin tutkimusaineistossa ilman lang2vecin dataa. Pakatuissa tiedostoissa on
+- **Aineistot:** koodit, tunnisteet ja kirjaimistot vastaavat toisiaan.
+  Kuluttaja-aineistossa ovat täsmälleen oikeat kielet, ja
+  niiden data on sama kuin tutkimusaineistossa. Pakatuissa tiedostoissa on
   sama data kuin muissa.
 - **Kielten tiedostot:** tiedostoissa `writing_status.json`, `language_formats.json`,
   `region_formats.json`, `language_names.json`, `plural_rules.json`, `punctuation.json`,

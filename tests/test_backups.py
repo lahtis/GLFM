@@ -8,10 +8,9 @@ import pytest
 import glfm.build_unified as builder
 from glfm.backups import make_backup
 from glfm.errors import OperationalError
-from glfm.tools import compute_nearest_languages as compute
 
-OLD = {"aaa": {"written": True, "nearest_languages": [{"lang": "bbb"}]}}
-NEW = {"aaa": {"written": True, "nearest_languages": []}}
+OLD = {"aaa": {"written": True, "related_languages": [{"lang": "bbb"}]}}
+NEW = {"aaa": {"written": True, "related_languages": []}}
 
 
 def _write(data_dir, data):
@@ -34,7 +33,7 @@ def data_dir(monkeypatch, tmp_path):
     return tmp_path
 
 
-def test_build_keeps_the_old_nearest_languages(data_dir):
+def test_build_keeps_the_old_related_languages(data_dir):
     _write(data_dir, OLD)
     builder._save(NEW)
 
@@ -68,28 +67,6 @@ def test_build_does_not_replace_data_that_it_cannot_copy(data_dir):
         builder._save(NEW)
     kept = json.loads((data_dir / "unified_languages.json").read_text())
     assert kept == OLD
-
-
-@pytest.mark.parametrize(("data", "copies"), [(OLD, 2), (NEW, 0)])
-def test_compute_copies_only_data_with_nearest_languages(
-    data_dir, monkeypatch, data, copies
-):
-    _write(data_dir, data)
-    monkeypatch.setattr(
-        compute, "build_nearest_map",
-        lambda _data, **_options: {"aaa": [{"lang": "ccc"}]},
-    )
-    path = data_dir / "unified_languages.json"
-    compute.run(
-        path, path,
-        backup_dir=data_dir / "backups",
-        checkpoint_path=data_dir / "checkpoint.json",
-        do_backup=True, keep_backups=0, max_neighbors=1, distance_type="fam",
-        decimals=(4, 6), checkpoint_interval=1, matrix_chunk_size=1,
-    )
-    assert len(_backups(data_dir)) == copies
-    if copies:
-        assert json.loads(_backups(data_dir)[0].read_text()) == OLD
 
 
 def test_backup_of_missing_files_is_empty(tmp_path):

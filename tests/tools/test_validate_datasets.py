@@ -10,32 +10,23 @@ import pytest
 from glfm.tools import validate_datasets as validator
 
 
-def _language(code, *neighbors, **fields):
+def _language(code, **fields):
     return {
         "id": code, "iso639_3": code, "bcp47": f"{code}-Latn",
         "default_script": "Latn", "default_region": "001", "written": True,
         "written_scripts": ["Latn"], "language_type": "L",
-        "distance_type": "made-up",
-        "nearest_languages": [
-            {"lang": other, "distance": number / 10}
-            for number, other in enumerate(neighbors)
-        ],
         **fields,
     }
 
 
 RESEARCH = {
-    "aaa": _language("aaa", "bbb", "ccc", "ddd"),
-    "bbb": _language("bbb", "aaa"),
+    "aaa": _language("aaa"),
+    "bbb": _language("bbb"),
     # Extinct, and not written
     "ccc": _language("ccc", language_type="E"),
     "ddd": _language("ddd"),
 }
-LANG2VEC = ("nearest_languages", "distance_type")
-CONSUMER = {
-    code: {k: v for k, v in RESEARCH[code].items() if k not in LANG2VEC}
-    for code in ("aaa", "bbb")
-}
+CONSUMER = {code: RESEARCH[code] for code in ("aaa", "bbb")}
 STATUS = {"ddd": {"writing_status": "unwritten"}}
 
 
@@ -77,14 +68,7 @@ def test_good_datasets_have_no_errors(run, capsys):
     ("aaa", {"bcp47": ""}, "aaa: no bcp47"),
     ("aaa", {"bcp47": "bbb-Latn"}, "also of another language"),
     ("aaa", {"written_scripts": []}, "written_but_empty_scripts"),
-    ("aaa", {"distance_type": ""}, "without distance_type"),
-    ("aaa", _language("aaa", "zzz"), "unknown nearest languages ['zzz']"),
-    ("aaa", _language("aaa", "aaa"), "is its own nearest language"),
-    ("aaa", _language("aaa", "bbb", "bbb"), "repeated nearest languages"),
-    ("aaa", {"nearest_languages": [
-        {"lang": "bbb", "distance": 0.2}, {"lang": "ccc", "distance": 0.1},
-    ]}, "wrong order"),
-    ("aaa", {"nearest_languages": [{"lang": "bbb"}]}, "structure"),
+    ("aaa", {"bcp47": []}, "structure"),
 ])
 def test_errors_of_the_research_dataset(run, code, fields, message):
     research = copy.deepcopy(RESEARCH)
@@ -113,13 +97,6 @@ def test_relatives_of_the_consumer_dataset(run):
     # ccc is extinct, so it is not in the consumer dataset.
     consumer["aaa"]["related_languages"] = related
     assert len(run(research, consumer)) == 1
-
-
-def test_data_of_lang2vec_must_not_be_in_the_consumer_dataset(run):
-    errors = run(consumer={**CONSUMER, "aaa": RESEARCH["aaa"]})
-    assert errors == [
-        "aaa: the consumer dataset has other data than the research dataset"
-    ]
 
 
 @pytest.mark.parametrize(("name", "content", "message"), [

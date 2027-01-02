@@ -2,8 +2,7 @@
 
 Each dataset is one packed JSON file with the data of its languages: also the alphabets,
 formats, own names, plural rules and [fallback chains](language-tags.md#fallback). See
-[Data structure](data-structure.md#merged-fields) for the fields. Only the research dataset has
-the [nearest languages](nearest-languages.md) of lang2vec.
+[Data structure](data-structure.md#merged-fields) for the fields.
 
 ## Download the datasets
 
@@ -90,10 +89,8 @@ languages are their relatives. These languages are left out:
 - sign languages, which are the languages of the Glottolog group in the setting
   `consumer.left_out_groups`
 
-It has all fields of the research dataset except the ones of lang2vec: `nearest_languages`,
-`distance_type`, `distance_source`, `distance_bases` and `distance_decimals`. Use
-`related_languages` instead. The number in the name `languages_top20.json` is from the time
-when the dataset had the nearest languages.
+It has all fields of the research dataset. The number in the name `languages_top20.json` is from
+an older version of the dataset.
 
 ```python
 import gzip
@@ -116,10 +113,14 @@ for relative in fin["related_languages"]:
 print(fin["region_language"])
 ```
 
-## Research dataset (up to 100 neighbors)
+## Research dataset
 
 The research dataset contains all languages of ISO 639-3, also extinct,
 historical, constructed, unwritten and sign languages.
+
+The research dataset of release 3.0.3 was built before the nearest languages were removed from
+GLFM. It still has the field `nearest_languages` and fields that begin with `distance_`, which
+come from URIEL / lang2vec. The datasets that are built now do not have them.
 
 To look at one language, use [`glfm show`](cli.md#show-a-language).
 
@@ -136,10 +137,8 @@ with gzip.open(cache / "unified_languages.json.gz", "rt") as f:
     languages = json.load(f)
 
 fin = languages["fin"]
-print(f"neighbors: {len(fin['nearest_languages'])}")  # 100
-
-for nb in fin["nearest_languages"]:
-    print(f"{nb['lang']}: {nb['distance']:.4f}")
+print(f"fields: {len(fin)}")
+print(f"lineage: {fin['glottolog']['lineage_names']}")
 ```
 
 ---

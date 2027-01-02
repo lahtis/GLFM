@@ -2,8 +2,7 @@
 
 Kumpikin aineisto on yksi pakattu JSON-tiedosto, jossa on kaikki sen kielten data: myös aakkoset,
 muotoilut, omakieliset nimet, monikkosäännöt ja [varakieliketjut](language-tags.md#varakielet).
-Kentistä kerrotaan sivulla [Datan rakenne](data-structure.md#liitetyt-kentät). Lang2vecin
-[lähimmät kielet](nearest-languages.md) ovat vain tutkimusaineistossa.
+Kentistä kerrotaan sivulla [Datan rakenne](data-structure.md#liitetyt-kentät).
 
 ## Aineistojen lataaminen
 
@@ -88,10 +87,8 @@ sukulaiskielinä on vain sellaisia. Siitä on jätetty pois:
   kertoo, ettei näitä kieliä ole jätetty pois.
 - viittomakielet eli asetuksessa `consumer.left_out_groups` olevan Glottologin ryhmän kielet
 
-Siinä ovat kaikki tutkimusaineiston kentät paitsi lang2vecin kentät `nearest_languages`,
-`distance_type`, `distance_source`, `distance_bases` ja `distance_decimals`. Käytä niiden sijasta
-kenttää `related_languages`. Nimessä `languages_top20.json` oleva luku on ajalta, jolloin
-aineistossa olivat lähimmät kielet.
+Siinä ovat kaikki tutkimusaineiston kentät. Nimessä `languages_top20.json` oleva luku on
+aineiston vanhasta versiosta.
 
 ```python
 import gzip
@@ -114,10 +111,14 @@ for relative in fin["related_languages"]:
 print(fin["region_language"])
 ```
 
-## Tutkimusaineisto (enintään 100 lähintä kieltä)
+## Tutkimusaineisto
 
 Tutkimusaineistossa ovat kaikki ISO 639-3:n kielet, myös kuolleet, historialliset,
 keinotekoiset ja kirjoittamattomat kielet sekä viittomakielet.
+
+Julkaisun 3.0.3 tutkimusaineisto on rakennettu ennen kuin lähimmät kielet poistettiin GLFM:stä.
+Siinä on vielä kenttä `nearest_languages` ja kenttiä, joiden nimen alussa on `distance_`. Ne ovat
+peräisin URIELista / lang2vecistä. Nyt rakennettavissa aineistoissa niitä ei ole.
 
 Yhden kielen tiedot näet komennolla [`glfm show`](cli.md#kielen-tietojen-näyttäminen).
 
@@ -134,10 +135,8 @@ with gzip.open(cache / "unified_languages.json.gz", "rt") as f:
     languages = json.load(f)
 
 fin = languages["fin"]
-print(f"neighbors: {len(fin['nearest_languages'])}")  # 100
-
-for nb in fin["nearest_languages"]:
-    print(f"{nb['lang']}: {nb['distance']:.4f}")
+print(f"fields: {len(fin)}")
+print(f"lineage: {fin['glottolog']['lineage_names']}")
 ```
 
 ---

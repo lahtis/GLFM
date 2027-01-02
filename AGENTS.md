@@ -2,7 +2,13 @@
 
 ## Git
 
-- Do not create branches. Work directly on `main`.
+- `lang2vec`, and everything that needs it, is only in the branch `glfm-lang2vec`.
+  That is the compute step, the nearest languages, their settings, tests and
+  documentation. `main` must not have any of it.
+- Work on `glfm-lang2vec`. Never merge it into `main`, and never copy its commits
+  there.
+- Commit to `main` only when the user asks for a change there.
+- Do not create other branches.
 - Always commit finished work without asking first. Commit only the files
   that belong to the change, and make one commit for each change.
 - Never push. The user pushes, tags and publishes the releases.

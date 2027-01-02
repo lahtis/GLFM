@@ -16,9 +16,11 @@ import argparse
 import logging
 import sys
 from collections import Counter
+from collections.abc import Iterable
+from itertools import zip_longest
 from pathlib import Path
 
-from glfm.error_lists import read_json_object, report_errors
+from glfm.error_lists import iter_json_object, read_json_object, report_errors
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
@@ -61,49 +63,71 @@ def validate_research(languages: dict) -> list[str]:
 
 
 def validate_consumer(
-    consumer: dict, research: dict, unwritten: set[str]
+    consumer: Iterable[tuple[str, dict]], research: dict, unwritten: set[str]
 ) -> list[str]:
-    """Check that the consumer dataset agrees with the research dataset."""
+    """Check that the consumer dataset agrees with the research dataset.
+
+    The languages of the consumer dataset are read one at a time.
+    """
     expected = consumer_codes(
         research, unwritten, left_out_groups(), consumer_types()
     )
+    found, different = set(), set()
+    for code, entry in consumer:
+        found.add(code)
+        if code in expected and entry != consumer_entry(research[code], expected):
+            different.add(code)
     errors = [
         f"{code}: missing from the consumer dataset"
-        for code in sorted(expected - consumer.keys())
+        for code in sorted(expected - found)
     ]
     errors += [
         f"{code}: must not be in the consumer dataset"
-        for code in sorted(consumer.keys() - expected)
+        for code in sorted(found - expected)
     ]
     errors += [
         f"{code}: the consumer dataset has other data than the research dataset"
-        for code in sorted(expected & consumer.keys())
-        if consumer[code] != consumer_entry(research[code], expected)
+        for code in sorted(different)
     ]
     return errors
+
+
+def is_same_data(path: Path, packed: Path) -> bool:
+    """Tell whether a packed dataset has the same languages in the same order."""
+    return all(
+        item == other for item, other in zip_longest(
+            iter_json_object(path), iter_json_object(packed)
+        )
+    )
 
 
 def validate_files(data_dir: Path) -> list[str]:
     """Return the errors of the datasets in the data directory."""
     errors = []
-    datasets = {}
+    readable = set()
+    # Only the research dataset is in memory as a whole, and only once.
     for name in (RESEARCH_FILENAME, CONSUMER_FILENAME):
         try:
             log.info("Reading: %s", data_dir / name)
-            datasets[name] = read_json_object(data_dir / name)
-            if read_json_object(data_dir / f"{name}.gz") != datasets[name]:
+            for _item in iter_json_object(data_dir / name):
+                pass
+            readable.add(name)
+            if not is_same_data(data_dir / name, data_dir / f"{name}.gz"):
                 errors.append(f"{name}.gz has other data than {name}")
         except (OperationalError, DataError) as exc:
             errors.append(str(exc))
-    research = datasets.get(RESEARCH_FILENAME)
-    consumer = datasets.get(CONSUMER_FILENAME)
     try:
-        if research is not None:
+        if RESEARCH_FILENAME in readable:
+            research = read_json_object(data_dir / RESEARCH_FILENAME)
             errors += validate_research(research)
-        if research is not None and consumer is not None:
-            errors += validate_consumer(
-                consumer, research, load_unwritten(data_dir / WRITING_FILENAME)
-            )
+            if CONSUMER_FILENAME in readable:
+                errors += validate_consumer(
+                    iter_json_object(data_dir / CONSUMER_FILENAME),
+                    research,
+                    load_unwritten(data_dir / WRITING_FILENAME),
+                )
+    except (OperationalError, DataError) as exc:
+        errors.append(str(exc))
     except (KeyError, TypeError, AttributeError) as exc:
         errors.append(f"The structure of a dataset is wrong: {exc!r}")
     return errors

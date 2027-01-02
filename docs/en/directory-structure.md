@@ -28,7 +28,7 @@ GLFM/
 │       ├── iso_files.py           # ISO 639 files of the pipeline
 │       ├── plurals.py             # Plural form of a number
 │       ├── download_records.py    # Where the files were downloaded from
-│       ├── error_lists.py         # Lists of errors that the validators write
+│       ├── error_lists.py         # Lists of errors that the validators write, and reading of JSON
 │       ├── packages.py            # Validation reports inside the packed datasets
 │       ├── responses.py           # Checks of downloaded files
 │       ├── download.py            # Data downloading

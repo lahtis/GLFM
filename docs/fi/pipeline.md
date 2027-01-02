@@ -41,6 +41,12 @@ Jokainen vaihe on oma prosessinsa. Kaikilla vaiheilla paitsi vaiheella pos_stats
 Jokaisen ajon loki on datakansion kansiossa `logs/`. Siinä on sama teksti kuin päätteessä, myös
 jokaisen vaiheen tulosteet ja virheet.
 
+## Muistin käyttö
+
+Vaihe consumer lukee ja kirjoittaa aineiston yksi kieli kerrallaan. Vaihe merge ja tarkistimet
+pitävät tutkimusaineiston muistissa, mutta eivät sen tiedoston tekstiä, joka vie enemmän muistia
+kuin itse tiedot.
+
 ## Keskeytyneen ajon jatkaminen
 
 Jos pakollinen vaihe epäonnistuu tai ajo keskeytyy, jatka samasta vaiheesta:

@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from glfm.errors import DataError
 from glfm.tools import build_consumer_dataset as builder
 
 
@@ -107,3 +108,36 @@ def test_types_of_the_languages_are_in_the_settings(build, monkeypatch):
     assert list(build(status, languages)) == [*living, "con", "non"]
     monkeypatch.setenv("GLFM_CONSUMER_LANGUAGE_TYPES", "L")
     assert list(build(status, languages)) == [*living, "non"]
+
+
+def test_files_have_the_same_format_as_json_dump(tmp_path):
+    data = {"aaa": {"name": "Ä\n", "list": [1, {}], "x": {"y": []}}, "bbb": {}}
+    path, packed = tmp_path / "a.json", tmp_path / "a.json.gz"
+    for languages in (data, {}):
+        builder.write_dataset(path, packed, iter(languages.items()))
+        assert path.read_text(encoding="utf-8") == json.dumps(
+            languages, ensure_ascii=False, indent=2
+        )
+        assert gzip.decompress(packed.read_bytes()).decode() == json.dumps(
+            languages, ensure_ascii=False, separators=(",", ":")
+        )
+
+
+def test_broken_database_keeps_the_old_dataset(tmp_path, monkeypatch):
+    monkeypatch.setenv("GLFM_CONFIG", str(tmp_path / "missing.toml"))
+    source, output = tmp_path / "unified_languages.json", tmp_path / "out.json"
+    packed = tmp_path / "out.json.gz"
+    source.write_text(json.dumps(LANGUAGES)[:-1])
+    output.write_text("old")
+    packed.write_text("old")
+    with pytest.raises(DataError, match="Invalid JSON"):
+        builder.build_consumer_dataset(source, output, packed)
+
+    def broken():
+        yield "aaa", {}
+        raise DataError("broken", source="test")
+
+    with pytest.raises(DataError, match="broken"):
+        builder.write_dataset(output, packed, broken())
+    assert output.read_text() == packed.read_text() == "old"
+    assert not list(tmp_path.glob("*.tmp"))

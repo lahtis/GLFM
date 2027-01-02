@@ -16,8 +16,8 @@ import re
 import sys
 from pathlib import Path
 
-from glfm.error_lists import remove_error_list
-from glfm.errors import OperationalError
+from glfm.error_lists import read_json_object, remove_error_list
+from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
 
@@ -106,19 +106,9 @@ def main() -> int:
 
     log.info("Reading: %s", args.input)
     try:
-        with open(args.input, encoding="utf-8") as f:
-            data = json.load(f)
-    except json.JSONDecodeError as e:
-        log.error("Invalid JSON in %s: %s", args.input, e)
-        return 1
-    except OSError as e:
-        log.error("Could not read %s: %s", args.input, e)
-        return 1
-
-    if not isinstance(data, dict):
-        log.error(
-            "Expected a JSON object, got %s", type(data).__name__
-        )
+        data = read_json_object(args.input)
+    except (OperationalError, DataError) as e:
+        log.error("%s", e)
         return 1
 
     from glfm.loaders.load_iso_639 import load_iso_639_5

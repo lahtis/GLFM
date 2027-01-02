@@ -24,13 +24,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from glfm.download import TIER_FILENAMES
-from glfm.error_lists import read_json_object
+from glfm.error_lists import iter_json_object
 from glfm.errors import DataError, OperationalError
 from glfm.loaders.load_iso_639 import load_iso_639_5
 from glfm.logs import configure_logging
 from glfm.packages import report_path
 from glfm.paths import get_bundled_data_dir, get_data_dir
 from glfm.tools.build_consumer_dataset import (
+    SELECTION_FIELDS,
     WRITING_FILENAME,
     consumer_types,
     count_left_out,
@@ -94,6 +95,10 @@ OK_MARKERS = {
     "datasets": "Datasets validation OK",
     "language_files": "Language files validation OK",
 }
+
+
+# The fields that summarize_audit reads
+AUDIT_FIELDS = ("iso639_5", "glottocode", "glottolog")
 
 
 def summarize_audit(data: dict, iso639_5_code_count: int) -> dict:
@@ -260,20 +265,33 @@ def describe_left_out(data_dir: Path) -> dict:
     empty.
     """
     try:
-        research, consumer = (
-            read_json_object(data_dir / TIER_FILENAMES[tier].removesuffix(".gz"))
+        research_path, consumer_path = (
+            data_dir / TIER_FILENAMES[tier].removesuffix(".gz")
             for tier in ("research", "consumer")
         )
+        # Only what is counted is kept of each language.
+        research: dict[str, dict] = {}
+        related: dict[str, int] = {}
+        fields: set[str] = set()
+        for code, entry in iter_json_object(research_path):
+            research[code] = {
+                field: entry[field] for field in SELECTION_FIELDS if field in entry
+            }
+            related[code] = len(entry.get("related_languages", []))
+            fields.update(entry)
+        codes: set[str] = set()
+        consumer_fields: set[str] = set()
+        relatives = 0
+        for code, entry in iter_json_object(consumer_path):
+            codes.add(code)
+            consumer_fields.update(entry)
+            relatives += (
+                related.get(code, 0) > len(entry.get("related_languages", []))
+            )
+        fields -= consumer_fields
         reasons = count_left_out(
-            research, set(consumer), load_unwritten(data_dir / WRITING_FILENAME),
+            research, codes, load_unwritten(data_dir / WRITING_FILENAME),
             left_out_groups(), consumer_types(),
-        )
-        fields = {field for entry in research.values() for field in entry}
-        fields -= {field for entry in consumer.values() for field in entry}
-        relatives = sum(
-            len(research[code].get("related_languages", []))
-            > len(entry.get("related_languages", []))
-            for code, entry in consumer.items() if code in research
         )
     except (OperationalError, DataError, AttributeError, TypeError) as exc:
         log.warning("Could not tell what was left out: %s", exc)
@@ -413,14 +431,16 @@ def _write_dataset_report(
     languages = {}
     if dataset.exists():
         try:
-            with open(dataset, encoding="utf-8") as f:
-                languages = json.load(f)
-                if isinstance(languages, dict):
-                    lang_count = len(languages)
-                else:
-                    languages = {}
-        except (json.JSONDecodeError, OSError) as e:
-            log.warning("Could not read %s: %s", dataset, e)
+            languages = {
+                code: {
+                    field: entry[field] for field in AUDIT_FIELDS if field in entry
+                }
+                for code, entry in iter_json_object(dataset)
+                if isinstance(entry, dict)
+            }
+            lang_count = len(languages)
+        except (OperationalError, DataError) as e:
+            log.warning("%s", e)
     else:
         log.warning("The dataset is missing: %s", dataset)
 

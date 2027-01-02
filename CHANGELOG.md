@@ -41,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Memory of the pipeline:** the consumer step no longer runs out of memory when the limit is
+  512 MB. It reads and writes the dataset one language at a time. The merge step, the validators
+  and the report also read the datasets without having the whole text in memory. The contents of
+  the datasets do not change because of this.
 - **Documentation:** the virtual environment is in the hidden directory `.venv` in all
   instructions. Some of them had `venv`.
 

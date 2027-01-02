@@ -14,9 +14,11 @@ import json
 import logging
 import os
 from collections import Counter
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from glfm.config import load_config
+from glfm.error_lists import iter_json_object
 from glfm.errors import DataError, OperationalError
 from glfm.logs import configure_logging
 from glfm.paths import get_data_dir
@@ -27,6 +29,10 @@ log = logging.getLogger(__name__)
 # The number in the name is from the time when the dataset had 20 nearby
 # languages. The name stays, because programs and the downloads use it.
 CONSUMER_FILENAME = "languages_top20.json"
+
+# The fields that tell whether a language is in the consumer dataset
+SELECTION_FIELDS = ("written", "language_type", "glottolog")
+
 
 def is_written_and_of_types(entry: dict, types: set[str]) -> bool:
     """Tell whether a language is written and its type is one of the types.
@@ -135,32 +141,45 @@ def consumer_entry(entry: dict, codes: set[str]) -> dict:
     return result
 
 
-def _atomic_write_json(path: Path, data: dict) -> None:
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-            f.flush()
-            os.fsync(f.fileno())
-        tmp.replace(path)
-    except OSError as e:
-        raise OperationalError(
-            f"Could not write {path}: {e}",
-            source="filesystem",
-            kind="transport",
-        ) from e
+def write_dataset(
+    path: Path, packed: Path, entries: Iterable[tuple[str, dict]]
+) -> None:
+    """Write a dataset and its packed copy, one language at a time.
 
-
-def _atomic_write_gzip(path: Path, data: dict) -> None:
+    The old files are replaced when both of the new ones are ready.
+    """
+    tmp = path.with_name(path.name + ".tmp")
+    tmp_packed = packed.with_name(packed.name + ".tmp")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        with gzip.open(tmp, "wt", encoding="utf-8") as f:
-            json.dump(
-                data, f, ensure_ascii=False, separators=(",", ":")
-            )
-        tmp.replace(path)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with (
+                open(tmp, "w", encoding="utf-8") as plain,
+                gzip.open(tmp_packed, "wt", encoding="utf-8") as compact,
+            ):
+                plain.write("{")
+                compact.write("{")
+                comma = ""
+                for code, entry in entries:
+                    key = json.dumps(code, ensure_ascii=False)
+                    text = json.dumps(entry, ensure_ascii=False, indent=2)
+                    # A line break inside a string is written as \n.
+                    text = text.replace("\n", "\n  ")
+                    plain.write(f"{comma}\n  {key}: {text}")
+                    text = json.dumps(
+                        entry, ensure_ascii=False, separators=(",", ":")
+                    )
+                    compact.write(f"{comma}{key}:{text}")
+                    comma = ","
+                plain.write("\n}" if comma else "}")
+                compact.write("}")
+                plain.flush()
+                os.fsync(plain.fileno())
+            tmp.replace(path)
+            tmp_packed.replace(packed)
+        finally:
+            tmp.unlink(missing_ok=True)
+            tmp_packed.unlink(missing_ok=True)
     except OSError as e:
         raise OperationalError(
             f"Could not write {path}: {e}",
@@ -182,56 +201,36 @@ def build_consumer_dataset(
             kind="transport",
         )
 
+    # The dataset is read twice, one language at a time, because all of it can
+    # need more memory than the computer has. The languages to keep must be
+    # known before the relatives can be chosen.
     log.info("Reading: %s", input_path)
-    try:
-        with open(input_path, encoding="utf-8") as f:
-            full_data = json.load(f)
-    except json.JSONDecodeError as e:
-        raise DataError(
-            f"Invalid JSON in {input_path}: {e}",
-            source="unified_languages.json",
-        ) from e
-    except OSError as e:
-        raise OperationalError(
-            f"Could not read {input_path}: {e}",
-            source="filesystem",
-            kind="transport",
-        ) from e
-
-    if not isinstance(full_data, dict):
-        raise DataError(
-            f"Expected a JSON object in {input_path}, "
-            f"got {type(full_data).__name__}",
-            source="unified_languages.json",
-        )
+    languages = {
+        code: {field: entry[field] for field in SELECTION_FIELDS if field in entry}
+        for code, entry in iter_json_object(input_path)
+    }
 
     unwritten = load_unwritten(input_path.parent / WRITING_FILENAME)
     types = consumer_types()
-    codes = consumer_codes(full_data, unwritten, left_out_groups(), types)
-    log.info("Languages to keep: %d/%d", len(codes), len(full_data))
+    codes = consumer_codes(languages, unwritten, left_out_groups(), types)
+    log.info("Languages to keep: %d/%d", len(codes), len(languages))
 
-    limited: dict = {}
-    skip_reasons: Counter[str] = Counter()
+    skip_reasons = Counter(
+        "type_or_not_written" if not is_written_and_of_types(entry, types)
+        else "unwritten" if code in unwritten
+        else "left_out_group"
+        for code, entry in languages.items() if code not in codes
+    )
     missing_family = 0
 
-    for code, data in full_data.items():
-        if code not in codes:
-            skip_reasons[
-                "type_or_not_written"
-                if not is_written_and_of_types(data, types)
-                else "unwritten" if code in unwritten
-                else "left_out_group"
-            ] += 1
-            continue
+    def kept_entries() -> Iterator[tuple[str, dict]]:
+        nonlocal missing_family
+        for code, entry in iter_json_object(input_path):
+            if code in codes:
+                missing_family += not entry.get("family")
+                yield code, consumer_entry(entry, codes)
 
-        entry = consumer_entry(data, codes)
-        limited[code] = entry
-
-        if not entry.get("family"):
-            missing_family += 1
-
-    _atomic_write_json(output_json, limited)
-    _atomic_write_gzip(output_gz, limited)
+    write_dataset(output_json, output_gz, kept_entries())
 
     in_size = input_path.stat().st_size / (1024 * 1024)
     out_size = output_json.stat().st_size / (1024 * 1024)
@@ -239,11 +238,11 @@ def build_consumer_dataset(
 
     print("\nDone!")
     print(
-        f"  Input:        {len(full_data)} languages "
+        f"  Input:        {len(languages)} languages "
         f"({in_size:.2f} MB)"
     )
     print(
-        f"  Output:       {len(limited)} languages "
+        f"  Output:       {len(codes)} languages "
         f"({out_size:.2f} MB)"
     )
     print(f"  Gzip:         {gz_size:.1f} kB")

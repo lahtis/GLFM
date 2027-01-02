@@ -28,7 +28,7 @@ GLFM/
 │       ├── iso_files.py           # Putken ISO 639 -tiedostot
 │       ├── plurals.py             # Luvun monikkomuoto
 │       ├── download_records.py    # Mistä tiedostot on ladattu
-│       ├── error_lists.py         # Tarkistusten kirjoittamat virheluettelot
+│       ├── error_lists.py         # Tarkistusten kirjoittamat virheluettelot ja JSONin luku
 │       ├── packages.py            # Tarkistusraportit pakattujen aineistojen sisällä
 │       ├── responses.py           # Ladattujen tiedostojen tarkistukset
 │       ├── download.py            # Datan lataaminen

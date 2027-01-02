@@ -41,6 +41,12 @@ Each step runs as a process of its own. All steps except pos_stats
 have a time limit. The log of each run is in `logs/` in the data directory.
 It has the same text as the terminal, with the output and the errors of every step.
 
+## Memory use
+
+The consumer step reads and writes the dataset one language at a time. The merge step and the
+validators keep the research dataset in memory, but not the text of its file, which needs more
+memory than the data.
+
 ## Continue an interrupted run
 
 If a required step fails, or the run is interrupted, go on from the same step:

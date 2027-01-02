@@ -30,10 +30,7 @@ from glfm.show import (
     REGION_FORMATS_FIELD,
     REGIONS_FILENAME,
 )
-from glfm.tools.build_consumer_dataset import (
-    _atomic_write_gzip,
-    _atomic_write_json,
-)
+from glfm.tools.build_consumer_dataset import write_dataset
 from glfm.tools.build_language_formats import SCRIPTS_FILENAME
 
 log = logging.getLogger(__name__)
@@ -110,8 +107,7 @@ def main() -> int:
             raise DataError(
                 f"Wrong structure in {path}: {exc!r}", source=UNIFIED_FILENAME,
             ) from exc
-        _atomic_write_json(path, result)
-        _atomic_write_gzip(packed, result)
+        write_dataset(path, packed, result.items())
     except (OperationalError, DataError) as exc:
         log.error("The data was not merged: %s", exc)
         return 1

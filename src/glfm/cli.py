@@ -25,6 +25,7 @@ COMMANDS = {
     "pipeline": (
         "glfm.run_full_pipeline", "Build the datasets from the sources"
     ),
+    "tool": ("glfm.tool", "Run one step of the pipeline or a helper program"),
 }
 
 

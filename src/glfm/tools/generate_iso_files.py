@@ -16,6 +16,7 @@
 # All outbound HTTP goes through glfm.utils.safe_http (vendored from SHL).
 #
 
+import argparse
 import json
 import logging
 import os
@@ -245,6 +246,10 @@ def generate_iso_files() -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Download the sources of ISO 639 and write their codes.",
+    )
+    parser.parse_args()
     configure_logging(
         format="%(levelname)s %(message)s",
     )

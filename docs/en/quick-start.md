@@ -7,8 +7,8 @@ sudo add-apt-repository ppa:lahtis/glfm
 sudo apt update
 sudo apt install glfm
 ```
-See [Installation](installation.md#installation) for Debian and PyPI. Building the data
-(option B below) needs the version of PyPI.
+See [Installation](installation.md#installation) for Debian and PyPI. All of them
+have the same commands.
 
 ## 2. Get data
 
@@ -17,13 +17,12 @@ require the optional `data` extra.
 
 Option A: Download pre-built data (recommended)
 ```bash
-python3 -m glfm.download --install                    # consumer (1,893.5 kB in version 3.0.3)
-python3 -m glfm.download --install --tier research    # research (4,126.9 kB in version 3.0.3)
+glfm download --install                    # consumer (1,893.5 kB in version 3.0.3)
+glfm download --install --tier research    # research (4,126.9 kB in version 3.0.3)
 ```
 Option B: Generate data from sources (slow, requires network)
 ```bash
-pip install glfm
-python3 -m glfm.run_full_pipeline
+glfm pipeline
 ```
 To download only the ISO 639 and Glottolog sources, without building the
 datasets, use `--only generate glottolog`.

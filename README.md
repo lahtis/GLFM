@@ -5,7 +5,7 @@ in the consumer dataset and 7,928 in the research dataset (version 3.0.3 of
 the data), with extra
 coverage of Uralic languages. It needs no other
 packages, not even for building the data. Built for RSS feeds,
-localization, and NLP workflows.
+localization, and NLP workflows. Everything is done on the command line with `glfm`.
 
 - **Author:** Tuomas Lähteenmäki  
 - **License:** MIT  
@@ -37,7 +37,7 @@ GLFM needs Python 3.11 or newer.
 | :---- | :---- |
 | [PPA](#ubuntu-ppa) | Use on Ubuntu |
 | [Debian package](#debian-package) | Use on Debian, Linux Mint and other systems based on Debian |
-| [PyPI](#pypi) | Development and building the data |
+| [PyPI](#pypi) | Other systems, and development |
 
 ### Ubuntu (PPA)
 ```bash
@@ -56,8 +56,8 @@ sudo apt install ./glfm_*_all.deb
 
 ### PyPI
 
-Use PyPI if you develop programs with GLFM or build the datasets yourself. No other
-packages are needed.
+Use PyPI on other systems, or if you develop programs with GLFM. The commands are the same. No
+other packages are needed.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -82,6 +82,7 @@ glfm show fi
 | `glfm show LANGUAGE` | Show the data of a language |
 | `glfm download` | Download a prebuilt dataset |
 | `glfm pipeline` | Build the datasets from the sources |
+| `glfm tool NAME` | Run one step of the pipeline or a [helper program](docs/en/tools.md) |
 | `glfm --help` | Show the commands |
 
 The datasets are in `~/.local/share/glfm/`. To read them in Python:

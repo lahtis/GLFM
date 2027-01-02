@@ -5,6 +5,7 @@
 | `glfm show LANGUAGE` | Show the data of a language |
 | `glfm download` | Download a prebuilt dataset |
 | `glfm pipeline` | Build the datasets from the sources |
+| `glfm tool NAME` | Run [one step of the pipeline or a helper program](tools.md) |
 | `glfm --research LANGUAGE` | Show all data of a language in the research dataset |
 | `glfm --help` | Show the commands |
 | `glfm --about` | Show the author, license, links, and the paths of the settings and data |
@@ -12,7 +13,6 @@
 
 `glfm` alone shows the help, and `glfm COMMAND --help` the options of a command.
 `glfm help`, `glfm help COMMAND` and `glfm --help COMMAND` do the same.
-`python3 -m glfm` does the same as `glfm`.
 
 ## Show a language
 ```bash
@@ -106,21 +106,20 @@ See [Datasets](datasets.md). The `glfm-download` command does the same.
 
 ## Build the datasets
 
-`glfm pipeline` does the same as `python3 -m glfm.run_full_pipeline`, which the
-examples below use, and takes the same options.
+`glfm pipeline` runs all steps, or the ones that you choose.
 
 ## Full pipeline
 ```bash
-python3 -m glfm.run_full_pipeline
+glfm pipeline
 ```
 ## Include POS statistics (downloads ~3 GB of raw Wiktextract data if it is missing)
 ```bash
-python3 -m glfm.run_full_pipeline --with-pos
+glfm pipeline --with-pos
 ```
 ## List steps (add --with-pos to include pos_stats)
 ```bash
-python3 -m glfm.run_full_pipeline --list
-python3 -m glfm.run_full_pipeline --list --with-pos
+glfm pipeline --list
+glfm pipeline --list --with-pos
 ```
 ## Continue an interrupted run
 ```bash
@@ -129,7 +128,7 @@ glfm pipeline --continue
 The pipeline goes on from the step that was not finished.
 ## Run only selected steps
 ```bash
-python3 -m glfm.run_full_pipeline --only build bcp47
+glfm pipeline --only build bcp47
 ```
 The keys of the steps are in the [pipeline overview](pipeline.md). The
 `pos_stats` step is available only together with `--with-pos`. If you give both
@@ -138,7 +137,7 @@ without keys, is an error, and no step is run.
 
 ## Show help
 ```bash
-python3 -m glfm.run_full_pipeline --help
+glfm pipeline --help
 ```
 
 ---

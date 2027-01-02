@@ -77,7 +77,7 @@ pipeline stops. To go on with the old file, run the pipeline with `--skip glotto
 Wikidata is never queried automatically, because too many queries get the user banned.
 It is used only if you ask for it, and its data has no lineages:
 ```bash
-python3 -m glfm.tools.build_glottolog_json --wikidata
+glfm tool glottolog --wikidata
 ```
 
 The formats step downloads the CLDR package (82.5 MB in version 48.0.0) only once, and
@@ -135,7 +135,7 @@ glfm pipeline --only consumer report output
 ```
 
 > `download` is **not** part of the default pipeline.
-> - `download`: use `python3 -m glfm.download --install --tier consumer|research` separately.
+> - `download`: use `glfm download --install --tier consumer|research` separately.
 > - POS statistics are optional; use `--with-pos` (downloads ~3 GB of raw data if it is missing).
 
 See [Command line](cli.md) for the options and

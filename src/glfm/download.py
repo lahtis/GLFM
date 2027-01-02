@@ -11,10 +11,10 @@
 # directory of the datasets (paths.output_dir, by default ~/.local/share/glfm/),
 # where glfm show reads it.
 # Usage:
-#     python3 -m glfm.download                    # consumer
-#     python3 -m glfm.download --tier research    # research
-#     python3 -m glfm.download --install
-#     python3 -m glfm.download --force
+#     glfm download                    # consumer
+#     glfm download --tier research    # research
+#     glfm download --install
+#     glfm download --force
 #
 # The addresses and sums of the data are in download.conf. The newest one is
 # fetched from the repository. Without it, that of the package is used.

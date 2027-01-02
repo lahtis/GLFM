@@ -217,4 +217,4 @@ def test_loader_warns_if_the_file_cannot_be_used(
     if text is not None:
         (tmp_path / "writing_status.json").write_text(text)
     assert loader.load_writing_status() == {}
-    assert "glfm.tools.build_writing_status" in caplog.text
+    assert "glfm pipeline --only writing" in caplog.text

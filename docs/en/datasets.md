@@ -9,12 +9,12 @@ formats, own names, plural rules and [fallback chains](language-tags.md#fallback
 Downloading a prebuilt dataset does not require the optional `data` extra.
 
 ```bash
-python3 -m glfm.download --install                    # consumer (1,893.5 kB in version 3.0.3)
-python3 -m glfm.download --install --tier research    # research (4,126.9 kB in version 3.0.3)
+glfm download --install                    # consumer (1,893.5 kB in version 3.0.3)
+glfm download --install --tier research    # research (4,126.9 kB in version 3.0.3)
 ```
 
 > `download` is **not** part of the default pipeline.
-> - `download`: use `python3 -m glfm.download --install --tier consumer|research` separately.
+> - `download`: use `glfm download --install --tier consumer|research` separately.
 
 - **Broken downloads:** an interrupted download, an error page or a file without
   languages is not saved. The mirror is tried next, and the old file is kept if it
@@ -25,8 +25,7 @@ python3 -m glfm.download --install --tier research    # research (4,126.9 kB in 
   to leave the sum unchecked. If an old configuration file causes a mismatch, remove
   its `url`, `sha256` and mirrors.
 
-The `glfm download` and `glfm-download` commands do the same as
-`python3 -m glfm.download`.
+The `glfm-download` command does the same as `glfm download`.
 
 - `glfm download` saves the file to the current directory. If it is there already and is
   the newest one, it is not downloaded again. Another file with the same name gets `.old` at

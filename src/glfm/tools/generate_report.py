@@ -11,6 +11,7 @@
 # (Markdown + HTML), and the errors of both (JSON).
 #
 
+import argparse
 import hashlib
 import html
 import json
@@ -618,6 +619,10 @@ th, td {{ border: 1px solid #ccc; padding: 5px; }}
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Run the validators and write a report of each dataset.",
+    )
+    parser.parse_args()
     configure_logging(
         format="%(levelname)s %(message)s",
     )

@@ -7,8 +7,8 @@ sudo add-apt-repository ppa:lahtis/glfm
 sudo apt update
 sudo apt install glfm
 ```
-Katso Debian ja PyPI sivulta [Asennus](installation.md#asennus). Datan luonti
-(alla oleva vaihtoehto B) tarvitsee PyPI:n version.
+Katso Debian ja PyPI sivulta [Asennus](installation.md#asennus). Komennot
+ovat kaikissa samat.
 
 ## 2. Hae data
 
@@ -16,13 +16,12 @@ Valitse toinen näistä. Valmiin aineiston lataaminen ei tarvitse valinnaista li
 
 Vaihtoehto A: lataa valmis data (suositus)
 ```bash
-python3 -m glfm.download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.3)
-python3 -m glfm.download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.3)
+glfm download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.3)
+glfm download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.3)
 ```
 Vaihtoehto B: rakenna data lähteistä (hidas, tarvitsee verkkoyhteyden)
 ```bash
-pip install glfm
-python3 -m glfm.run_full_pipeline
+glfm pipeline
 ```
 Jos haluat ladata vain ISO 639:n ja Glottologin lähteet etkä rakentaa aineistoja, käytä
 valitsinta `--only generate glottolog`.

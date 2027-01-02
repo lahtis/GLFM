@@ -79,8 +79,9 @@ def test_broken_source_changes_nothing(sources, tmp_path, key, answer):
     assert not list(tmp_path.glob(".iso-*"))
 
 
-def test_program_reports_a_broken_source(sources, caplog):
+def test_program_reports_a_broken_source(sources, monkeypatch, caplog):
     sources["iso_639_3"] = ERROR_PAGE
+    monkeypatch.setattr("sys.argv", ["generate_iso_files"])
     assert generate_iso_files.main() == 1
     assert "No records in the ISO sources" in caplog.text
 
@@ -119,7 +120,7 @@ def test_old_python_files_are_not_run(sources, tmp_path):
     marker = tmp_path / "was-run"
     for name in ISO_FILENAMES:
         (tmp_path / f"{name}.py").write_text(f"open({str(marker)!r}, 'w')\n")
-    with pytest.raises(OperationalError, match="generate_iso_files"):
+    with pytest.raises(OperationalError, match="glfm pipeline --only generate"):
         loader.load_iso_639()
     assert loader.load_iso_639_5() == {}
     assert not marker.exists()

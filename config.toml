@@ -36,7 +36,7 @@ aliases_url = "https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cl
 
 [sources.cldr_package]
 # Text directions and date formats (82.5 MB in version 48.0.0)
-# Used by: python3 -m glfm.tools.build_language_formats
+# Used by: glfm tool formats
 # When you change url, change sha256 too. An empty sha256 is not checked.
 url = "https://github.com/unicode-org/cldr-json/releases/download/48.0.0/cldr-48.0.0-json-full.zip"
 sha256 = "25ab2651a1a874dd62a727d3c213d7c6bf0fc269b09d2937f0499b82d99fa58e"
@@ -45,14 +45,14 @@ max_size_mb = 300
 
 [sources.langtags]
 # Languages that are not written, from SIL
-# Used by: python3 -m glfm.tools.build_writing_status
+# Used by: glfm tool writing
 url = "https://ldml.api.sil.org/langtags.json"
 timeout = 60
 max_size_mb = 50
 
 [sources.linguameta]
 # Scripts in which languages are written, from Google
-# Used by: python3 -m glfm.tools.build_writing_status
+# Used by: glfm tool writing
 # The address has the commit, so the data does not change by itself.
 # max_size_mb limits the download and the files that are read from it.
 url = "https://codeload.github.com/google-research/url-nlp/zip/452a21ad3dae5668c06ceeac21ff073e1e40f9be"
@@ -69,8 +69,8 @@ csv_url = "https://zenodo.org/records/24104033/files/glottolog_languoid.csv.zip?
 
 [sources.wiktextract]
 # Raw Wiktextract dump for POS statistics (~3 GB compressed)
-# Used by: python3 -m glfm.tools.download_wiktextract
-#          python3 -m glfm.tools.build_pos_stats
+# Used by: glfm tool wiktextract
+#          glfm tool pos_stats
 url = "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz"
 filename = "raw-wiktextract-data.jsonl.gz"
 timeout = 3600
@@ -89,7 +89,7 @@ max_size_kb = 100
 github = "https://raw.githubusercontent.com/lahtis/GLFM/main/src/glfm/download.conf"
 
 [consumer]
-# Used by: python3 -m glfm.tools.build_consumer_dataset
+# Used by: glfm tool consumer
 # Groups of Glottolog whose languages are not in the consumer dataset.
 # Separated by spaces. By default: Sign Language.
 left_out_groups = "sign1238"
@@ -98,7 +98,7 @@ left_out_groups = "sign1238"
 language_types = "L C"
 
 [related]
-# Used by: python3 -m glfm.tools.build_related_languages
+# Used by: glfm tool related
 # Relatives of each language in related_languages.json
 max_languages = 20
 # At least this many of them have a code of two letters, if the family has so
@@ -110,7 +110,7 @@ two_letter_languages = 3
 ignored_groups = "sign1238 deaf1237 auxi1235 pidg1253"
 
 [pos_stats]
-# Used by: python3 -m glfm.tools.build_pos_stats
+# Used by: glfm tool pos_stats
 # Processes that count the lines, but not more than the computer has cores.
 # 1 uses only one core, and 0 all of them.
 workers = 8

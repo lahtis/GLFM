@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Everything is on the command line:** the new command `glfm tool NAME` runs one step of the
+  pipeline or a helper program with its own options, and `glfm tool` lists them. Before this, they
+  were run with `python3 -m glfm.tools...`, which still works. The messages and the documentation
+  tell only the `glfm` commands.
 - **Documentation:** the README has a summary of the validation reports of both datasets, and
   the page of the validation has a whole report as an example.
 
@@ -41,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`--help` of the steps generate, build and report:** it shows the help. It used to run the step.
 - **Memory of the pipeline:** the consumer step no longer runs out of memory when the limit is
   512 MB. It reads and writes the dataset one language at a time. The merge step, the validators
   and the report also read the datasets without having the whole text in memory. The contents of

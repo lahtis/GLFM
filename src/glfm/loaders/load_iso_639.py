@@ -84,7 +84,7 @@ def load_iso_639() -> dict[str, Any]:
     if iso_639_3 is None:
         raise OperationalError(
             f"The ISO 639-3 file is missing: {path}. "
-            f"Run first: python3 -m glfm.tools.generate_iso_files",
+            f"Run first: glfm pipeline --only generate",
             source="iso_639_3",
             kind="transport",
         )
@@ -93,7 +93,7 @@ def load_iso_639() -> dict[str, Any]:
         # empty one.
         raise DataError(
             f"The ISO 639-3 file has no languages: {path}. "
-            f"Run first: python3 -m glfm.tools.generate_iso_files",
+            f"Run first: glfm pipeline --only generate",
             source="iso_639_3",
         )
     iso_639_1 = read_iso_file(data_dir, "iso_639_1") or {}

@@ -8,6 +8,7 @@
 # Licensed under the MIT License.
 #
 
+import argparse
 import gzip
 import json
 import logging
@@ -266,6 +267,10 @@ def _save(unified: dict[str, Any]) -> None:
 # ---------------------------------------------------------
 
 def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Build the unified database.",
+    )
+    parser.parse_args()
     configure_logging(
         format="%(levelname)s %(name)s: %(message)s",
     )

@@ -6,26 +6,26 @@ oletusvaiheisiin.
 1. Lataa Wiktextractin tiedosto:
 
 ```bash
-python3 -m glfm.tools.download_wiktextract
+glfm tool wiktextract
 ```
 
 2. Laske sanaluokkatilastot:
 ```bash
-python3 -m glfm.tools.build_pos_stats
+glfm tool pos_stats
 ```
     
 3. Aja putki. Rakennusvaihe lisää tiedoston `pos_stats.json` aineistoihin:
 ```bash
-python3 -m glfm.run_full_pipeline
+glfm pipeline
 ```
 
 Valitsin `--with-pos` tekee kaikki kolme vaihetta yhdellä komennolla:
 ```bash
-python3 -m glfm.run_full_pipeline --with-pos
+glfm pipeline --with-pos
 ```
 
-Tiedostoa ei ladata uudelleen, jos se on jo olemassa. Ohjelman `download_wiktextract` valitsin
-`--force` korvaa sen.
+Tiedostoa ei ladata uudelleen, jos se on jo olemassa. Komento
+`glfm tool wiktextract --force` korvaa sen.
 
 ## Prosessien määrä
 
@@ -37,7 +37,7 @@ määrä ei vaikuta tulokseen.
   ytimiä ja `1` vain yhtä.
 - `--workers` antaa määrän yhdelle ajolle:
   ```bash
-  python3 -m glfm.tools.build_pos_stats --workers 4
+  glfm tool pos_stats --workers 4
   ```
 - Suuri määrä ei auta, koska gzip-tiedoston voi purkaa vain yhdessä prosessissa.
 - Jokainen prosessi tarvitsee muistia muutamalle tiedoston lohkolle. Jos muisti loppuu, käytä

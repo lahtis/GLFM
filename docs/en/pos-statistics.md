@@ -6,26 +6,26 @@ part of the default pipeline.
 1. Download the Wiktextract dump:
 
 ```bash
-python3 -m glfm.tools.download_wiktextract
+glfm tool wiktextract
 ```
 
 2. Compute POS statistics:
 ```bash
-python3 -m glfm.tools.build_pos_stats
+glfm tool pos_stats
 ```
     
 3. Run the pipeline. The build step adds `pos_stats.json` to the datasets:
 ```bash
-python3 -m glfm.run_full_pipeline
+glfm pipeline
 ```
 
 `--with-pos` does all three steps with one command:
 ```bash
-python3 -m glfm.run_full_pipeline --with-pos
+glfm pipeline --with-pos
 ```
 
-The dump is not downloaded again if it exists. Use `--force` with
-`download_wiktextract` to replace it.
+The dump is not downloaded again if it exists. Use
+`glfm tool wiktextract --force` to replace it.
 
 ## Number of processes
 
@@ -37,7 +37,7 @@ file. The result does not depend on the number of processes.
   cores. `0` uses all cores, and `1` only one.
 - `--workers` gives the number for one run:
   ```bash
-  python3 -m glfm.tools.build_pos_stats --workers 4
+  glfm tool pos_stats --workers 4
   ```
 - A large number does not help, because a gzip file can be unpacked only in one process.
 - Each process needs memory for a few blocks of the file. If the memory runs out, use

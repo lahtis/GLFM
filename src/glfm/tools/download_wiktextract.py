@@ -9,9 +9,9 @@
 #
 # Download the Wiktextract dump (~3 GB) to the cache.
 # Usage:
-#     python3 -m glfm.tools.download_wiktextract
-#     python3 -m glfm.tools.download_wiktextract --url <url>
-#     python3 -m glfm.tools.download_wiktextract --force
+#     glfm tool wiktextract
+#     glfm tool wiktextract --url <url>
+#     glfm tool wiktextract --force
 #
 # All outbound HTTP goes through glfm.utils.safe_http (vendored from SHL).
 # Because the dump is 5-10 GB, this uses chunked streaming (1 MB chunks)

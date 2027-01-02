@@ -9,12 +9,12 @@ Kentistä kerrotaan sivulla [Datan rakenne](data-structure.md#liitetyt-kentät).
 Valmiin aineiston lataaminen ei tarvitse valinnaista lisäosaa `data`.
 
 ```bash
-python3 -m glfm.download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.3)
-python3 -m glfm.download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.3)
+glfm download --install                    # kuluttaja-aineisto (1 893,5 kt versiossa 3.0.3)
+glfm download --install --tier research    # tutkimusaineisto (4 126,9 kt versiossa 3.0.3)
 ```
 
 > `download` **ei** kuulu putken oletusvaiheisiin.
-> - `download`: aja erikseen `python3 -m glfm.download --install --tier consumer|research`.
+> - `download`: aja erikseen `glfm download --install --tier consumer|research`.
 
 - **Epäonnistuneet lataukset:** keskeytynyttä latausta, virhesivua tai tiedostoa, jossa ei ole
   kieliä, ei tallenneta. Seuraavaksi kokeillaan peilipalvelinta, ja jos sekin epäonnistuu,
@@ -25,7 +25,7 @@ python3 -m glfm.download --install --tier research    # tutkimusaineisto (4 126,
   `""`, jolloin summaa ei tarkisteta. Jos vanha asetustiedosto aiheuttaa ristiriidan, poista
   siitä `url`, `sha256` ja peilipalvelimet.
 
-Komennot `glfm download` ja `glfm-download` tekevät saman kuin `python3 -m glfm.download`.
+Komento `glfm-download` tekee saman kuin `glfm download`.
 
 - `glfm download` tallentaa tiedoston siihen kansioon, jossa olet. Jos siellä on jo uusin
   tiedosto, sitä ei ladata uudelleen. Muun samannimisen tiedoston nimen loppuun lisätään `.old`.

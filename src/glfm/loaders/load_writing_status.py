@@ -42,7 +42,7 @@ def load_writing_status() -> dict[str, list[str]]:
         return result
     log.warning(
         "Missing scripts are not filled in, because %s cannot be used: %s. "
-        "Build it with: python3 -m glfm.tools.build_writing_status",
+        "Build it with: glfm pipeline --only writing",
         path, problem,
     )
     return {}

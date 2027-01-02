@@ -311,7 +311,7 @@ def test_run_goes_on_if_the_state_cannot_be_written(
 
 @pytest.mark.parametrize("prog, command", [
     ("glfm pipeline", "glfm pipeline"),
-    (None, "python3 -m glfm.run_full_pipeline"),
+    (None, "glfm pipeline"),
 ])
 def test_help_has_the_steps_and_working_examples(capsys, prog, command):
     with pytest.raises(SystemExit) as error:

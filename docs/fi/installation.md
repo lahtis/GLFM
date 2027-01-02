@@ -25,8 +25,9 @@ sudo apt install ./glfm_*_all.deb
 ```
 Jos haluat rakentaa paketin itse, katso [Debian-paketti ja PPA](debian.md).
 
-### 3. Kehitys ja datan luonti (PyPI)
-Käytä PyPI:tä, jos kehität ohjelmia, jotka käyttävät GLFM:ää:
+### 3. Muut järjestelmät ja kehitys (PyPI)
+Käytä PyPI:tä muissa järjestelmissä tai jos kehität ohjelmia, jotka käyttävät GLFM:ää. Komennot
+ovat samat:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate

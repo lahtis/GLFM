@@ -167,7 +167,7 @@ Kellonajat ovat lokaalista `date_locale`. Valitsimella `--json` kenttä `format_
 kentän `region_formats` lokaalit. Näin teet tiedostot ilman putken muita vaiheita, esimerkiksi
 ladattua aineistoa varten:
 ```bash
-python3 -m glfm.tools.build_language_formats
+glfm tool formats
 ```
 
 ## Monikkosäännöt
@@ -319,7 +319,7 @@ Tiedoston `unified_languages.json` kenttä `written` kertoo, että kielen kirjai
 kirjaimistot tulevat CLDR:stä, jossa on todennäköinen kirjaimisto myös kielille, joita ei kirjoiteta.
 `writing_status.json` kertoo, kirjoitetaanko kieltä oikeasti:
 ```bash
-python3 -m glfm.tools.build_writing_status
+glfm tool writing
 ```
 Putki tekee tämän vaiheessa writing.
 ```json

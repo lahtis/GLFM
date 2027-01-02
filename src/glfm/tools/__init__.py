@@ -13,13 +13,12 @@ GLFM tools.
 Validators, reports, generators, and helper scripts.
 Tools are run from the command line:
 
-    python3 -m glfm.tools.<name>
+    glfm tool <name>
 
 For example:
 
-    python3 -m glfm.tools.build_glottolog_json --wikidata
-    python3 -m glfm.tools.build_consumer_dataset -k 20
-    python3 -m glfm.tools.validate_bcp47
+    glfm tool glottolog --wikidata
+    glfm tool bcp47
 """
 
 __all__ = [

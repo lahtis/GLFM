@@ -122,7 +122,7 @@ def load_unwritten(path: Path) -> set[str]:
         problem = f"{type(e).__name__}: {e}"
     log.warning(
         "Unwritten languages are not left out, because %s cannot be used: %s. "
-        "Build it with: python3 -m glfm.tools.build_writing_status",
+        "Build it with: glfm pipeline --only writing",
         path, problem,
     )
     return set()
@@ -196,7 +196,7 @@ def build_consumer_dataset(
     if not input_path.exists():
         raise OperationalError(
             f"Input missing: {input_path}. "
-            f"Run first: python3 -m glfm.build_unified",
+            f"Run first: glfm pipeline --only build",
             source="filesystem",
             kind="transport",
         )

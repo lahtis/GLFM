@@ -28,7 +28,7 @@ log = logging.getLogger(__name__)
 # --- Step definitions -------------------------------------------------------
 # Note: `download` is NOT part of the default pipeline.
 #   - `download` is unnecessary because the pipeline builds the data itself.
-#     Use separately: python3 -m glfm.download --tier consumer
+#     Use separately: glfm download --tier consumer
 #   - `pos_stats` requires ~3 GB of raw data. Use --with-pos, which will
 #     download the Wiktextract dump automatically if it is missing.
 STEPS = [
@@ -352,7 +352,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
             "Without options, all steps are run."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=build_epilog(prog or "python3 -m glfm.run_full_pipeline"),
+        epilog=build_epilog(prog or "glfm pipeline"),
     )
     keys = [step[0] for step in available_steps(with_pos=True)]
     parser.add_argument(

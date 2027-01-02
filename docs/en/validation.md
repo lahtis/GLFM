@@ -162,7 +162,7 @@ whether a fact that a source gives is true.
 
 A validator can also be run alone. It ends with exit code 1 if it finds errors:
 ```bash
-python3 -m glfm.tools.validate_bcp47 --input unified_languages.json
+glfm tool bcp47 --input unified_languages.json
 ```
 
 To draw the fallback graph, install [Graphviz](https://graphviz.org/):

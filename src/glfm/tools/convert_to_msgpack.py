@@ -60,7 +60,7 @@ def convert_json_to_msgpack(
     if not input_path.exists():
         raise OperationalError(
             f"Input missing: {input_path}. "
-            f"Run first: python3 -m glfm.tools.build_consumer_dataset",
+            f"Run first: glfm pipeline --only consumer",
             source="filesystem",
             kind="transport",
         )

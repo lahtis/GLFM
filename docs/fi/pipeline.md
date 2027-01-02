@@ -76,7 +76,7 @@ pysähtyy. Jos haluat jatkaa vanhalla tiedostolla, aja putki valitsimella `--ski
 Wikidatasta ei koskaan haeta mitään automaattisesti, koska liian monesta hausta seuraa esto. Sitä
 käytetään vain, jos pyydät sitä, eikä sen datassa ole sukupuita:
 ```bash
-python3 -m glfm.tools.build_glottolog_json --wikidata
+glfm tool glottolog --wikidata
 ```
 
 Vaihe formats lataa CLDR-paketin (82,5 Mt versiossa 48.0.0) vain kerran ja uudelleen, kun sen
@@ -134,7 +134,7 @@ glfm pipeline --only consumer report output
 ```
 
 > `download` **ei** kuulu putken oletusvaiheisiin.
-> - `download`: aja erikseen `python3 -m glfm.download --install --tier consumer|research`.
+> - `download`: aja erikseen `glfm download --install --tier consumer|research`.
 > - Sanaluokkatilastot ovat valinnaisia; käytä valitsinta `--with-pos` (lataa noin 3 Gt raakadataa, jos se puuttuu).
 
 Valitsimista kerrotaan sivulla [Komentorivi](cli.md) ja tarkistuksista sivulla

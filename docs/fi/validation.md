@@ -162,7 +162,7 @@ kertoa, onko jonkin lähteen antama tieto totta.
 
 Tarkistuksen voi ajaa myös yksin. Sen paluukoodi on 1, jos se löytää virheitä:
 ```bash
-python3 -m glfm.tools.validate_bcp47 --input unified_languages.json
+glfm tool bcp47 --input unified_languages.json
 ```
 
 Varakielten kuvaajan piirtämistä varten asenna [Graphviz](https://graphviz.org/):

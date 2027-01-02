@@ -176,7 +176,7 @@ not have them. The times are of the locale in `date_locale`. With `--json`, `for
 lists the locales in `region_formats`. To make the files without the rest of the pipeline, for
 example for a downloaded dataset:
 ```bash
-python3 -m glfm.tools.build_language_formats
+glfm tool formats
 ```
 
 ## Plural rules
@@ -328,7 +328,7 @@ The field `written` of `unified_languages.json` tells that the script of the lan
 known. Most of the scripts come from CLDR, which also has the likely script of languages
 that are not written. `writing_status.json` tells whether the language really is written:
 ```bash
-python3 -m glfm.tools.build_writing_status
+glfm tool writing
 ```
 The pipeline does this in the writing step.
 ```json

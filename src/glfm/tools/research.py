@@ -45,7 +45,7 @@ def load_database(tier: str) -> dict:
     if not path.exists():
         raise OperationalError(
             f"Database not found: {path}. "
-            f"Download it first: glfm-download --tier {tier} --install",
+            f"Download it first: glfm download --tier {tier} --install",
             source="research",
             kind="transport",
         )
@@ -93,6 +93,7 @@ def main() -> int:
         help="Print raw JSON (no formatting)",
     )
     args = parser.parse_args()
+    configure_logging(format="%(levelname)s %(message)s")
 
     try:
         languages = load_database(args.tier)
@@ -130,7 +131,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    configure_logging(
-        format="%(levelname)s %(message)s",
-    )
     raise SystemExit(main())

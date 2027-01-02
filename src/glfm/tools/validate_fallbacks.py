@@ -112,7 +112,7 @@ def main() -> int:
 
     if not args.input.exists():
         log.error("Input missing: %s", args.input)
-        log.error("Run first: python3 -m glfm.build_unified")
+        log.error("Run first: glfm pipeline --only build")
         return 1
 
     log.info("Reading: %s", args.input)

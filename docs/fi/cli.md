@@ -5,6 +5,7 @@
 | `glfm show LANGUAGE` | Näytä kielen tiedot |
 | `glfm download` | Lataa valmis aineisto |
 | `glfm pipeline` | Rakenna aineistot lähteistä |
+| `glfm tool NAME` | Aja [yksi putken vaihe tai apuohjelma](tools.md) |
 | `glfm --research LANGUAGE` | Näytä kielen kaikki tiedot tutkimusaineistosta |
 | `glfm --help` | Näytä komennot |
 | `glfm --about` | Näytä tekijä, lisenssi, linkit sekä asetusten ja datan polut |
@@ -12,7 +13,6 @@
 
 Pelkkä `glfm` näyttää ohjeen ja `glfm COMMAND --help` komennon valitsimet.
 `glfm help`, `glfm help COMMAND` ja `glfm --help COMMAND` tekevät saman.
-`python3 -m glfm` tekee saman kuin `glfm`.
 
 ## Kielen tietojen näyttäminen
 ```bash
@@ -101,21 +101,20 @@ Katso [Aineistot](datasets.md). Komento `glfm-download` tekee saman.
 
 ## Aineistojen rakentaminen
 
-`glfm pipeline` tekee saman kuin alla olevissa esimerkeissä käytetty
-`python3 -m glfm.run_full_pipeline`, ja niillä on samat valitsimet.
+`glfm pipeline` ajaa kaikki vaiheet tai vain ne, jotka valitset.
 
 ## Koko putki
 ```bash
-python3 -m glfm.run_full_pipeline
+glfm pipeline
 ```
 ## Sanaluokkatilastot mukaan (lataa noin 3 Gt Wiktextractin raakadataa, jos se puuttuu)
 ```bash
-python3 -m glfm.run_full_pipeline --with-pos
+glfm pipeline --with-pos
 ```
 ## Vaiheiden luettelo (lisää --with-pos, jos haluat mukaan vaiheen pos_stats)
 ```bash
-python3 -m glfm.run_full_pipeline --list
-python3 -m glfm.run_full_pipeline --list --with-pos
+glfm pipeline --list
+glfm pipeline --list --with-pos
 ```
 ## Keskeytyneen ajon jatkaminen
 ```bash
@@ -124,7 +123,7 @@ glfm pipeline --continue
 Putki jatkaa siitä vaiheesta, joka jäi kesken.
 ## Vain valitut vaiheet
 ```bash
-python3 -m glfm.run_full_pipeline --only build bcp47
+glfm pipeline --only build bcp47
 ```
 Vaiheiden avaimet ovat sivulla [Putken yleiskuva](pipeline.md). Vaihe `pos_stats` on käytössä vain
 valitsimen `--with-pos` kanssa. Jos annat sekä valitsimen `--only` että `--skip`, `--skip` ei
@@ -133,7 +132,7 @@ ajeta.
 
 ## Ohjeen näyttäminen
 ```bash
-python3 -m glfm.run_full_pipeline --help
+glfm pipeline --help
 ```
 
 ---

@@ -101,7 +101,7 @@ def main() -> int:
 
     if not args.input.exists():
         log.error("Input missing: %s", args.input)
-        log.error("Run first: python3 -m glfm.build_unified")
+        log.error("Run first: glfm pipeline --only build")
         return 1
 
     log.info("Reading: %s", args.input)
@@ -117,7 +117,7 @@ def main() -> int:
     if not iso639_5:
         log.error(
             "ISO 639-5 registry is missing or empty; run "
-            "python3 -m glfm.tools.generate_iso_files first"
+            "glfm pipeline --only generate first"
         )
         return 1
 

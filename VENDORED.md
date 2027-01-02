@@ -90,7 +90,7 @@ After re-vendoring:
 1. Re-apply the GLFM-specific modifications listed above
 2. Update the `Synced:` date
 3. Run `pytest tests/` to verify nothing broke
-4. Run `python3 -m glfm.run_full_pipeline --skip pos_stats` to verify
+4. Run `glfm pipeline --skip pos_stats` to verify
    the pipeline still works
 
 ### Known limitation — DNS rebinding

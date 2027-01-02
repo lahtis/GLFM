@@ -71,7 +71,7 @@ def test_dead_and_unwritten_languages_are_left_out(build, caplog, capsys):
 def test_missing_status_file_causes_a_warning(build, caplog, status):
     result = build(status)
     assert list(result) == ["aaa", "bbb", "ccc", "ddd", "ggg"]
-    assert "glfm.tools.build_writing_status" in caplog.text
+    assert "glfm pipeline --only writing" in caplog.text
 
 
 def test_sign_languages_are_left_out(build, capsys):

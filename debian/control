@@ -26,6 +26,6 @@ Description: language database with codes, scripts and related languages
  tags, scripts, families and related languages of the world's languages in
  JSON files, which other programs can read.
  .
- The package has the Python library glfm and the commands glfm and
+ The program is used on the command line with the commands glfm and
  glfm-download. The data is not in the package: the command "glfm download"
  fetches a prebuilt dataset.

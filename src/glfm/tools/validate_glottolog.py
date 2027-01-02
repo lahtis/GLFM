@@ -130,8 +130,14 @@ def main() -> int:
             "Validate Glottolog metadata in unified_languages.json."
         ),
     )
-    parser.add_argument("--input", type=Path, default=default_input)
-    parser.add_argument("--errors", type=Path, default=default_errors)
+    parser.add_argument(
+        "--input", type=Path, default=default_input,
+        help="Dataset to read (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--errors", type=Path, default=default_errors,
+        help="File for the errors (default: %(default)s)",
+    )
     args = parser.parse_args()
 
     configure_logging(

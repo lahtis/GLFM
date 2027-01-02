@@ -363,7 +363,10 @@ def main(
     default_neighbors = settings["neighbors"]
     parser = argparse.ArgumentParser(
         prog=prog,
-        description="Show the data of a language.",
+        description=(
+            "Show all data of a language in the research dataset as JSON."
+            if all_data else "Show the data of a language."
+        ),
     )
     parser.add_argument(
         "language", nargs="+",
@@ -374,18 +377,24 @@ def main(
     )
     parser.add_argument(
         "--tier", "-t", choices=TIER_ORDER, default=None,
-        help="Dataset (default: research if it exists, or else consumer)",
+        help=(
+            "Dataset (default: research)" if all_data
+            else "Dataset (default: research if it exists, or else consumer)"
+        ),
     )
     parser.add_argument(
         "--neighbors", "-n", type=int, default=None,
         help=(
-            f"Number of related languages (default: {default_neighbors}, "
+            "Number of related languages (default: all)" if all_data
+            else f"Number of related languages (default: {default_neighbors}, "
             f"or all with --json)"
         ),
     )
     parser.add_argument(
         "--json", action="store_true",
         help=(
+            "Print the errors and the lists of languages as JSON too"
+            if all_data else
             "Print all data of the language as JSON. Lists of languages and "
             "errors are JSON too, for programs and AI"
         ),

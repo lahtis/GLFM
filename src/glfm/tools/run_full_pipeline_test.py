@@ -98,7 +98,7 @@ def run_module(
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Smoke test: build + validators + visualization."
+            "Run the build step and some of the validators as a quick test."
         ),
     )
     parser.add_argument(

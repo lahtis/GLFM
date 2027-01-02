@@ -158,11 +158,23 @@ def main() -> int:
     default_list = data_dir / "validation" / "all_languages_list.json"
 
     parser = argparse.ArgumentParser(
-        description="Validate unified_languages.json",
+        description=(
+            "Check that the scripts, regions and tags agree, and write a "
+            "list of the languages."
+        ),
     )
-    parser.add_argument("--input", type=Path, default=default_input)
-    parser.add_argument("--errors", type=Path, default=default_errors)
-    parser.add_argument("--list", type=Path, default=default_list)
+    parser.add_argument(
+        "--input", type=Path, default=default_input,
+        help="Dataset to read (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--errors", type=Path, default=default_errors,
+        help="File for the errors (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--list", type=Path, default=default_list,
+        help="File for the list of the languages (default: %(default)s)",
+    )
     args = parser.parse_args()
 
     if not args.input.exists():

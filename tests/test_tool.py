@@ -1,5 +1,6 @@
 """Tests for glfm tool. No step is run."""
 
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -24,6 +25,28 @@ def test_help_runs_nothing(name, capsys):
     usage = " ".join(capsys.readouterr().out.split())
     assert usage.startswith(f"usage: glfm tool {name} ")
     assert sys.argv == before
+
+
+@pytest.mark.parametrize("arguments", [
+    *([name] for name in cli.COMMANDS), *(["tool", name] for name in tool.TOOLS),
+    ["--research"],
+], ids=" ".join)
+def test_every_option_is_explained(arguments, monkeypatch):
+    parsers = []
+    parse_args = argparse.ArgumentParser.parse_args
+
+    def keep(parser, *args, **kwargs):
+        parsers.append(parser)
+        return parse_args(parser, *args, **kwargs)
+
+    monkeypatch.setattr(argparse.ArgumentParser, "parse_args", keep)
+    with pytest.raises(SystemExit):
+        cli.main([*arguments, "--help"])
+    assert parsers
+    for parser in parsers:
+        assert parser.description
+        for action in parser._actions:
+            assert action.help, action.option_strings or action.dest
 
 
 def test_every_program_has_a_command():

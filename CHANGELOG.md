@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`--help`:** every option has an explanation, and the help of `glfm --research` tells its own
+  defaults. `glfm --help` also mentions the manual page.
 - **Documentation:** the example of the settings has the current `config_version`, 24. It had 23,
   which causes a warning.
 

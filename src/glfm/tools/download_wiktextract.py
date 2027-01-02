@@ -14,7 +14,7 @@
 #     glfm tool wiktextract --force
 #
 # All outbound HTTP goes through glfm.utils.safe_http (vendored from SHL).
-# Because the dump is 5-10 GB, this uses chunked streaming (1 MB chunks)
+# Because the dump is about 3 GB, this uses chunked streaming (1 MB chunks)
 # instead of read_limited_response().
 #
 
@@ -79,7 +79,7 @@ def download_wiktextract(
 ) -> Path:
     """Stream-download the Wiktextract dump to `dest`.
 
-    Uses chunked streaming (1 MB) to avoid loading 5-10 GB into memory.
+    Uses chunked streaming (1 MB) to avoid loading about 3 GB into memory.
     Shows progress every 100 MB.
     """
     if dest.exists() and not force:
@@ -206,7 +206,7 @@ def main() -> int:
     default_output = get_wiktextract_path()
 
     parser = argparse.ArgumentParser(
-        description="Download the Wiktextract dump (~5-10 GB).",
+        description="Download the Wiktextract dump (~3 GB).",
     )
     parser.add_argument(
         "--url", default=default_url,

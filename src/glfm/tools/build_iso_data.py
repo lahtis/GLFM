@@ -311,7 +311,7 @@ def _read_source_url(config: dict, key: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Download and build ISO 639 JSON files (redundant).",
+        description="Write the ISO 639 codes to files that the pipeline does not use.",
     )
     parser.add_argument(
         "--skip-iso3", action="store_true", help="Skip ISO 639-3"

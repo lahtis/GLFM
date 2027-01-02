@@ -58,7 +58,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Validate BCP-47 tags in unified_languages.json.",
     )
-    parser.add_argument("--input", type=Path, default=default_input)
+    parser.add_argument(
+        "--input", type=Path, default=default_input,
+        help="Dataset to read (default: %(default)s)",
+    )
     args = parser.parse_args()
 
     configure_logging(

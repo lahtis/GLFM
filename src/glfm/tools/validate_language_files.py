@@ -280,6 +280,7 @@ def main() -> int:
     parser.add_argument(
         "--errors", type=Path,
         default=data_dir / "validation" / "language_file_errors.json",
+        help="File for the errors (default: %(default)s)",
     )
     args = parser.parse_args()
     configure_logging(format="%(levelname)s %(message)s", stream=sys.stdout)

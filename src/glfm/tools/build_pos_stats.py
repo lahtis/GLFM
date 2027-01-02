@@ -180,7 +180,7 @@ def build_pos_stats(
     if not input_path.exists():
         raise OperationalError(
             f"Input missing: {input_path}. "
-            f"Download the Wiktextract dump (~5-10 GB) and save it here.",
+            f"Download the Wiktextract dump (~3 GB) and save it here.",
             source="wiktextract",
             kind="transport",
         )

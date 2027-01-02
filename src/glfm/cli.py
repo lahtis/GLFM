@@ -76,7 +76,10 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="glfm",
         description="GLFM - Global Language Family Mapper",
-        epilog="Show the options of a command: glfm COMMAND --help",
+        epilog=(
+            "Show the options of a command: glfm COMMAND --help. "
+            "Read the manual page: man glfm"
+        ),
     )
     parser.add_argument(
         "--version", action="version", version=f"glfm {__version__}"

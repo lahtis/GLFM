@@ -273,9 +273,11 @@ def main() -> int:
     )
     parser.add_argument(
         "-i", "--input", type=Path, default=default_input,
+        help="Research dataset to read (default: %(default)s)",
     )
     parser.add_argument(
         "-o", "--output", type=Path, default=None,
+        help=f"File to write (default: {data_dir / CONSUMER_FILENAME})",
     )
     args = parser.parse_args()
 

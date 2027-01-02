@@ -101,8 +101,14 @@ def main() -> int:
             "Generate Graphviz DOT file from fallback chains."
         ),
     )
-    parser.add_argument("--input", type=Path, default=default_input)
-    parser.add_argument("--output", type=Path, default=default_output)
+    parser.add_argument(
+        "--input", type=Path, default=default_input,
+        help="Dataset to read (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--output", type=Path, default=default_output,
+        help="Graphviz file to write (default: %(default)s)",
+    )
     args = parser.parse_args()
 
     configure_logging(

@@ -2,7 +2,7 @@
 #
 # GLFM Project
 # Copyright (c) 2026 Tuomas Lähteenmäki
-# Version 3.0.4
+# Version 4.0.0
 #
 # https://codeberg.org/lahtis/GLFM
 # Licensed under the MIT License.
@@ -20,11 +20,11 @@ The version follows PEP 440:
 
 import re
 
-__version__ = "3.0.4"
+__version__ = "4.0.0"
 __version_tuple__ = tuple(
     int(x) for x in re.findall(r"\d+", __version__)[:3]
 )
 
 # Optional: git commit, build date (can be updated in CI)
-__build_date__ = "2027-01-01"
+__build_date__ = "2027-01-02"
 __git_commit__ = "unknown"

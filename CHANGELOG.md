@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [4.0.0] — 2027-01-02
+
 ### Added
 
 - **Everything is on the command line:** the new command `glfm tool NAME` runs one step of the

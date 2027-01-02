@@ -1,3 +1,14 @@
+glfm (4.0.0) noble; urgency=medium
+
+  * Remove lang2vec and the nearest languages. They are in the project
+    GLFM-lang2vec. Building the data needs no other packages.
+  * Add the command glfm tool, which runs one step of the pipeline or a
+    helper program.
+  * Use less memory in the pipeline.
+  * Show the help of all steps with --help.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Sat, 02 Jan 2027 09:48:16 +0200
+
 glfm (3.0.4) noble; urgency=medium
 
   * Accept the version of a PPA package in the tests, so that the package

@@ -48,6 +48,22 @@ alphabets. Do not answer them from memory.
   you need a fallback language. Each relative has `lang` (ISO 639-3) and `iso639_1`, which is
   empty if the language has no code of two letters.
 - `default_script` and `default_region` are the most likely ones, not the only ones.
+
+### Translating a language that you do not know well
+
+1. Look it up without `--neighbors`, because a relative that you know can be far down the
+   list: `glfm show "LANGUAGE" --json`
+2. To understand the text, go through `related_languages` from the beginning and choose the
+   first one that you know well. Those with `iso639_1` are the most likely ones. Use its
+   words and grammar as help, but do not take the text to be in that language.
+3. A small `shared_groups`, compared with the first ones of the list, means a distant
+   relative, which may not help.
+4. If you need a language between the two, use the relative that you chose or
+   `region_language`, which often has more dictionaries and translations. It is usually not
+   a relative, so it does not help to understand the words.
+5. Tell the user which language you used as help, and that the translation is uncertain.
+   Mark the words that you did not understand, and do not guess them. If neither field
+   has a language that you know, say that you cannot translate the text.
 ```
 
 ## Usein tarvittavat kentät
@@ -78,6 +94,8 @@ Kaikki kentät ovat sivulla [Datan rakenne](data-structure.md), ja virheet ja pa
 
 ## Hyvä tietää
 
+- Ohjeen osa kääntämisestä on kieliä varten, joita avustaja ei osaa hyvin. Esimerkiksi saksa on
+  sveitsinsaksan (`gsw`) sukulaisten luettelossa, mutta ei viiden ensimmäisen joukossa.
 - Valitsin `--neighbors` pitää vastauksen lyhyenä. Ilman sitä `--json` antaa kaikki aineiston
   sukulaiskielet.
 - `glfm show` käyttää tutkimusaineistoa, jos se on olemassa, ja muuten kuluttaja-aineistoa.

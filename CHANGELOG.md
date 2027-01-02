@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Codes of the related languages:** with `glfm show --json` and `glfm --research`, each language in
   `related_languages` also has `iso639_1`, the code of two letters. It is empty if the language has
   none. The datasets do not change.
+- **Instructions for AI assistants:** they tell how to use the related languages and the region
+  language to translate a language that the assistant does not know well.
 
 ## [4.0.0] — 2027-01-02
 

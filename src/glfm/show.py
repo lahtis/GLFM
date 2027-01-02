@@ -430,10 +430,18 @@ def main(
             },
             **formats,
         }
-        if args.neighbors is not None and "related_languages" in entry:
-            entry["related_languages"] = (
-                entry["related_languages"][:args.neighbors]
-            )
+        if "related_languages" in entry:
+            # A program that reads one language does not see the others.
+            entry["related_languages"] = [
+                {
+                    "lang": item["lang"],
+                    "iso639_1": (
+                        languages.get(item["lang"], {}).get("iso639_1") or ""
+                    ),
+                    **item,
+                }
+                for item in entry["related_languages"][:args.neighbors]
+            ]
         _print_json(entry)
     else:
         count = (

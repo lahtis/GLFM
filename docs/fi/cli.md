@@ -59,6 +59,8 @@ Valitsimella `--json` vastaus on aina yksi JSON-objekti perustulosteessa:
   liitettyä kenttää, se otetaan datakansiossa olevasta tiedostostaan, jos tiedosto on olemassa.
   [Merkit](language-tags.md#lainausmerkit-ja-välimerkit), [kirjaimet](language-tags.md#aakkoset)
   ja [muotoilut](language-tags.md#alueiden-muotoilut) ovat vain oletuslokaalista.
+  Kentän `related_languages` jokaisella kielellä on myös kaksikirjaiminen koodi `iso639_1`, joka on
+  tyhjä, jos kielellä ei ole sellaista. Aineistoissa sitä ei ole tässä kohdassa.
 - **Muuten:** paluukoodi on 1, ja objektissa on kenttä `error`, jota kielen tiedoissa ei koskaan
   ole.
 

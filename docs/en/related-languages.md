@@ -30,6 +30,8 @@ This example is made up:
   Earth. It decides the order of the languages that share as many groups. It is `null` if a
   place is not known, and these languages are last. Each language has only one point on
   the map, also if it is spoken in a large area.
+- `glfm show --json` adds `iso639_1`, the code of two letters, to each relative. In the datasets,
+  look it up with `lang`.
 - `lineage_of` is the language whose place in the tree was used. It is usually the language
   itself. Glottolog does not have most of the macrolanguages, so they get the place of the language
   that CLDR uses for them, such as Standard Estonian (`ekk`) for Estonian (`est`). It is

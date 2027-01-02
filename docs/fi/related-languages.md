@@ -29,6 +29,8 @@ ensimmäiset sukulaiskielet. Tiedostossa on jokainen kieli. Tämä esimerkki on 
   kielten järjestyksen, joilla on yhtä monta yhteistä ryhmää. Se on `null`, jos jommankumman paikkaa ei
   tiedetä, ja nämä kielet ovat viimeisinä. Jokaisella kielellä on kartalla vain yksi piste, vaikka sitä
   puhuttaisiin laajalla alueella.
+- `glfm show --json` lisää jokaiseen sukulaiseen kaksikirjaimisen koodin `iso639_1`. Aineistoissa sen
+  saa hakemalla kielen koodilla `lang`.
 - `lineage_of` on kieli, jonka paikkaa sukupuussa käytettiin. Yleensä se on kieli itse. Useimpia
   makrokieliä ei ole Glottologissa, joten ne saavat sen kielen paikan, jota CLDR käyttää niistä,
   esimerkiksi viro (`est`) yleisviron (`ekk`) paikan. Se on tyhjä, jos kieli ei ole missään sukupuun

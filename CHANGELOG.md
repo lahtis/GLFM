@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Codes of the related languages:** with `glfm show --json` and `glfm --research`, each language in
+  `related_languages` also has `iso639_1`, the code of two letters. It is empty if the language has
+  none. The datasets do not change.
+
 ## [4.0.0] — 2027-01-02
 
 ### Added

@@ -64,7 +64,8 @@ With `--json`, the answer is always one JSON object in the standard output:
   taken from its file in the data directory, if the file exists. The
   [marks](language-tags.md#quotation-and-punctuation-marks),
   [letters](language-tags.md#alphabets) and [formats](language-tags.md#formats-of-the-regions)
-  are only those of the default locale.
+  are only those of the default locale. Each language in `related_languages` also has its code of two
+  letters, `iso639_1`, which is empty if it has none. The datasets do not have it there.
 - **Otherwise:** the exit code is 1, and the object has the field `error`, which
   the data of a language never has.
 

@@ -47,7 +47,8 @@ alphabets. Do not answer them from memory.
   install anything without asking.
 - An empty value means that the fact is unknown. Say so, and do not guess it.
 - `related_languages` has the nearest relatives. Use them, and then `region_language`, when
-  you need a fallback language.
+  you need a fallback language. Each relative has `lang` (ISO 639-3) and `iso639_1`, which is
+  empty if the language has no code of two letters.
 - `default_script` and `default_region` are the most likely ones, not the only ones.
 ```
 

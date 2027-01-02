@@ -25,6 +25,14 @@ LANGUAGES = {
     "eee": {"name": "aaa", "iso639_3": "eee"},
 }
 
+# The language aaa with --json: the relatives have their codes of two letters.
+SHOWN = {
+    **LANGUAGES["aaa"],
+    "related_languages": [
+        {"lang": "bbb", "iso639_1": ""}, {"lang": "ccc", "iso639_1": ""},
+    ],
+}
+
 
 @pytest.fixture
 def data_dir(monkeypatch, tmp_path):
@@ -178,9 +186,23 @@ def test_number_of_neighbors(dataset, monkeypatch, capsys):
 
 def test_show_json(dataset, capsys):
     assert cli.main(["show", "aaa", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out) == LANGUAGES["aaa"]
+    assert json.loads(capsys.readouterr().out) == SHOWN
     cli.main(["show", "aaa", "--json", "-n", "1"])
     assert len(json.loads(capsys.readouterr().out)["related_languages"]) == 1
+
+
+@pytest.mark.parametrize("command", [["show", "--json"], ["--research"]])
+def test_json_has_the_short_codes_of_the_relatives(data_dir, capsys, command):
+    related = [{"lang": "aaa", "distance_km": 5}, {"lang": "ccc"}, {"lang": "zzz"}]
+    languages = {**LANGUAGES, "bbb": {"name": "Beta", "related_languages": related}}
+    _write(data_dir / "unified_languages.json.gz", languages)
+    assert cli.main([*command, "bbb"]) == 0
+    # It is empty for ccc, which has no code, and zzz, which is not in the dataset.
+    assert json.loads(capsys.readouterr().out)["related_languages"] == [
+        {"lang": "aaa", "iso639_1": "aa", "distance_km": 5},
+        {"lang": "ccc", "iso639_1": ""},
+        {"lang": "zzz", "iso639_1": ""},
+    ]
 
 
 def test_show_uses_the_merged_data_of_the_dataset(data_dir, capsys):
@@ -231,7 +253,7 @@ def test_show_has_the_relatives_if_the_file_exists(dataset, capsys):
     )
     cli.main(["show", "aaa", "--json", "-n", "1"])
     shown = json.loads(capsys.readouterr().out)
-    assert shown["related_languages"] == related[:1]
+    assert shown["related_languages"] == [{**related[0], "iso639_1": ""}]
     # A language that is not in the file
     cli.main(["show", "bbb", "--json", "-n", "1"])
     assert "related_languages" not in json.loads(capsys.readouterr().out)
@@ -337,7 +359,7 @@ def test_research_shows_all_data_of_the_research_dataset(dataset, capsys):
     _write(dataset / "languages_top20.json.gz", consumer)
     for query in ("aaa", "aa", "Alpha"):
         assert cli.main(["--research", query]) == 0
-        assert json.loads(capsys.readouterr().out) == LANGUAGES["aaa"]
+        assert json.loads(capsys.readouterr().out) == SHOWN
 
     assert cli.main(["--research", "aaa", "--neighbors", "1"]) == 0
     assert len(json.loads(capsys.readouterr().out)["related_languages"]) == 1
@@ -430,4 +452,4 @@ def test_json_tells_about_a_missing_dataset(data_dir, capsys, command):
 @COMMANDS_WITH_JSON
 def test_json_of_a_language_has_no_error(dataset, capsys, command):
     assert cli.main([*command, "aa-XA", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out) == LANGUAGES["aaa"]
+    assert json.loads(capsys.readouterr().out) == SHOWN

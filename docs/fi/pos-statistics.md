@@ -24,8 +24,19 @@ Valitsin `--with-pos` tekee kaikki kolme vaihetta yhdellä komennolla:
 glfm pipeline --with-pos
 ```
 
-Tiedostoa ei ladata uudelleen, jos se on jo olemassa. Komento
-`glfm tool wiktextract --force` korvaa sen.
+## Tilastojen päivittäminen
+
+Putki ei lataa Wiktextractin tiedostoa uudelleen, jos se on jo olemassa. Päivitä tilastot lataamalla
+uusin tiedosto ja laskemalla ne uudelleen:
+```bash
+glfm tool wiktextract --force
+glfm pipeline --with-pos
+```
+
+- Vanha tiedosto korvataan vasta, kun uusi on ladattu kokonaan, joten lataus tarvitsee vapaata tilaa
+  toiselle tiedostolle.
+- Tilastot muuttuvat vain, jos lähteessä on uudempi tiedosto kuin sinulla.
+- Ilman valitsinta `--with-pos` putki käyttää vanhaa tiedostoa `pos_stats.json`.
 
 ## Prosessien määrä
 

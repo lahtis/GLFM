@@ -24,8 +24,19 @@ glfm pipeline
 glfm pipeline --with-pos
 ```
 
-The dump is not downloaded again if it exists. Use
-`glfm tool wiktextract --force` to replace it.
+## Update the statistics
+
+The pipeline does not download the file of Wiktextract again if it is already there. To update
+the statistics, download the newest file and count them again:
+```bash
+glfm tool wiktextract --force
+glfm pipeline --with-pos
+```
+
+- The old file is replaced only after the whole new file has been downloaded, so the download needs
+  free space for a second file.
+- The statistics change only if the source has a newer file than yours.
+- Without `--with-pos`, the pipeline uses the old `pos_stats.json`.
 
 ## Number of processes
 

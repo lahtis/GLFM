@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Documentation:** the page of the POS statistics tells how to update them with a newer file of
+  Wiktextract.
+
 ## [4.1.0] — 2027-01-02
 
 ### Added

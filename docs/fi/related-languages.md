@@ -59,6 +59,9 @@ projektissaan: [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec).
 
 Ne olivat GLFM:ssä ennen versiota 4.0.0. Ne siirrettiin näistä syistä:
 
+- Arvot eivät olleet oikeita käännösrajapinnoille. Ne vertaavat kielten rakenteita, joten lähin kieli
+  saattoi olla sellainen, joka ei ole lainkaan sukua, eikä se kerro, mitä kieltä voi käyttää toisen
+  sijasta. Käytä siihen kenttiä `related_languages` ja `region_language`.
 - `lang2vec`-pakettia ei enää kehitetä. Se toimii vain vanhan `setuptools`-version kanssa, koska se
   käyttää `pkg_resources`-moduulia, joka on poistettu uudemmista versioista.
 - Sen takia aineistojen rakentamiseen tarvittiin muita paketteja, kuten `numpy`. Nyt GLFM rakentaa

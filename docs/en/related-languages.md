@@ -61,6 +61,9 @@ its own: [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec).
 
 GLFM had them before version 4.0.0. They were moved for these reasons:
 
+- The values were not right for translation APIs. They compare the structures of the languages, so
+  the nearest language could be one that is not related at all, and it does not tell which language
+  to use instead of another. For that, use `related_languages` and `region_language`.
 - `lang2vec` is not being developed further. It works only with an old version of `setuptools`,
   because it imports `pkg_resources`, which the newer versions have removed.
 - It was the reason why building the data needed other packages, such as `numpy`. Now GLFM builds

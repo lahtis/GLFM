@@ -10,7 +10,7 @@ environment variables:
 
 Example:
 ```toml
-config_version = 23
+config_version = 24
 
 [sources.iso_639_3]
 

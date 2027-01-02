@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Instructions for AI assistants:** they tell how to use the related languages and the region
   language to translate a language that the assistant does not know well.
 
+### Fixed
+
+- **Documentation:** the example of the settings has the current `config_version`, 24. It had 23,
+  which causes a warning.
+
 ## [4.0.0] — 2027-01-02
 
 ### Added

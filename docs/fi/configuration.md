@@ -9,7 +9,7 @@ Oletukset ovat ohjelmassa itsessään. Voit muuttaa niitä tiedostossa
 
 Esimerkki:
 ```toml
-config_version = 23
+config_version = 24
 
 [sources.iso_639_3]
 

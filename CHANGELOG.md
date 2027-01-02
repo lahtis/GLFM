@@ -9,12 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-
-- **Documentation:** the page of the related languages tells where the project
-  [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec) is, and why the nearest languages were
-  moved there, such as that their values were not right for translation APIs. The README links to it.
-
 ## [4.1.0] — 2027-01-02
 
 ### Added
@@ -26,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   pages are installed with pip too, and not only with the Debian package.
 - **Instructions for AI assistants:** they tell how to use the related languages and the region
   language to translate a language that the assistant does not know well.
+- **Documentation:** the page of the related languages tells where the project
+  [GLFM-lang2vec](https://codeberg.org/lahtis/GLFM-lang2vec) is, and why the nearest languages were
+  moved there, such as that their values were not right for translation APIs. The README links to it.
 
 ### Fixed
 
